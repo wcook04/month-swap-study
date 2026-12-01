@@ -1,10 +1,12 @@
 import importlib.util
+from copy import deepcopy
 from itertools import combinations
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from month_swap.report import load, summarize, validate_norm
+from month_swap.report import inspect_case, load, summarize, validate_norm
+from month_swap.reproduce import TRANSFER, compare_panel
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -69,6 +71,41 @@ class EvidenceTest(TestCase):
         case = held["december_to_november"]
         self.assertEqual(case["Qwen/Qwen2.5-0.5B"][1], {"number": "November", "holiday": "November"})
         self.assertEqual(case["HuggingFaceTB/SmolLM2-360M"][1], {"number": "eleven", "holiday": "November"})
+
+    def test_case_lookup_keeps_discovery_and_held_month_controls(self):
+        focus = inspect_case(ROOT / "data", "october-to-april", "qwen05")
+        self.assertEqual(focus["published_claude_original_strength"]["source"], "October")
+        qwen, = focus["open_model_measurements"].values()
+        self.assertIn(TRANSFER, qwen["controls"])
+        self.assertIn("published_month_angle_sweep", qwen["controls"])
+
+        held = inspect_case(ROOT / "data", "december-to-november", "all")
+        self.assertIsNone(held["published_claude_original_strength"])
+        self.assertEqual(len(held["open_model_measurements"]), 2)
+        for model in held["open_model_measurements"].values():
+            self.assertIn("held_month_final_block_sites", model["controls"])
+            self.assertEqual(set(model["held_month_clean_baselines"]), {"December", "November"})
+
+    def test_norm_controls_and_third_function_are_recomputed(self):
+        results = self.report["same_size_controls"]
+        self.assertEqual(len(results["fitted_failures"]), 7)
+        self.assertEqual(results["controls"], {
+            "in_plane": {"number_only": 8, "number_retained": 13, "trials": 14},
+            "off_plane": {"number_only": 3, "number_retained": 27, "trials": 28},
+        })
+        rows = self.report["four_function_witness"]["late_strengths"]
+        self.assertEqual([key for key, result in rows[2].items() if result["hit"]], ["number", "season"])
+        self.assertEqual([key for key, result in rows[1.25].items() if result["hit"]], ["number", "holiday"])
+        self.assertEqual(rows[1.25]["season"]["answer"], "winter")
+
+    def test_reproduction_rejects_changed_readout(self):
+        _, studies = load(ROOT / "data")
+        expected = studies[0][TRANSFER]
+        current = deepcopy(expected)
+        self.assertEqual(compare_panel(expected, current, TRANSFER), 63)
+        current["cases"][0]["wordings"][0]["points"][0]["holiday"]["greedy_text"] = "different"
+        with self.assertRaisesRegex(ValueError, "Readout differs"):
+            compare_panel(expected, current, TRANSFER)
 
     def test_checksum_rejects_changed_archive(self):
         with TemporaryDirectory() as directory:

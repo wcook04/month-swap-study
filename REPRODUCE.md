@@ -19,15 +19,19 @@ Python 3.12 and the recorded Torch 2.15.0, Transformers 5.24.1 and NumPy 2.5.5 v
 ```sh
 python -m pip install '.[replay]'
 month-swap fetch-models --scratch-dir .cache/models
-mkdir -p build
-cp data/month-replay.json build/month-replay.json
-for model in qwen05 smol360; do
-  replay-months --scratch-dir .cache/models --cache-dir .cache/evidence --fetch \
-    --output build/month-replay.json --model "$model" --published-month-angle-transfer
-done
+month-swap reproduce --scratch-dir .cache/models --cache-dir .cache/evidence --fetch \
+  --output build/wording-replay.json
 ```
 
-The copy supplies the measured discovery angles for the transfer test and keeps the released data immutable. Results merge into the copy. Use <code>replay-months --help</code> for the base and extension flags. An empty output path without an extension runs the initial dose curves. For a new discovery angle sweep, make another copy and remove the prior <code>published_month_angle_transfer</code> field from each study in that copy before running <code>--published-month-angle-sweep</code>. This lets the new sweep write a different hash even when the old transfer measurements refer to the archived sweep. In a replay of the additional months, run SmolLM2 before Qwen to freeze the worked examples for both.
+This verifies the answers, ranks, logit margins and applied norms for the archived wording-transfer
+conditions. It writes a new output only after both models pass. Use <code>--model qwen05</code> or
+<code>--model smol360</code> to run one model. Use <code>--refit-angles</code> to rerun the
+discovery sweep first, then select the frozen angles again and test the two paraphrases.
+
+For other controls, <code>replay-months --help</code> lists the base run and extensions.
+Write experiments to a disposable copy of <code>data/month-replay.json</code>. An empty
+output path without an extension runs the initial dose curves. For a replay of the
+additional months, run SmolLM2 first to freeze the worked examples, then run Qwen.
 
 ## Build the paper
 

@@ -2,7 +2,7 @@
 
 A short research paper and CPU replay of the month-swap experiment in Anthropic’s *Verbalizable Representations Form a Global Workspace in Language Models*. In one Qwen experiment, twelve directions of the same-size edit all returned **four** for April’s month number, while the holiday answer changed from **April** to **Halloween**, **Cin**, and **Easter**.
 
-**[Read the paper](paper/month-swaps.pdf)** · [Reproduce the results](REPRODUCE.md) · [Sources and credit](NOTICE) · [Research context](RESEARCH-NOTES.md)
+**[Read the paper](paper/month-swaps.pdf)** · [Inspect the evidence](EVIDENCE.md) · [Reproduce the results](REPRODUCE.md) · [Sources and credit](NOTICE) · [Research context](RESEARCH-NOTES.md)
 
 ## What the evidence shows
 
@@ -28,7 +28,7 @@ python -m unittest discover -s tests
 python scripts/check_layout.py
 ```
 
-The report prints the Claude bounds, the discovery and rewording counts, and the additional-month results. Use <code>month-swap report --json</code> for the 12-angle witness with exact readouts and measured norms. The report uses the checked-in data and an ordinary Python installation. Model downloads and CPU replay are covered in [REPRODUCE.md](REPRODUCE.md).
+The report prints the Claude bounds, the discovery and rewording counts, and the additional-month results. Use <code>month-swap case october-to-april</code> for the 12-angle witness with exact prompts, readouts and measured norms. The report uses the checked-in data and an ordinary Python installation. Model downloads and CPU replay are covered in [REPRODUCE.md](REPRODUCE.md).
 
 ## Repository map
 

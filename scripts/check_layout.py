@@ -6,12 +6,12 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = {
-    "README.md", "REPRODUCE.md", "RESEARCH-NOTES.md", "AGENTS.md", "NOTICE", "LICENSE", "CITATION.cff",
+    "README.md", "REPRODUCE.md", "EVIDENCE.md", "RESEARCH-NOTES.md", "AGENTS.md", "NOTICE", "LICENSE", "CITATION.cff",
     "pyproject.toml", ".gitignore", ".gitleaks.toml", ".github/workflows/check.yml", "data/checksums.json",
     "data/published-counts.json", "data/month-replay.json", "paper/month-swaps.tex", "paper/month-swaps.pdf",
     "paper/references.tex", "paper/published-rows.tex", "paper/angle-rows.tex", "paper/transfer-rows.tex",
     "scripts/check_layout.py", "scripts/paper_tables.py", "tests/test_report.py",
-    "src/month_swap/__init__.py", "src/month_swap/report.py", "src/month_swap/replay.py",
+    "src/month_swap/__init__.py", "src/month_swap/report.py", "src/month_swap/reproduce.py", "src/month_swap/replay.py",
     "src/month_swap/published.py", "src/month_swap/sources.py",
 }
 

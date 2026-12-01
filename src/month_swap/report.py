@@ -7,7 +7,8 @@ from math import cos, isclose, radians, sin
 from pathlib import Path
 
 from .published import rebuild
-from .replay import TASKS, WORDING_REFERENCE, frozen_recovery_angles
+from .reproduce import reproduce
+from .replay import MODEL_STUDIES, TASKS, WORDING_REFERENCE, frozen_recovery_angles
 from .sources import atomic_write, digest, encode, fetch_models, require
 
 
@@ -177,6 +178,100 @@ def held_month_results(studies):
             "december_to_november": december}
 
 
+def inspect_case(data_dir, case_id, short_model):
+    published, studies = load(data_dir)
+    months = next(row for row in published["categories"] if row["id"] == "months")
+    source = next((row for row in months["alpha1_pairs"]
+                   if f"{row['source']}-to-{row['target']}".lower() == case_id), None)
+    panels = ("published_month_components", "published_month_norm_controls", "published_month_angle_sweep",
+              "published_month_angle_transfer", "held_month_grid", "four_attributes", "qwen_coordinate_grid")
+    held_controls = ("held_month_wording", "held_month_final_block_sites", "held_month_coordinate_components")
+    models = {}
+    for study in studies:
+        model = study["model"]
+        if short_model != "all" and study["id"] != MODEL_STUDIES[short_model]:
+            continue
+        records = {}
+        for label, view in ((key, study.get(key, {})) for key in panels):
+            matches = [case for case in view.get("cases", [])
+                       if case.get("id", case.get("case_id")) == case_id]
+            if matches:
+                records[label] = matches
+        for label in held_controls:
+            matches = [{"wording": wording["id"], **case}
+                       for wording in study.get(label, {}).get("wordings", [])
+                       for case in wording["swaps"] if case["id"] == case_id]
+            if matches:
+                records[label] = matches
+        smol_grid = study.get("coordinate_grid", {}).get("wordings", {}).get(WORDING_REFERENCE, {})
+        matches = [case for case in smol_grid.get("cases", []) if case["id"] == case_id]
+        if matches:
+            records["coordinate_grid"] = matches
+        formats = {}
+        for name, condition in study["conditions"].items():
+            match = next((case for case in condition["cases"] if case["id"] == case_id), None)
+            if match:
+                formats[name] = match
+        if records or formats:
+            models[model] = {"revision": study["revision"], "sources": study["sources"],
+                             "dose_curves": formats, "controls": records}
+            if "held_month_grid" in records:
+                case, = records["held_month_grid"]
+                clean = study["held_month_grid"]["clean_baselines"]
+                models[model]["held_month_clean_baselines"] = {case[key]: clean[case[key]] for key in ("source", "target")}
+    require(source is not None or models, f"Unknown case: {case_id}")
+    return {"id": case_id, "published_claude_original_strength": source, "open_model_measurements": models}
+
+
+def same_size_controls(studies):
+    totals = {kind: Counter(trials=0, number_retained=0, number_only=0) for kind in ("in_plane", "off_plane")}
+    fit_failures = []
+    for study in studies:
+        panel = study["published_month_norm_controls"]
+        for case in panel["cases"]:
+            for context in case["contexts"]:
+                points = indexed(context)
+                for gain in (0.5, 1.0):
+                    fitted = points["fitted", gain]
+                    if not both(points["omitted", 0]) or not number_only(fitted):
+                        continue
+                    fit_failures.append({"model": study["model"], "id": case["id"],
+                                         "background_mask": context["background_mask"], "gain": gain})
+                    for (direction, dose), control in points.items():
+                        if dose != gain or direction == "fitted":
+                            continue
+                        kind = "in_plane" if direction.startswith("in_plane") else "off_plane"
+                        for task in TASKS:
+                            row, at_fit = control[task], fitted[task]
+                            require(isclose(row["applied_norm"], at_fit["applied_norm"], rel_tol=2e-5, abs_tol=2e-5),
+                                    f"Norm control differs on {case['id']}/{task}")
+                            plane = row["applied_plane_norm"]
+                            require(isclose(plane, row["applied_norm"] if kind == "in_plane" else 0,
+                                            rel_tol=2e-5, abs_tol=2e-5), "Control plane differs")
+                        totals[kind].update({"trials": 1, "number_retained": int(control["number"]["target_hit"]),
+                                             "number_only": int(number_only(control))})
+    return {"fitted_failures": fit_failures, "controls": totals}
+
+
+def four_function_witness(studies):
+    study = next(study for study in studies if "four_attributes" in study)
+    panel = study["four_attributes"]
+    reference = study["conditions"][panel["reference_condition"]]
+    require(digest(encode(reference)) == panel["reference_sha256"], "Four-function prompts differ from their reference")
+    pair = "february-to-july"
+    curves = [next(case["doses"] for case in selected["cases"] if case["id"] == pair)
+              for selected in (reference, panel)]
+    rows = {}
+    for strength in (2, 1.25):
+        reads = {}
+        for curve, tasks in zip(curves, (TASKS, ("season", "next_month")), strict=True):
+            point = next(row for row in curve if row["alpha"] == strength)
+            reads.update({task: {"answer": point[task]["greedy_text"].strip(), "hit": point[task]["target_hit"]}
+                          for task in tasks})
+        rows[strength] = reads
+    return {"id": pair, "model": study["model"], "late_strengths": rows}
+
+
 def summarize(data_dir):
     published, studies = load(data_dir)
     months = next(category for category in published["categories"] if category["id"] == "months")
@@ -192,6 +287,8 @@ def summarize(data_dir):
         "open_models": angle_results(studies), "held_months": held_month_results(studies),
         "july_to_february_fixed_contrast": same_contrast_example(studies),
         "open_model_protocol_checks": dose_protocol_checks(studies),
+        "same_size_controls": same_size_controls(studies),
+        "four_function_witness": four_function_witness(studies),
     }
 
 
@@ -224,6 +321,18 @@ def main():
     models = commands.add_parser("fetch-models", help="Download and verify the model files for CPU replay.")
     models.add_argument("--scratch-dir", type=Path, required=True)
     models.add_argument("--model", choices=["qwen05", "smol360", "all"], default="all")
+    cases = commands.add_parser("case", help="Read prompts and outcomes for one directed swap.")
+    cases.add_argument("case_id")
+    cases.add_argument("--data-dir", type=Path, default=Path("data"))
+    cases.add_argument("--model", choices=("all", "qwen05", "smol360"), default="all")
+    run = commands.add_parser("reproduce", help="Rerun the wording-transfer panel on CPU and verify its readouts.")
+    run.add_argument("--data-dir", type=Path, default=Path("data"))
+    run.add_argument("--scratch-dir", type=Path, required=True)
+    run.add_argument("--cache-dir", type=Path, required=True)
+    run.add_argument("--output", type=Path, required=True)
+    run.add_argument("--model", choices=("all", "qwen05", "smol360"), default="all")
+    run.add_argument("--fetch", action="store_true")
+    run.add_argument("--refit-angles", action="store_true", help="Also remeasure the discovery sweep before rewording.")
     args = parser.parse_args()
     try:
         if args.command == "report":
@@ -239,6 +348,16 @@ def main():
                 print(f"Verified {args.check}")
             else:
                 atomic_write(args.output, raw)
+        elif args.command == "case":
+            print(json.dumps(inspect_case(args.data_dir, args.case_id, args.model), indent=2))
+        elif args.command == "reproduce":
+            require(not args.output.resolve().is_relative_to(args.data_dir.resolve()),
+                    "Write replay results outside the released data directory.")
+            _, studies = load(args.data_dir)
+            for model, panels, identical in reproduce(studies, args.scratch_dir, args.cache_dir, args.fetch,
+                                                     args.model, args.output, refit_angles=args.refit_angles):
+                print(f"{model}: verified paired readouts {panels}, byte-identical study={identical}")
+            print(f"Wrote verified CPU replay to {args.output}")
         else:
             chosen = ("qwen05", "smol360") if args.model == "all" else (args.model,)
             for receipt in fetch_models(args.scratch_dir, chosen):

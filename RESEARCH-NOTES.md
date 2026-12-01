@@ -57,3 +57,20 @@ February-target example failed to transfer to the eligible additional-month
 directions. The two models also lost different readouts on a second
 preselected contrast. Rewording transfer of an angle uses the original four
 months, so it cannot settle transfer to new concepts.
+
+## Other findings from the experiment archive
+
+These results share our interest in what a summary score hides. Their evidence
+has different scopes, so they support separate analyses.
+
+| Study | Result worth keeping | Evidence scope |
+| --- | --- | --- |
+| Cross-model factual swaps | The answer-gradient-orthogonal remainder kept 24 of the 59 successful replies in the 206-case CPU replay. The equal-length random control kept zero. | The gradient constraint is local to the clean state. It allows finite changes to affect the answer. [Parfenov’s pinned cases](https://github.com/P0rt/platos-key-small-models/tree/57933a007843be1be7a9745f22bd484b21ff262b) · [Tang’s motivation](https://www.lesswrong.com/posts/t5XkmebFK5jibQyek/the-j-lens-intermediate-swap-acts-partly-through-the-answer) |
+| Circuit-Diff | Every one of 115 released doses with full primary recovery and KL at most one nat moved the other answer away from its clean target. | Reanalysis of the authors’ score-ablation release. [Circuit-Diff evidence](https://huggingface.co/datasets/edwardF8/Circuit-Diff-paper-data) |
+| Workspace arithmetic | 37/185 expressions with a correct final-layer readout had a top-ranked product and answer somewhere in the released trace, but never a top-ranked first sum. The count was 7/185 at top ten. | Rank coverage at posted layer indices. [Figure 17](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-ooo-abcd) |
+| CHIVE | All three tools repeated 483 of the 720 errors made by the transcript-only baseline in the filtered sample. | The runs share the same predicting model. [CHIVE](https://alignment.anthropic.com/2026/chive/) |
+
+The month-swap paper comes first because it combines a direct inference from
+the authors’ data with new, paired intervention controls and a limited
+transfer test. The other rows describe work from the broader research
+archive. The reproducibility commands here cover the month study.
