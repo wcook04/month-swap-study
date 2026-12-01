@@ -44,6 +44,13 @@ class EvidenceTest(TestCase):
                 "frozen_recovers": 4, "mirror_recovers": mirrors,
             })
 
+    def test_shared_fixed_contrast_example(self):
+        case = self.report["july_to_february_fixed_contrast"]
+        for model, holiday in (("Qwen/Qwen2.5-0.5B", "St"), ("HuggingFaceTB/SmolLM2-360M", "Chinese")):
+            self.assertEqual(case[model], [
+                {"number": "two", "holiday": "Valentine"}, {"number": "two", "holiday": holiday},
+            ])
+
     def test_fixed_settings_do_not_transfer_to_additional_months(self):
         held = self.report["held_months"]
         self.assertEqual(set(held["eligible"]), {"december-to-november", "november-to-december"})

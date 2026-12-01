@@ -7,7 +7,7 @@ from math import cos, isclose, radians, sin
 from pathlib import Path
 
 from .published import rebuild
-from .replay import TASKS, frozen_recovery_angles
+from .replay import TASKS, WORDING_REFERENCE, frozen_recovery_angles
 from .sources import atomic_write, digest, encode, fetch_models, require
 
 
@@ -108,6 +108,20 @@ def cell(panel, case_id, source_strength, target_strength):
     return next(point for point in row["cells"] if point["alpha"] == target_strength)
 
 
+def same_contrast_example(studies):
+    result = {}
+    for study in studies:
+        if "qwen_coordinate_grid" in study:
+            grid = study["qwen_coordinate_grid"]
+        else:
+            grid = study["coordinate_grid"]["wordings"][WORDING_REFERENCE]
+        result[study["model"]] = [
+            {task: point[task]["greedy_text"].strip() for task in TASKS}
+            for point in (cell(grid, "july-to-february", *setting) for setting in ((2, 2), (3, 1)))
+        ]
+    return result
+
+
 def held_month_results(studies):
     panels = [study["held_month_grid"] for study in studies]
     case_ids = {case["id"] for case in panels[0]["cases"]}
@@ -148,6 +162,7 @@ def summarize(data_dir):
         "published": {"overall": published["published_counts"], "month_pairs": n, "hits": functions,
                       "number_gain_and_holiday_loss": bound},
         "open_models": angle_results(studies), "held_months": held_month_results(studies),
+        "july_to_february_fixed_contrast": same_contrast_example(studies),
     }
 
 
