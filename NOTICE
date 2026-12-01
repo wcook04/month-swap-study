@@ -30,3 +30,13 @@ prompt asset and calibration input are in data/month-replay.json and the runner.
 
 The held-month labels use the U.S. federal holiday calendar as a convention.
   https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
+
+The factual-control companion uses the case order and factual swap protocol
+released by Sergei Parfenov under MIT, with factual IDs from CounterFact
+(Kevin Meng, David Bau, Alex Andonian, and Yonatan Belinkov). The archived
+vectors and readouts are from our Qwen to SmolLM2 CPU experiments.
+  https://github.com/P0rt/platos-key-small-models/tree/57933a007843be1be7a9745f22bd484b21ff262b
+  https://github.com/P0rt/platos-key-small-models/blob/57933a007843be1be7a9745f22bd484b21ff262b/LICENSE
+  https://rome.baulab.info/
+The first-order control is motivated by Angela Tang's answer-direction analysis.
+  https://www.lesswrong.com/posts/t5XkmebFK5jibQyek/the-j-lens-intermediate-swap-acts-partly-through-the-answer

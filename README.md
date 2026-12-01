@@ -30,6 +30,13 @@ python scripts/check_layout.py
 
 The report prints the Claude bounds, the discovery and rewording counts, and the additional-month results. Use <code>month-swap case october-to-april</code> for the 12-angle witness with exact prompts, readouts and measured norms. The report uses the checked-in data and an ordinary Python installation. Model downloads and CPU replay are covered in [REPRODUCE.md](REPRODUCE.md).
 
+## Companion factual-swap analysis
+
+A [separate 206-case analysis](paper/fact-control.md) checks whether a
+cross-model swap still works after removing its first-order effect on the
+clean donor and original answer tokens. The release includes the measured
+vectors and a standard-library audit. Run <code>month-swap fact-control</code>.
+
 ## Repository map
 
 | Path | Content |

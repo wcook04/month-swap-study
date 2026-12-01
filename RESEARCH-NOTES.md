@@ -78,4 +78,4 @@ has different scopes, so they support separate analyses.
 The month-swap paper comes first because it combines a direct inference from
 the authors’ data with new, paired intervention controls and a limited
 transfer test. The other rows describe work from the broader research
-archive. The reproducibility commands here cover the month study.
+archive. The month runner and the [factual-swap audit](paper/fact-control.md) are included here.

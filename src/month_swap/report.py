@@ -6,6 +6,7 @@ import json
 from math import cos, isclose, radians, sin
 from pathlib import Path
 
+from .fact_control import audit_fact_control
 from .published import rebuild
 from .reproduce import reproduce
 from .replay import MODEL_STUDIES, PUBLISHED_ANGLE_WORDINGS, TASKS, WORDING_REFERENCE, frozen_recovery_angles
@@ -318,6 +319,25 @@ def four_function_witness(studies):
     return {"id": pair, "model": study["model"], "late_strengths": rows}
 
 
+def angle_scoring_audit(studies):
+    results = {}
+    for label, view, axis in (
+        ("discovery", "published_month_angle_sweep", "contexts"),
+        ("wording_transfer", "published_month_angle_transfer", "wordings"),
+    ):
+        counts = Counter(answers=0, disagreements=0)
+        for study in studies:
+            for case in study[view]["cases"]:
+                for panel in case[axis]:
+                    for point in panel["points"]:
+                        for task in TASKS:
+                            answer = point[task]
+                            counts["answers"] += 1
+                            counts["disagreements"] += answer["target_hit"] != (answer["target_answer_rank"] == 1)
+        results[label] = counts
+    return results
+
+
 def summarize(data_dir):
     published, studies = load(data_dir)
     months = next(category for category in published["categories"] if category["id"] == "months")
@@ -335,6 +355,7 @@ def summarize(data_dir):
         "open_model_protocol_checks": dose_protocol_checks(studies),
         "same_size_controls": same_size_controls(studies),
         "four_function_witness": four_function_witness(studies),
+        "angle_scoring_audit": angle_scoring_audit(studies),
     }
 
 
@@ -383,6 +404,9 @@ def main():
     run.add_argument("--model", choices=("all", "qwen05", "smol360"), default="all")
     run.add_argument("--fetch", action="store_true")
     run.add_argument("--refit-angles", action="store_true", help="Also remeasure the discovery sweep before rewording.")
+    facts = commands.add_parser("fact-control", help="Audit archived factual-swap vectors and outcomes.")
+    facts.add_argument("--case", dest="fact_case")
+    facts.add_argument("--data-dir", type=Path, default=Path("data"))
     args = parser.parse_args()
     try:
         if args.command == "report":
@@ -398,6 +422,8 @@ def main():
                 print(f"Verified {args.check}")
             else:
                 atomic_write(args.output, raw)
+        elif args.command == "fact-control":
+            print(json.dumps(audit_fact_control(args.data_dir, args.fact_case), indent=2))
         elif args.command == "case":
             print(json.dumps(inspect_case(args.data_dir, args.case_id, args.model), indent=2))
         elif args.command == "reproduce":

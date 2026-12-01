@@ -14,6 +14,10 @@ The last command obtains two checksum-pinned figure payloads from Anthropic and 
 
 The JSON report includes all seven original loss settings with answers for all four controls at each wording. It also regenerates the 48-sweep coverage summary and joins the five settings that repeat the failure under both paraphrases.
 
+For the separate [factual-swap control](paper/fact-control.md), run
+<code>month-swap fact-control</code>. This checks every saved vector decomposition,
+first-order prediction and case total without loading a checkpoint.
+
 ## Run the model intervention on CPU
 
 Python 3.12 and the recorded Torch 2.15.0, Transformers 5.24.1 and NumPy 2.5.5 versions define the replay environment. Checkpoint weights and calibration text are fetched separately. Use a local directory with space for both model weights and the environment. The runner loads float32 weights on CPU and uses four Torch threads. It checks recorded anchors. Exact logits may vary with platform and kernel.

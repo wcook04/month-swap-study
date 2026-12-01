@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
+from month_swap.fact_control import audit_fact_control
 from month_swap.report import inspect_case, load, summarize, validate_norm
 from month_swap.reproduce import TRANSFER, compare_panel
 
@@ -138,6 +139,32 @@ class EvidenceTest(TestCase):
             (data / "published-counts.json").write_text("{}")
             with self.assertRaisesRegex(ValueError, "Unexpected bytes"):
                 load(data)
+
+    def test_literal_rank_uses_same_labels_on_recorded_angle_answers(self):
+        self.assertEqual(self.report["angle_scoring_audit"], {
+            "discovery": {"answers": 1200, "disagreements": 0},
+            "wording_transfer": {"answers": 252, "disagreements": 0},
+        })
+
+    def test_factual_companion_recomputes_geometry_and_counts_for_every_case(self):
+        result = audit_fact_control(ROOT / "data")
+        self.assertEqual(result["case_count"], 206)
+        self.assertEqual(result["donor_hits"], {
+            "full": 59, "answer_gradient": 15, "answer_orthogonal": 24, "random_orthogonal": 0,
+        })
+        self.assertEqual(result["retained_full_hits"], {
+            "full": 59, "answer_gradient": 13, "answer_orthogonal": 24, "random_orthogonal": 0,
+        })
+        self.assertEqual(result["component_overlap_on_full_hits"], {
+            "both": 4, "projection_only": 9, "remainder_only": 20, "neither": 26,
+        })
+        self.assertEqual(result["remainder_hits_beating_full_donor_probability"], 5)
+        self.assertLess(result["worst_relative_norm_error"], 2e-8)
+        self.assertLess(result["max_abs_first_order_logprob_delta"]["answer_orthogonal"], 1.2e-7)
+        example = result["example"]
+        self.assertEqual(example["clean_readout"]["generated_text"].strip(), "Dutch.")
+        self.assertEqual(example["runs"]["answer_orthogonal"]["first_token"].strip(), "Russian")
+        self.assertAlmostEqual(example["donor_first_token_probability"]["answer_orthogonal"], 0.6003, places=4)
 
     def test_norm_check_rejects_wrong_angle(self):
         points = self.report["open_models"]["october_to_april"][0]["points"]
