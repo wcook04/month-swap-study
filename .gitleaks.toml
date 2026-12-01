@@ -1,0 +1,16 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Exact SHA-256 checksums verified against the released tokenizer files"
+condition = "AND"
+paths = ['^src/month_swap/sources\.py$']
+regexTarget = "secret"
+regexes = ["^c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539$", "^c91efca15ceff6e9ee9424db58a6f59cd41294e550a86cbd07e3c1fb500b34f9$", "^9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c$", "^4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424$"]
+
+[[allowlists]]
+description = "Exact derived SHA-256 binding the archived token probes"
+condition = "AND"
+paths = ['^data/month-replay\.json$']
+regexTarget = "secret"
+regexes = ["^94c16a1eecda493e033f4291ccae8d88c7af48ba1f2dcc08e58e59c8f199b5e0$"]

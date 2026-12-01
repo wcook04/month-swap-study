@@ -1,0 +1,48 @@
+"""Check research repository roles using Git's candidate tree."""
+
+import argparse
+from pathlib import Path, PurePosixPath
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+REQUIRED = {
+    "README.md", "REPRODUCE.md", "RESEARCH-NOTES.md", "AGENTS.md", "NOTICE", "LICENSE", "CITATION.cff",
+    "pyproject.toml", ".gitignore", ".gitleaks.toml", ".github/workflows/check.yml", "data/checksums.json",
+    "data/published-counts.json", "data/month-replay.json", "paper/month-swaps.tex", "paper/month-swaps.pdf",
+    "paper/references.tex", "paper/published-rows.tex", "paper/angle-rows.tex", "paper/transfer-rows.tex",
+    "scripts/check_layout.py", "scripts/paper_tables.py", "tests/test_report.py",
+    "src/month_swap/__init__.py", "src/month_swap/report.py", "src/month_swap/replay.py",
+    "src/month_swap/published.py", "src/month_swap/sources.py",
+}
+
+
+def candidate_paths(index):
+    args = ["git", "ls-files", "-z", "--cached"]
+    if not index:
+        args.extend(["--others", "--exclude-standard"])
+    paths = {name.decode() for name in subprocess.check_output(args, cwd=ROOT).split(b"\0") if name}
+    return paths if index else {name for name in paths if (ROOT / name).is_file()}
+
+
+def violations(paths):
+    missing = REQUIRED - paths
+    misplaced = []
+    for name in paths - REQUIRED:
+        path = PurePosixPath(name)
+        if path.parent not in (PurePosixPath("tests"), PurePosixPath("src/month_swap")) or path.suffix != ".py":
+            misplaced.append(name)
+    return sorted(missing), sorted(misplaced)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--index", action="store_true")
+    args = parser.parse_args()
+    missing, misplaced = violations(candidate_paths(args.index))
+    if missing or misplaced:
+        parser.exit(1, f"Missing release routes: {missing}\nUnexpected file placements: {misplaced}\n")
+    print("Repository layout verified.")
+
+
+if __name__ == "__main__":
+    main()

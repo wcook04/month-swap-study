@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite this study and the upstream Jacobian lens paper when using the replay."
+title: "When Month Swaps Keep the Number and Lose the Holiday"
+type: software
+authors:
+  - family-names: Cook
+    given-names: Will
+version: 0.1.0
+license: Apache-2.0
+references:
+  - type: article
+    title: "Verbalizable Representations Form a Global Workspace in Language Models"
+    authors:
+      - family-names: Gurnee
+        given-names: Wes
+    year: 2026
+    url: "https://arxiv.org/abs/2607.15495"

@@ -1,0 +1,32 @@
+Month Swap Study
+Copyright 2026 Will Cook
+
+Anthropic's Jacobian lens method, flexible-generalization prompts, and published
+Claude measurements are credited to Wes Gurnee, Nicholas Sofroniew, Adam Pearce,
+Mateusz Piotrowski, Isaac Kauvar, Runjin Chen, Anna Soligo, Paul Bogdan, Euan Ong,
+Rowan Wang, Ben Thompson, David Abrahams, Subhash Kantamneni, Emmanuel Ameisen,
+Joshua Batson, and Jack Lindsey.
+  Paper: https://arxiv.org/abs/2607.15495
+  Figure 19: https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary
+  Direction-level appendix: https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-details
+  Apache-2.0 upstream prompt release and method reference:
+  https://github.com/anthropics/jacobian-lens/tree/581d398613e5602a5af361e1c34d3a92ea82ba8e
+The replay adapts the month templates through task-specific worked examples and
+paraphrases. data/published-counts.json is a derived numerical table. The linked
+source figure payloads can be fetched on demand. Upstream article, code, and
+model licenses apply to their respective releases.
+
+WikiText-2 is credited to Stephen Merity, Caiming Xiong, James Bradbury, and
+Richard Socher. The replay fetches a SHA-256-pinned test text from PyTorch
+Examples. Its text is licensed CC BY-SA 3.0 and is kept in the local cache.
+  Paper: https://arxiv.org/abs/1609.07843
+  Data card: https://huggingface.co/datasets/Salesforce/wikitext
+
+The Qwen2.5-0.5B and SmolLM2-360M checkpoints belong to their respective creators.
+The replay checks exact model revisions and weight hashes. The checkpoint URLs,
+prompt asset and calibration input are in data/month-replay.json and the runner.
+  https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987
+  https://huggingface.co/HuggingFaceTB/SmolLM2-360M/tree/f8027fd0eaeea54caa13c31d31b9fdc459c38b49
+
+The held-month labels use the U.S. federal holiday calendar as a convention.
+  https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
