@@ -10,7 +10,7 @@ A short research paper and CPU replay of the month-swap experiment in Anthropic�
 | --- | --- |
 | Anthropic’s published Claude counts | Doubling strength raised correct month numbers from 1/12 to 11/12 and lowered correct holidays from 12/12 to 6/12. Between four and six of the same directions must have changed in both ways. |
 | Qwen2.5-0.5B and SmolLM2-360M | All seven selected settings that lost the holiday under the fitted edit had a fixed-size rotation that restored both answers. The six swap directions were selected using earlier component tests. |
-| Two revised wordings | A recovery angle chosen using only the original wording repaired 4/5 reproduced failures in each wording. The mirrored angle repaired 0/5 and 1/5. |
+| Two revised wordings | A recovery angle chosen using only the original wording repaired 4/5 reproduced failures in each wording. The same five settings repeated the failure on both wordings. Three recovered in both, versus zero with the mirror. |
 | Four additional months | November and December gave the two directions with correct unedited answers in both models. Neither preselected fixed-contrast comparison showed a shared split on those directions. |
 
 The first row comes from Claude’s published results. The remaining interventions ran on small open models with worked examples. See [Anthropic’s original experiment](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary) and the [archived CPU measurements](data/month-replay.json).

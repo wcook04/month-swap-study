@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .published import rebuild
 from .reproduce import reproduce
-from .replay import MODEL_STUDIES, TASKS, WORDING_REFERENCE, frozen_recovery_angles
+from .replay import MODEL_STUDIES, PUBLISHED_ANGLE_WORDINGS, TASKS, WORDING_REFERENCE, frozen_recovery_angles
 from .sources import atomic_write, digest, encode, fetch_models, require
 
 
@@ -49,8 +49,9 @@ def validate_norm(row, reference, angle):
 
 
 def angle_results(studies):
-    totals, curves, recovery_angles = Counter(), [], []
-    by_wording = {name: Counter() for name in ("original", "starting_main", "counting_major")}
+    totals, discovery, curves, recovery_angles = Counter(), Counter(), [], []
+    transfer_rows = []
+    by_wording = {name: Counter() for name in PUBLISHED_ANGLE_WORDINGS}
     for study in studies:
         original = study["published_month_angle_sweep"]
         transfer = study["published_month_angle_transfer"]
@@ -66,6 +67,17 @@ def angle_results(studies):
                     for point in measured:
                         validate_norm(point, fitted, point["direction"])
                     lost = both(panel["omitted", 0]) and number_only(fitted)
+                    all_number = all(point["number"]["target_hit"] for point in measured)
+                    holiday_hits = {point["holiday"]["target_hit"] for point in measured}
+                    both_anchors = both(panel["omitted", 0]) and both(fitted)
+                    discovery.update({
+                        "number_correct_at_every_angle": int(all_number),
+                        "holiday_correctness_varies_with_number_preserved": int(all_number and len(holiday_hits) == 2),
+                        "both_answers_correct_at_both_anchors": int(both_anchors),
+                        "rotation_introduces_holiday_loss_with_number_preserved": int(
+                            both_anchors and any(map(number_only, measured))
+                        ),
+                    })
                     totals["sweeps"] += 1
                     totals["fitted_losses"] += lost
                     totals["recovered_at_some_angle"] += lost and any(map(both, measured))
@@ -79,6 +91,10 @@ def angle_results(studies):
             recovery_angles.append({"model": study["model"], **selected})
             angle, mirror = case["frozen_angle"], case["mirror_angle"]
             prior = anchors[case["case_id"], case["background_mask"]]
+            rows = {}
+            for gain in (0.5, 1.0):
+                if both(prior["omitted", 0]) and number_only(prior[0, gain]):
+                    rows[gain] = {"model": study["model"], **selected, "gain": gain, "wordings": {}}
             seen = set()
             for wording in case["wordings"]:
                 name = wording["wording"]
@@ -87,20 +103,50 @@ def angle_results(studies):
                 panel = indexed(wording)
                 clean = transfer["clean_baselines"][name]
                 eligible = all(both(clean[case[key]]) for key in ("source", "target"))
-                for gain in (0.5, 1.0):
-                    if not both(prior["omitted", 0]) or not number_only(prior[0, gain]):
-                        continue
+                original_clean = transfer["clean_baselines"]["original"]
+                require(all(clean[case["source"]][task]["final_token_id"]
+                            == original_clean[case["source"]][task]["final_token_id"] for task in TASKS),
+                        "Final query token differs after rewording")
+                for gain, row in rows.items():
                     for rotation in (0, angle, mirror):
                         validate_norm(panel[rotation, gain], panel[0, gain], rotation)
                     repeated = eligible and both(panel["omitted", 0]) and number_only(panel[0, gain])
+                    options = {"omitted": panel["omitted", 0], "fitted": panel[0, gain],
+                               "frozen": panel[angle, gain], "mirror": panel[mirror, gain]}
+                    row["wordings"][name] = {
+                        "repeated_failure": repeated,
+                        "clean_eligible": eligible,
+                        "omission_both_correct": both(options["omitted"]),
+                        "frozen_repairs_failure": repeated and both(options["frozen"]),
+                        "mirror_repairs_failure": repeated and both(options["mirror"]),
+                        "answers": {choice: {task: point[task]["greedy_text"].strip() for task in TASKS}
+                                    for choice, point in options.items()},
+                    }
                     by_wording[name].update({
                         "original_failures": 1, "clean_eligible": int(eligible), "repeated_failures": int(repeated),
                         "frozen_recovers": int(repeated and both(panel[angle, gain])),
                         "mirror_recovers": int(repeated and both(panel[mirror, gain])),
                     })
             require(seen == by_wording.keys(), "Missing wording")
+            transfer_rows.extend(rows.values())
+    paraphrases = PUBLISHED_ANGLE_WORDINGS[1:]
+    matched = [row for row in transfer_rows if all(row["wordings"][w]["repeated_failure"] for w in paraphrases)]
+    joint = {
+        "paraphrases": paraphrases,
+        "matched_failure_settings": len(matched),
+        "frozen_repairs_both_paraphrases": sum(
+            all(row["wordings"][w]["frozen_repairs_failure"] for w in paraphrases) for row in matched
+        ),
+        "mirror_repairs_both_paraphrases": sum(
+            all(row["wordings"][w]["mirror_repairs_failure"] for w in paraphrases) for row in matched
+        ),
+        "frozen_repairs_one_paraphrase": sum(
+            sum(row["wordings"][w]["frozen_repairs_failure"] for w in paraphrases) == 1 for row in matched
+        ),
+    }
     return {"totals": dict(totals), "wordings": by_wording, "selections": recovery_angles,
-            "october_to_april": curves}
+            "october_to_april": curves, "discovery_scope": discovery, "wording_settings": transfer_rows,
+            "joint_paraphrase_recovery": joint}
 
 
 def cell(panel, case_id, source_strength, target_strength):
@@ -302,6 +348,10 @@ def print_summary(result):
     for name, row in replay["wordings"].items():
         print(f"  {name}: frozen {row['frozen_recovers']}/{row['repeated_failures']}, "
               f"mirror {row['mirror_recovers']}/{row['repeated_failures']} among repeated failures")
+    paired = replay["joint_paraphrase_recovery"]
+    print(f"Both paraphrases: frozen {paired['frozen_repairs_both_paraphrases']}/"
+          f"{paired['matched_failure_settings']}, mirror {paired['mirror_repairs_both_paraphrases']}/"
+          f"{paired['matched_failure_settings']} among the same repeated failures.")
     print(f"Additional months: {len(held['eligible'])} jointly eligible directions, "
           f"shared fixed-setting recoveries {list(held['shared_matches'].values())}.")
 

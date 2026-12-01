@@ -72,6 +72,29 @@ class EvidenceTest(TestCase):
         self.assertEqual(case["Qwen/Qwen2.5-0.5B"][1], {"number": "November", "holiday": "November"})
         self.assertEqual(case["HuggingFaceTB/SmolLM2-360M"][1], {"number": "eleven", "holiday": "November"})
 
+    def test_same_settings_are_joined_across_both_paraphrases(self):
+        open_models = self.report["open_models"]
+        self.assertEqual(len(open_models["wording_settings"]), 7)
+        self.assertEqual(open_models["joint_paraphrase_recovery"], {
+            "paraphrases": ("starting_main", "counting_major"),
+            "matched_failure_settings": 5,
+            "frozen_repairs_both_paraphrases": 3,
+            "mirror_repairs_both_paraphrases": 0,
+            "frozen_repairs_one_paraphrase": 2,
+        })
+        october = [row for row in open_models["wording_settings"] if row["case_id"] == "october-to-april"]
+        self.assertEqual([row["gain"] for row in october], [0.5, 1])
+        self.assertEqual([row["wordings"]["counting_major"]["answers"]["frozen"]["holiday"] for row in october],
+                         ["Easter", "Cin"])
+
+    def test_all_discovery_sweeps_measure_helpful_and_harmful_rotations(self):
+        self.assertEqual(self.report["open_models"]["discovery_scope"], {
+            "number_correct_at_every_angle": 33,
+            "holiday_correctness_varies_with_number_preserved": 10,
+            "both_answers_correct_at_both_anchors": 13,
+            "rotation_introduces_holiday_loss_with_number_preserved": 6,
+        })
+
     def test_case_lookup_keeps_discovery_and_held_month_controls(self):
         focus = inspect_case(ROOT / "data", "october-to-april", "qwen05")
         self.assertEqual(focus["published_claude_original_strength"]["source"], "October")

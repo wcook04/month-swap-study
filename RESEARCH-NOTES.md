@@ -16,6 +16,11 @@ answer wins. [Anthropic’s factual-recall study](https://alignment.anthropic.co
   a limit to interpreting a stronger edit as progress on all functions.
   RAVEL's Cause and Iso metrics separate changing a chosen attribute from
   preserving other attributes. Here both answers should move to the new month. [Workspace study](https://arxiv.org/abs/2607.15495) · [RAVEL](https://aclanthology.org/2024.acl-long.470/) · [Feng and Steinhardt](https://arxiv.org/abs/2310.17191)
+- **Open-model Jacobian-lens examples.** The NNsight tutorial applies one
+  France-to-China swap to language and capital prompts in Gemma 2 2B. The
+  language changes to Chinese and Beijing rises in rank. The unedited capital
+  prompt already misses Paris at rank one, which illustrates why the month
+  replay checks clean success before counting a lost answer. [NNsight's published walkthrough](https://nnsight.net/tutorials/mini-papers/jacobian-lens/#3-swapping-concepts-in-lens-coordinates)
 - **Geometry and controls.** Angular steering and angle–norm decomposition
   motivate measuring direction and size separately. Our paired readout tests
   rotate a fixed-length displacement. Tang’s J-lens control points to the

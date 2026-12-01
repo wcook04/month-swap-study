@@ -21,7 +21,8 @@ open models and rotate the final displacement while keeping its size fixed.
 A sampled rotation restores both answers in all seven selected settings
 where the unrotated edit loses the holiday. On two rewordings, angles
 chosen on the original prompts repair four of five reproduced failures each,
-compared with zero and one for mirrored angles. A separate fixed-contrast
+and three of five under both wordings. Mirrored angles repair zero of five
+under both. A separate fixed-contrast
 test fails to transfer the same settings to additional months. These results
 show why flexible-generalization experiments should report which answers
 change together.
@@ -141,8 +142,11 @@ models, two settings for earlier blocks, and two gains. For each sweep we use
 the 12 angles \(0^\circ,30^\circ,\ldots,330^\circ\). Seven settings give both
 correct answers with the last edit omitted, then keep the number and lose the
 holiday with the fitted component applied unchanged. All seven have at least
-one measured angle restoring both answers. This is a search result on
-selected cases. In Table~\ref{tab:angle}, rotating from $0^\circ$ to $330^\circ$
+one measured angle restoring both answers. Across all 48 sweeps on this
+panel, ten keep the number correct at every sampled angle while holiday
+correctness changes. Of the 13 sweeps with both correct at omission and
+at the fitted angle, six contain a rotation that loses only the holiday.
+In Table~\ref{tab:angle}, rotating from $0^\circ$ to $330^\circ$
 changes the holiday prompt's April-minus-Easter logit margin from $+3.82$ to
 $-2.19$. The number stays at rank one.
 
@@ -172,22 +176,25 @@ For each selected failure configuration we choose the shortest successful
 rotation at the largest tested gain with a recovery, using only the original
 wording. We hold the angle fixed and compare it with its signed mirror and
 the unrotated edit on two paraphrases. The rewordings preserve the final query
-token IDs and the worked examples. Each has five settings that still meet
-the failure criterion after rewording. Table~\ref{tab:transfer} reports
-recovery conditional on those reproduced failures.
+token IDs and the worked examples. The same five settings repeat the
+failure under both paraphrases. The frozen angle repairs four in each,
+with different misses, so three repair under both. Table~\ref{tab:transfer}
+reports both the per-wording and the paired results. These are descriptive
+counts across settings. Two of the five share the same Qwen swap and differ in gain.
 
 \begin{table}[ht]
 \centering
 \small
 \begin{tabular}{lrrr}
 \toprule
-Wording & Failure reproduced & Frozen & Mirror \\
+Wording comparison & Failure reproduced & Frozen & Mirror \\
 \midrule
 \input{transfer-rows.tex}
 \end{tabular}
 \caption{Both rewordings pass all seven unedited checks. Recovery requires both
-target answers. Frozen and mirror use equal-size displacements. The original
-row uses the same observations that chose the angles.}
+target answers. Frozen and mirror use equal-size displacements. In the
+joint row, both omission-to-fitted failures must repeat and both rotated
+outcomes must recover. The original row used the observations that chose the angles.}
 \label{tab:transfer}
 \end{table}
 

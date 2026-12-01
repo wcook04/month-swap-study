@@ -12,6 +12,8 @@ month-swap rebuild-published --cache-dir .cache/evidence --fetch --check data/pu
 
 The last command obtains two checksum-pinned figure payloads from Anthropic and reproduces the published-counts file byte for byte. We use literal top-1 target ranks for Claude. The CPU replay uses a greedy first answer word and stores a literal first-token metric separately. See [the archival record](data/month-replay.json) for precise prompts, model revisions, patch positions, outputs, norms, ranks and score definitions.
 
+The JSON report includes all seven original loss settings with answers for all four controls at each wording. It also regenerates the 48-sweep coverage summary and joins the five settings that repeat the failure under both paraphrases.
+
 ## Run the model intervention on CPU
 
 Python 3.12 and the recorded Torch 2.15.0, Transformers 5.24.1 and NumPy 2.5.5 versions define the replay environment. Checkpoint weights and calibration text are fetched separately. Use a local directory with space for both model weights and the environment. The runner loads float32 weights on CPU and uses four Torch threads. It checks recorded anchors. Exact logits may vary with platform and kernel.

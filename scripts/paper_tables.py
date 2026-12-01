@@ -36,6 +36,12 @@ def tables(report):
         trials = row["repeated_failures"]
         transfer_rows.append(fr"{name} & {trials}/{row['original_failures']} & "
                              fr"{row['frozen_recovers']}/{trials} & {row['mirror_recovers']}/{trials} \\")
+    joint = replay["joint_paraphrase_recovery"]
+    matches = joint["matched_failure_settings"]
+    original = replay["wordings"]["original"]["original_failures"]
+    transfer_rows.append(fr"Both paraphrases (matched settings) & {matches}/{original} & "
+                         fr"{joint['frozen_repairs_both_paraphrases']}/{matches} & "
+                         fr"{joint['mirror_repairs_both_paraphrases']}/{matches} \\")
     return {"published-rows.tex": published_rows, "angle-rows.tex": witness_rows, "transfer-rows.tex": transfer_rows}
 
 
