@@ -23,13 +23,11 @@ mkdir -p build
 cp data/month-replay.json build/month-replay.json
 for model in qwen05 smol360; do
   replay-months --scratch-dir .cache/models --cache-dir .cache/evidence --fetch \
-    --output build/month-replay.json --model "$model" --published-month-angle-sweep
-  replay-months --scratch-dir .cache/models --cache-dir .cache/evidence --fetch \
     --output build/month-replay.json --model "$model" --published-month-angle-transfer
 done
 ```
 
-The copy supplies prior measured controls for the replay and keeps the released data immutable. Results merge into the copy. Use <code>replay-months --help</code> for the base and extension flags. An empty output path without an extension runs the initial dose curves. The extension checks describe the recorded inputs each follow-up consumes. In a replay of the additional months, run SmolLM2 before Qwen to freeze the worked examples for both.
+The copy supplies the measured discovery angles for the transfer test and keeps the released data immutable. Results merge into the copy. Use <code>replay-months --help</code> for the base and extension flags. An empty output path without an extension runs the initial dose curves. For a new discovery angle sweep, make another copy and remove the prior <code>published_month_angle_transfer</code> field from each study in that copy before running <code>--published-month-angle-sweep</code>. This lets the new sweep write a different hash even when the old transfer measurements refer to the archived sweep. In a replay of the additional months, run SmolLM2 before Qwen to freeze the worked examples for both.
 
 ## Build the paper
 

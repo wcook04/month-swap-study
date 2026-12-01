@@ -11,9 +11,11 @@ answer wins. [Anthropic’s factual-recall study](https://alignment.anthropic.co
 - **Concept and attribute swaps.** Gurnee et al. provide the Jacobian lens, the
   flexible-generalization protocol and the published Claude counts. We pair their
   function counts by implication and run separate within-model controls on small
-  checkpoints. RAVEL already establishes selective entity-attribute intervention
-  as a task. Work on contextual entity binding gives another reason to check
-  whether several attributes move together. [Workspace study](https://arxiv.org/abs/2607.15495) · [RAVEL](https://aclanthology.org/2024.acl-long.470/) · [Feng and Steinhardt](https://arxiv.org/abs/2310.17191)
+  checkpoints. Appendix A.13 suggests that a weak edit can move the correct
+  answer upward without bringing it to rank one. The month counts establish
+  a limit to interpreting a stronger edit as progress on all functions.
+  RAVEL's Cause and Iso metrics separate changing a chosen attribute from
+  preserving other attributes. Here both answers should move to the new month. [Workspace study](https://arxiv.org/abs/2607.15495) · [RAVEL](https://aclanthology.org/2024.acl-long.470/) · [Feng and Steinhardt](https://arxiv.org/abs/2310.17191)
 - **Geometry and controls.** Angular steering and angle–norm decomposition
   motivate measuring direction and size separately. Our paired readout tests
   rotate a fixed-length displacement. Tang’s J-lens control points to the
@@ -40,7 +42,7 @@ reasoning-loop edits. It verified some intervention mechanics. The large-model
 revision edit repaired zero of four baseline misses in a forced-choice evaluation.
 Every output in the smaller four-arm pilot hit its generation cap, and the
 longer retry preserved zero completed draws. Those runs answer different
-questions, with incomplete behavioral evidence. The sandboxed month experiment
+questions, with incomplete behavioral evidence. The month experiment
 gave us correct unedited checks, two scored outputs per direction and completed
 CPU runs.
 

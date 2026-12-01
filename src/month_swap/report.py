@@ -108,6 +108,34 @@ def cell(panel, case_id, source_strength, target_strength):
     return next(point for point in row["cells"] if point["alpha"] == target_strength)
 
 
+def dose_protocol_checks(studies):
+    result = {}
+    for study in studies:
+        name = "worked_examples" if "qwen_coordinate_grid" in study else "reordered_examples"
+        bare, worked = (study["conditions"][key] for key in ("published", name))
+        checks = {
+            "clean_counts": {
+                label: sum(row["target_hit"] for tasks in condition["clean_baselines"].values()
+                           for row in tasks.values())
+                for label, condition in (("bare", bare), ("worked", worked))
+            },
+            "dose_counts": [
+                {task: sum(next(row for row in case["doses"] if row["alpha"] == dose)[task]["target_hit"]
+                           for case in worked["cases"])
+                 for task in TASKS}
+                for dose in (1, 2)
+            ],
+        }
+        if "four_attributes" in study:
+            four = study["four_attributes"]
+            checks["next_month"] = {}
+            for label, block in (("final_token", four), ("whole_query", four["whole_query_control"])):
+                hits = [row["next_month"]["target_hit"] for case in block["cases"] for row in case["doses"]]
+                checks["next_month"][label] = {"hits": sum(hits), "settings": len(hits)}
+        result[study["model"]] = checks
+    return result
+
+
 def same_contrast_example(studies):
     result = {}
     for study in studies:
@@ -163,6 +191,7 @@ def summarize(data_dir):
                       "number_gain_and_holiday_loss": bound},
         "open_models": angle_results(studies), "held_months": held_month_results(studies),
         "july_to_february_fixed_contrast": same_contrast_example(studies),
+        "open_model_protocol_checks": dose_protocol_checks(studies),
     }
 
 

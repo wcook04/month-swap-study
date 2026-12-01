@@ -44,6 +44,17 @@ class EvidenceTest(TestCase):
                 "frozen_recovers": 4, "mirror_recovers": mirrors,
             })
 
+    def test_protocol_differences_are_visible_in_the_archived_outcomes(self):
+        result = self.report["open_model_protocol_checks"]
+        qwen, smol = (result[name] for name in ("Qwen/Qwen2.5-0.5B", "HuggingFaceTB/SmolLM2-360M"))
+        self.assertEqual(qwen["clean_counts"], {"bare": 1, "worked": 8})
+        self.assertEqual(smol["clean_counts"], {"bare": 4, "worked": 8})
+        self.assertEqual(qwen["dose_counts"], [{"number": 6, "holiday": 3}, {"number": 6, "holiday": 4}])
+        self.assertEqual(smol["dose_counts"], [{"number": 5, "holiday": 7}, {"number": 7, "holiday": 8}])
+        self.assertEqual(smol["next_month"], {
+            "final_token": {"hits": 0, "settings": 156}, "whole_query": {"hits": 0, "settings": 156},
+        })
+
     def test_shared_fixed_contrast_example(self):
         case = self.report["july_to_february_fixed_contrast"]
         for model, holiday in (("Qwen/Qwen2.5-0.5B", "St"), ("HuggingFaceTB/SmolLM2-360M", "Chinese")):
