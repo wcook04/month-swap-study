@@ -115,6 +115,38 @@
       \tikz[baseline=-.45ex]\node[miss] {};~Held out\quad
       {\color{rotationink}\rule[.36ex]{10pt}{1pt}}~Prediction};
   \end{tikzpicture}}
+
+% Keep the margin plot's axes and observation marks. The half-gain prediction
+% uses the full-gain harmonic coefficients and the omitted margin as its centre.
+\newcommand{\gainDiagram}{%
+  \begin{tikzpicture}[figtext,x=.044cm,y=.105cm]
+    \foreach \y in {-15,-10,-5,0,5}{
+      \draw[black!15] (0,\y) -- (330,\y);
+      \node[anchor=east] at (-4,\y) {$\y$};
+    }
+    \draw[black!45] (0,0) -- (330,0);
+    \draw[black!45] (0,-17) -- (330,-17);
+    \foreach \x in {0,60,...,300,330}{
+      \draw[black!45] (\x,-17) -- (\x,-17.65);
+      \node[below] at (\x,-17.65) {$\x^\circ$};
+    }
+    \node[anchor=west,font=\small\bfseries] at (-12,8) {April minus Easter (logits)};
+    \draw[black!65,dashed,line width=.65pt] (0,\gainOmitted) -- (330,\gainOmitted);
+    \draw[rotationink,line width=1pt] plot[domain=0:330,samples=67]
+        (\x,{\gainOmitted+.5*(\marginCos*cos(\x)+\marginSin*sin(\x))});
+    \draw[only marks,mark=square*,mark size=2.4pt,mark options={draw=answerink,fill=answerink}]
+        plot coordinates {\marginFitPoints};
+    \draw[only marks,mark=*,mark size=2.45pt,mark options={draw=answerink,fill=white,line width=.8pt}]
+        plot coordinates {\gainHeldPoints};
+    \node at (165,-23) {Final edit angle};
+    \node at (165,-28) {%
+      {\color{answerink}\rule{4pt}{4pt}}~Full gain, fit points\qquad
+      \tikz[baseline=-.45ex]\node[miss] {};~Half gain, observed\qquad
+      {\color{rotationink}\rule[.36ex]{10pt}{1pt}}~Half gain, predicted\qquad
+      {\color{black!65}\rule[.36ex]{2.5pt}{.65pt}\kern1.5pt
+       \rule[.36ex]{2.5pt}{.65pt}\kern1.5pt\rule[.36ex]{2.5pt}{.65pt}}~Omitted};
+  \end{tikzpicture}}
+
 \newcommand{\repairDiagram}{%
   \begin{tikzpicture}[figtext,x=1cm,y=.48cm]
     \node[anchor=west,font=\small\bfseries] at (0,1.05) {Model and swap};
@@ -179,42 +211,149 @@
     }
   \end{scope}}
 
-% The prompt-by-output format follows Gurnee et al., figure 18, and the
-% attribute-specific rows in Huang et al., figure 1. All entries are ours.
+% The prompt and answer marks retain the prior prompt-by-output diagram.
+% The equal-length arrows adapt the displacement panel in \interventionDiagram.
 \newcommand{\promptDiagram}{%
-  \begin{tikzpicture}[figtext,x=1cm,y=1cm]
-    \node[anchor=west,font=\small\bfseries] at (0,3.25) {Qwen\quad October $\to$ April};
-    \node[anchor=west,font=\footnotesize] at (6.48,3.25) {Bold marks the edited token in each prompt};
-    \node[align=center] at (4.65,1.33) {No\\edits};
-    \node[align=center] at (7.54,1.33) {Earlier edits\\only};
-    \node[align=center] at (10.73,1.33) {Fitted\\$0^\circ$};
-    \node[align=center] at (13.91,1.33) {Rotated\\$-30^\circ$};
-    \draw[black!45] (9.50,1.84) -- (15.10,1.84);
-    \node[fill=white,font=\footnotesize] at (12.30,1.84) {Alternative final edits};
-    \draw[black!30] (0,.81) -- (15.55,.81);
+  \begin{tikzpicture}[figtext,>=stealth]
+    \node[anchor=west,font=\small\bfseries] at (0,0) {Qwen2.5-0.5B\quad October $\to$ April};
+    \node[anchor=west,font=\small\bfseries] at (0,-.46) {Prompts and clean answers};
+    \draw[black!25] (5.43,-.37) -- (5.43,-3.14);
+
+    \node[font=\small\bfseries] at (7.36,-.48) {Earlier edits only};
+    \fill[targetink!8] (5.73,-.92) rectangle (9.09,-1.74);
+    \node[font=\footnotesize] at (7.36,-1.96) {Final edit omitted};
+
+    \coordinate (baseline) at (9.09,-1.33);
+    \draw[black!40] ([shift={(-30:1.23cm)}]baseline)
+      arc[start angle=-30,end angle=0,radius=1.23cm];
+    \draw[answerink,thick,->] (baseline) -- ++(0:2.61cm);
+    \draw[rotationink,thick,->] (baseline) -- ++(-30:2.61cm);
+    \fill[answerink] (baseline) circle[radius=1.8pt];
+    \node at (10.40,-1.02) {Fitted $0^\circ$};
+    \node[align=center,text=rotationink] at (10.39,-2.86)
+      {Rotated\\$330^\circ=-30^\circ$};
+
+    \node[font=\small\bfseries] at (12.53,-.48) {Number};
+    \node[font=\small\bfseries] at (14.34,-.48) {Holiday};
+    \fill[black!7] (11.85,-.92) rectangle (17.08,-1.74);
+    \fill[targetink!8] (11.50,-2.22) rectangle (17.08,-3.04);
     \protocolPrompts
-  \end{tikzpicture}\par
-  {\footnotesize
-   \tikz[baseline=-.45ex]\node[sourceanswer] {};~October answer\quad
-   \tikz[baseline=-.45ex]\node[hit] {};~April target\quad
-   \tikz[baseline=-.45ex]\node[otheranswer] {};~other answer}}
+  \end{tikzpicture}}
 \newcommand{\promptExample}[8]{%
   \def\which{#1}\def\numberquestion{number}
   \ifx\which\numberquestion
-    \def\rowy{.42}\def\queryy{2.78}\def\label{Number}
+    \def\queryy{-.78}\def\cleany{-1.73}
+    \def\basex{6.01}\def\fittedx{12.02}\def\rotatedx{12.02}
   \else
-    \def\rowy{-.15}\def\queryy{2.35}\def\label{Holiday}
+    \def\queryy{-2.02}\def\cleany{-2.95}
+    \def\basex{7.45}\def\fittedx{13.75}\def\rotatedx{13.75}
+    \node[anchor=west,font=\footnotesize\itshape] at (14.91,-1.33) {replaces \texttt{#4}};
   \fi
-  \node[anchor=west] at (0,\queryy) {#2 \textbf{#3}};
-  \node[anchor=west] at (0,\rowy) {\label\ {\footnotesize(target \texttt{#4})}};
   \def\target{#4}\def\sourceword{#5}
-  \foreach \x/\word in {3.90/#5,6.71/#6,9.87/#7,13.03/#8}{
+  \node[anchor=north west,align=left,text width=4.95cm] at (0,\queryy) {#2 \textbf{#3}};
+  \foreach \x/\y/\word in {.14/\cleany/#5,\basex/-1.33/#6,\fittedx/-1.33/#7,\rotatedx/-2.63/#8}{
     \ifx\word\target \def\symbolstyle{hit}\else
       \ifx\word\sourceword \def\symbolstyle{sourceanswer}\else \def\symbolstyle{otheranswer}\fi
     \fi
-    \node[\symbolstyle] at (\x,\rowy) {};
-    \node[anchor=west,font=\small\ttfamily] at (\x+.15,\rowy) {\word};
+    \node[\symbolstyle] at (\x,\y) {};
+    \node[anchor=west,font=\small\ttfamily] at (\x+.15,\y) {\word};
   }}
+
+% Reuse the forward-pass and branching treatments from \interventionDiagram.
+% The prefix, cache boundary and literal suffixes follow scripts/shared_prefix.py.
+\newcommand{\branchDiagram}{%
+  \begin{tikzpicture}[figtext,>=stealth]
+    \node[anchor=west,font=\small\bfseries] at (0,0) {Common prefix};
+    \node[anchor=west] at (0,-.63) {Worked examples};
+    \node[anchor=west,font=\small\ttfamily] at (0,-1.11)
+      {The month of \underline{October}};
+    \node[anchor=west] at (0,-1.73) {Edit the underlined token};
+
+    \draw[answerink,thick,->] (4.02,-1.11) -- (4.78,-1.11);
+    \fill[black!6] (4.86,-1.83) rectangle (8.72,-.39);
+    \node[font=\small\bfseries] at (6.79,-.72) {Run the prefix once};
+    \node[align=center] at (6.79,-1.32) {Cache its attention\\keys and values};
+
+    \node[anchor=west,font=\small\bfseries] at (9.73,0) {Suffix per cache copy};
+    \node[anchor=east,font=\small\bfseries] at (17.08,0) {Next-token logits};
+    \draw[answerink,thick] (8.72,-1.11) -- (9.23,-1.11);
+    \draw[answerink] (9.23,-.58) -- (9.23,-1.64);
+    \foreach \y/\suffix/\task in {
+      -.58/{\ is month number}/Number,
+      -1.11/{\ has a major US holiday called}/Holiday,
+      -1.64/{\ is followed by}/Successor}{
+      \draw[answerink,->] (9.23,\y) -- (9.76,\y);
+      \node[anchor=west,font=\small\ttfamily] at (9.73,\y) {\suffix};
+      \draw[answerink,->] (15.03,\y) -- (15.46,\y);
+      \node[anchor=west] at (15.55,\y) {\task};
+    }
+    \fill[answerink] (9.23,-1.11) circle[radius=1.45pt];
+
+    % Adapt the common-origin vectors and right-angle mark of \interventionDiagram.
+    \draw[black!25] (0,-2.16) -- (17.08,-2.16);
+    \node[anchor=west,font=\small\bfseries] at (0,-2.55) {Donor options at the month token};
+    \node[anchor=west,align=left] at (0,-3.21)
+      {Add one vector to $h_s$ at the same token\\and block before branching.};
+    \node[anchor=west,font=\footnotesize] at (0,-3.97) {Qwen, October$\to$July, to scale};
+
+    % Display the actual projection fraction for the worked pair. The vertical
+    % line is the intersection of the fitted plane with this cross-section.
+    \pgfmathsetmacro{\tipy}{-4.03+4*\prefixPlaneFraction/sqrt(1-\prefixPlaneFraction^2)}
+    \coordinate (source) at (8.62,-4.03);
+    \coordinate (inplane) at (8.62,\tipy);
+    \coordinate (perp) at (12.62,-4.03);
+    \coordinate (donor) at (12.62,\tipy);
+    \draw[black!35] (8.62,-4.40) -- (8.62,-2.75);
+    \draw[black!50,dashed] (inplane) -- (donor) -- (perp);
+    \draw[black!50] (8.62,-3.87) -- (8.78,-3.87) -- (8.78,-4.03);
+    \draw[answerink,thick,->] (source) -- (donor);
+    \draw[targetink,thick,->] (source) -- (inplane);
+    \draw[rotationink,thick,->] (source) -- (perp);
+    \fill[answerink] (source) circle[radius=1.8pt];
+    \node[anchor=north east] at (8.61,-4.08) {Source $h_s$};
+    \node[anchor=west] at (12.80,\tipy) {Donor $h_t$};
+    \node[anchor=east] at (8.45,-2.81) {Lens plane};
+    \node[anchor=east,text=targetink] at (8.43,-3.63) {$P\Delta$};
+    \node[anchor=north,text=rotationink] at (10.68,-4.11) {$(I-P)\Delta$};
+    \node at (10.85,-3.04) {$\Delta=h_t-h_s$};
+  \end{tikzpicture}}
+
+% Carry across the per-case marks of \boundDiagram and the paired-answer
+% marks of \transferDiagram. Order the configurations by fitted outcomes.
+% Counts and joint outcomes are from results/final-edit-controls.csv.
+\newcommand{\stateDiagram}{%
+  \begin{tikzpicture}[figtext,>=stealth]
+    \node[anchor=west,font=\small\bfseries] at (0,0) {24 earlier configurations};
+    \node[font=\small\bfseries] at (6.64,0) {Omit final edit};
+    \node[font=\small\bfseries] at (11.04,0) {Half fitted};
+    \node[font=\small\bfseries] at (15.36,0) {Full fitted};
+    \draw[black!30] (0,-.27) -- (17.08,-.27);
+    \node[anchor=west] at (0,-.80) {Both targets at omission};
+    \node[anchor=west] at (0,-1.70) {Missed a target at omission};
+    \stateCells
+    \draw[black!25] (0,-2.16) -- (17.08,-2.16);
+    \node[anchor=west,font=\small\bfseries] at (0,-2.54) {The 7 fitted holiday-loss sweeps};
+    \node[anchor=west] at (6.64,-2.54)
+      {Upper row, 1 miss at half gain and 6 at full gain};
+    \node[anchor=west,font=\footnotesize] at (0,-3.00)
+      {Both target answers under four controls};
+    \stateControl{0}{Omit final edit}{7 of 7 sweeps}{By definition}
+    \stateControl{4.20}{In-plane grid}{24 of 84 trials}{12 angles per sweep}
+    \stateControl{8.50}{Outside the fitted plane}{24 of 28 trials}{4 directions per sweep}
+    \stateControl{13.13}{Halve the fitted edit}{5 of 6 sweeps}{Full-gain failures only}
+  \end{tikzpicture}}
+\newcommand{\stateOutcome}[4]{%
+  \node at (#1,#2) {\textbf{#3} of #4 both};
+  \foreach \k in {1,...,#4}{
+    \ifnum\k>#3 \def\stateMark{miss}\else \def\stateMark{hit}\fi
+    \node[\stateMark,minimum size=3.5pt,line width=.55pt]
+      at ({#1+.185*(\k-(#4+1)/2)},#2-.34) {};
+  }}
+\newcommand{\stateControl}[4]{%
+  \node[anchor=west,font=\small\bfseries] at (#1,-3.43) {#2};
+  \node[anchor=west] at (#1,-3.85) {#3};
+  \node[anchor=west,font=\footnotesize] at (#1,-4.22) {#4};
+}
 
 % Use the pipeline and transformed-state distinction in Patchscopes, figure 1.
 % Here the state and lens directions belong to a single model on each pass.

@@ -1,10 +1,18 @@
 # Month Swap Study
 
 Use the README as the public entry point. Preserve released measurements in
-data/ as immutable files. Write CPU reruns under build/ and carry provenance
-with any newly released pack. Use scripts/reader_tables.py for the full case CSVs. Use scripts/paper_tables.py
-for the paper-specific CSVs, LaTeX table fragments and figure measurements. Use scripts/angle_controls.py for matched controls and held-angle predictions. All three accept --check.
+`data/` as immutable files. Write CPU reruns under `build/` and carry provenance
+with any newly released pack. Keep model files, calibration text, caches and
+private research records outside Git.
+
+Use `scripts/reader_tables.py` for the full case CSVs and
+`scripts/paper_tables.py` for the paper tables, LaTeX fragments and figure
+measurements. Use `scripts/angle_controls.py`, `scripts/competitor_controls.py`
+and `scripts/gain_predictions.py` for the corresponding control and prediction
+CSVs. These five scripts accept `--check`. Run `python scripts/shared_prefix.py`
+to summarize the released prefix results or add `--check` to verify the saved
+summary. See [REPRODUCE.md](REPRODUCE.md) for
+the full CPU replay command.
 
 Before committing, run the report, the unittest suite, the repository layout
-check and the paper table check. Keep model files, calibration text, caches
-and private research records outside Git.
+check and the paper table and control checks.

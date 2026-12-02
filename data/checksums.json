@@ -4,5 +4,6 @@
   "fact-control.json": "12435e8026e38b8474cc7a4531646e7dbd47edfd0e9cd279416e5dbb166701e4",
   "fact-control.f32.gz": "a65e3437940abfe751250e3622250587bed8b9f7467b31f684ca42bd4b731ad4",
   "circuit-diff-doses.csv": "172bcfac53d340f87bf8f62f083a72a874034d2c4df832016005f6f2acc2b0a6",
-  "parfenov-qwen05-to-smol360.json": "e669ffbccd871b3be16edc9dab20c0d0ea1720836aba1d4ff9fc4d9d1d145fd2"
+  "parfenov-qwen05-to-smol360.json": "e669ffbccd871b3be16edc9dab20c0d0ea1720836aba1d4ff9fc4d9d1d145fd2",
+  "shared-prefix.csv": "b9811407300d64d847a1d7619f79a8ebbf63ba6962c223cbc0222e52e6995394"
 }

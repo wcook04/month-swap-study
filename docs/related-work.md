@@ -1,21 +1,17 @@
 # How this experiment emerged
 
-The research began with a question about errors after an intervention: when a model
-loses the intended answer, why does it pick that particular replacement? Shone and
-Dunlap’s factual-recall traces motivated the question. The month experiment makes
-it concrete by holding the month number correct while measuring which holiday
-answer wins. [Anthropic’s factual-recall study](https://alignment.anthropic.com/2026/neuron-basis-theory/)
+Shone and Dunlap’s factual-recall traces prompted a question about internal edits. When the expected answer loses, what takes its place? In the month study, the final correction can make the model say the injected month name to a question about that month. We inspect the competing tokens and ask three questions of one edited month prefix. [Anthropic’s factual-recall study](https://alignment.anthropic.com/2026/neuron-basis-theory/) · [Evidence by claim](evidence.md)
 
 ## What informed the paper
 
 - **Concept and attribute swaps.** Gurnee et al. provide the Jacobian lens, the
-  flexible-generalization protocol and the published Claude counts. We pair their
-  function counts by implication and run separate within-model controls on small
-  checkpoints. Appendix A.13 suggests that a weak edit can move the correct
-  answer upward without bringing it to rank one. The month counts establish
-  a limit to interpreting a stronger edit as progress on all functions.
-  RAVEL's Cause and Iso metrics separate changing a chosen attribute from
-  preserving other attributes. Here both answers should move to the new month. [Workspace study](https://arxiv.org/abs/2607.15495) · [RAVEL](https://aclanthology.org/2024.acl-long.470/) · [Feng and Steinhardt](https://arxiv.org/abs/2310.17191)
+  flexible-generalization protocol and the published Claude counts. Their
+  procedure applies the same swap rule to separate function prompts. Their
+  appendix studies changes in the target's rank even when it stays below
+  first place. The month counts bound how often the same source–target pair
+  gains one answer and loses another. RAVEL tests whether one attribute changes
+  while other attributes stay fixed. Our month benchmark expects every answer
+  to follow the target month. [Workspace study](https://arxiv.org/abs/2607.15495) · [RAVEL](https://aclanthology.org/2024.acl-long.470/) · [Feng and Steinhardt](https://arxiv.org/abs/2310.17191)
 - **Open-model Jacobian-lens examples.** The NNsight tutorial applies one
   France-to-China swap to language and capital prompts in Gemma 2 2B. The
   language changes to Chinese and Beijing rises in rank. The unedited capital
@@ -24,9 +20,12 @@ answer wins. [Anthropic’s factual-recall study](https://alignment.anthropic.co
 - **Calendar geometry.** Engels, Michaud, Liao, Gurnee and Tegmark used circular probes and interventions to test month arithmetic. Their work establishes a direct precedent for intervening on month representations. Here the plane comes from two fitted token directions, and success is judged on number and holiday prompts. [ICLR paper](https://proceedings.iclr.cc/paper_files/paper/2025/file/d3221cdb27e49d9c1cd35ad254feccfe-Paper-Conference.pdf) · [Month intervention commands](https://github.com/JoshEngels/MultiDimensionalFeatures/tree/ff8c7eee8f13d78805f590ced6f3fc2227dd1daa)
 - **Geometry and controls.** Angular steering and angle–norm decomposition
   motivate measuring direction and size separately. Our paired readout tests
-  rotate a fixed-length displacement. Tang’s J-lens control points to the
-  possibility that a patch acts through directions associated with the answer
-  itself. The month runs leave that explanation available. [Angular steering](https://arxiv.org/abs/2510.26243) · [Angle–norm decomposition](https://arxiv.org/abs/2606.06735) · [Answer-direction control](https://www.lesswrong.com/posts/t5XkmebFK5jibQyek/the-j-lens-intermediate-swap-acts-partly-through-the-answer)
+  rotate a fixed-length displacement. Tang separates an intermediate
+  swap into the component along source and target answer-token directions and
+  the orthogonal remainder. Our competitor control excludes the literal
+  target-month token from the output ranking. It measures how often that token
+  sits between the target answer and first place. A direct effect on answer
+  scores can still be present. [Angular steering](https://arxiv.org/abs/2510.26243) · [Angle–norm decomposition](https://arxiv.org/abs/2606.06735) · [Answer-direction control](https://www.lesswrong.com/posts/t5XkmebFK5jibQyek/the-j-lens-intermediate-swap-acts-partly-through-the-answer)
 - **Cross-model work.** Cheng et al.’s Plato’s Key maps a donor activation
   between model coordinate systems. Parfenov released a small-model replication.
   Our separate audit replayed all 206 held-out swaps and compared fitted and
@@ -43,11 +42,11 @@ answer wins. [Anthropic’s factual-recall study](https://alignment.anthropic.co
 
 ## How to read the intervention figures
 
-Gurnee et al. put a function prompt beside its completion in Figure 18, then compare top-token success across functions in Figure 19. Figure 1 of this paper gives the exact final query and the measured completion for each intervention arm. In RAVEL, the expected response depends on which attribute the prompt asks about. In the month task both queries should return the target month's answer. For October → April that means *four* and *Easter*. [Gurnee et al., flexible generalization](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary) · [Huang et al., Figure 1](https://aclanthology.org/2024.acl-long.470.pdf#page=1)
+Gurnee et al. put a function prompt beside its completion in Figure 18, then compare top-token success across functions in Figure 19. Figure 1 of this paper lists the measured Qwen completions for October → April. The designated targets are *four* and *Easter*. The complete grid includes third outputs such as *Halloween* and *Cin*. [Gurnee et al., flexible generalization](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary) · [Full angle sweep](../results/table-2-october-april.csv)
 
-Patchscopes identifies the position and layer of the intervention, the transformation, and the computation that follows it. Protocol 1 identifies those choices for our within-model edit. The arrows start at the state reached when the earlier edits have already acted. Each arrow adds a displacement of the same length within one prompt. Engels et al. measured calendar geometry in a learned representation. The angle diagram in Protocol 1 shows the three prescribed displacements on the holiday prompt. [Ghandeharioun et al., Figure 1](https://proceedings.mlr.press/v235/ghandeharioun24a.html) · [Engels et al., Section 5](https://proceedings.iclr.cc/paper_files/paper/2025/file/d3221cdb27e49d9c1cd35ad254feccfe-Paper-Conference.pdf#page=7)
+Patchscopes identifies the intervention site, transformation and continuation. Protocol 1 specifies those choices for the last correction. Figure 3 shows the branch experiment. In that experiment the model reads the edited month token before any of the three question endings. The natural target-state patch tests whether that site can affect all three downstream queries. [Ghandeharioun et al., Figure 1](https://proceedings.mlr.press/v235/ghandeharioun24a.html) · [Branch code](../scripts/shared_prefix.py)
 
-The choice of an inner product affects the interpretation of directions. We use the Euclidean metric for a specific control, matching the length of the displacement within each prompt. Hernandez et al. tested affine approximations to relation decoding. Our four-angle fit asks the narrower question of how well one particular two-token score can be interpolated around a prescribed circle. Makelov et al. show why a successful subspace patch can leave the pathway used by the unedited model unresolved. [Park et al., ICML 2024](https://proceedings.mlr.press/v235/park24c.html) · [Hernandez et al., ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/file/2b6d7285306fe896fca9b2e9a02ff6ec-Paper-Conference.pdf) · [Makelov et al., ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/file/70b8505ac79e3e131756f793cd80eb8d-Paper-Conference.pdf)
+Hernandez et al. tested affine approximations to relation decoding. Our gain test starts with a single observed token margin in the omitted state and uses four full-gain measurements to predict the half-gain curve for that margin. The earlier within-gain fits estimate other angles on the same curve. Makelov et al. show why a successful subspace patch can leave the pathway used by the unedited model unresolved. [Hernandez et al., ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/file/2b6d7285306fe896fca9b2e9a02ff6ec-Paper-Conference.pdf) · [Makelov et al., ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/file/70b8505ac79e3e131756f793cd80eb8d-Paper-Conference.pdf) · [Gain prediction rows](../results/gain-predictions.csv)
 
 ## What stayed outside this paper
 
@@ -87,8 +86,8 @@ has different scopes, so they support separate analyses.
 | CHIVE | All three tools repeated 483 of the 720 errors made by the transcript-only baseline in the filtered sample. | The runs share the same predicting model. [CHIVE](https://alignment.anthropic.com/2026/chive/) |
 
 The month-swap paper comes first because it combines a direct inference from
-the authors’ data with new, paired intervention controls and a limited
-transfer test. The other rows describe work from the broader research
+the authors’ data with paired intervention controls, a saved-logit analysis
+and a shared-prefix experiment. The other rows describe work from the broader research
 archive. This repository packages the month runner, the [factual-swap audit](../case-studies/fact-control.md) and the [Circuit-Diff reanalysis](../case-studies/circuit-diff.md). The remaining rows link to the original researchers’ releases. Their readouts support our comparisons of rank coverage, co-occurrence, behavior totals and shared errors.
 
 ## Comparable research repositories

@@ -21,3 +21,6 @@ jobs:
       - run: python scripts/check_layout.py --index
       - run: python scripts/paper_tables.py --check
       - run: python scripts/angle_controls.py --check
+      - run: python scripts/competitor_controls.py --check
+      - run: python scripts/gain_predictions.py --check
+      - run: python scripts/shared_prefix.py --check

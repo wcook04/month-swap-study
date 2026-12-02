@@ -1,39 +1,58 @@
 # Evidence for the paper
 
-Start with **October → April**. In Qwen, all twelve tested angles give the
-number **four** at full gain with the preceding block at 2.25 / 1.75. The
-holiday changes from **April** to **Halloween**, **Cin**, and **Easter**.
-The same case file gives the exact prompts, applied norms, token ranks and
-late-block controls.
+Start with **October → April** in Qwen2.5-0.5B. The earlier edits give **four** and **Easter**. Adding the fitted last correction leaves **four** and changes **Easter** to **April**. Rotating the correction by −30° keeps both expected answers. [Exact prompts and outputs](../results/protocol-october-april.csv) · [All twelve angles](../results/table-2-october-april.csv)
 
 ```sh
 month-swap case october-to-april --model qwen05
 month-swap report --json
 ```
 
-For a spreadsheet view, open the [paired angle rows](../results/month-angles.csv).
-[Reading the columns](../results/README.md#month-angles) gives the exact filters
-for this example. Table 1 uses the [published count pairs](../results/table-1-month-counts.csv). Table 2 joins the [twelve Qwen outputs](../results/table-2-october-april.csv) to the [four-angle fit](../results/angle-margin-predictions.csv). Figure 4 follows the [same settings across wordings](../results/table-3-wording-transfer.csv). The [figure data index](../results/README.md#figure-data) maps each figure to its measurements.
+[Figure and table data](../results/README.md#figure-data) identifies the measurements behind the paper. The standalone commands in the [reproduction guide](../REPRODUCE.md) cover the newer competitor, gain and shared-prefix tables.
 
-## Results in order
+## The last correction across 24 states
 
-| Question | Best case or result | Where to check it |
-| --- | --- | --- |
-| Does doubling strength improve all functions together? | The Claude totals imply 4–6 directions gained the number and lost the holiday. Joint successes increased from one to five or six. | [Published counts](../data/published-counts.json) and [Figure 19](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary). The figure gives totals at double strength. |
-| Where can the holiday change? | SmolLM2 July → February at strength 3 gives **two / Valentine** through block 27 and **two / February** including block 28. | <code>month-swap case july-to-february --model smol360</code>, under the dose curves. |
-| Does the length of the edit account for the loss? | In the seven fitted failures, halving the edit worked in 5/6 eligible settings. Perpendicular in-plane edits preserved both answers in 5/14 trials. Equal-length off-plane controls preserved both in 24/28. | [All 48 settings and comparison arms](../results/final-edit-controls.csv). Counts reuse settings across directions. |
-| Can direction restore the holiday? | On the selected panel, 7/7 fitted losses had a recovery angle. Across all 48 sweeps, ten varied holiday correctness while keeping the number correct at every angle. | <code>month-swap case october-to-april</code> returns the discovery and rewording panels. |
-| Does an angle carry to altered wording? | The angle fixed on the original wording repairs 4/5 on either paraphrase and 3/5 under both. Mirrored angles repair 0/5 under both. | <code>open_models.wordings</code> in the report and <code>month-swap reproduce</code> for a fresh CPU check. |
-| What happens when we add another function? | SmolLM2 February → July at late strength 2 → 1.25 keeps **seven**, recovers **Independence**, and loses **summer** to **winter**. Both settings score 2/4. | <code>four_function_witness</code> in the report and <code>month-swap case february-to-july --model smol360</code>. |
-| Does the same setting carry to new months? | July → February showed the same fixed-contrast split in both models. Across the additional months, two directions passed the unedited checks in both models and neither showed a shared split at the preselected settings. | <code>month-swap case december-to-november</code> shows the full strength grids and final-block tests. |
+The discovery panel covers two models, six selected swaps and two settings of the preceding block. The same 24 omission states each supply a half- and full-gain row. Earlier edits get both answers right in ten states. The fitted half-gain correction keeps nine, and the fitted full-gain correction keeps four. Neither fitted gain creates a correct pair when omission misses one or both. The in-plane grid finds 11 correct pairs in 336 angles from those failure states. Those successes occur in six gain rows and four underlying states. The four seeded off-plane edits per gain row succeed in 0/112 on the same failure states. [All 48 gain rows](../results/final-edit-controls.csv)
 
-Across all 48 sweeps, a sine and cosine fitted on four angles closely predict the target-month minus target-answer logit difference on the eight other angles. Pooling squared errors over 384 held angles per question gives a 98.4% reduction for number prompts and 98.5% for holidays relative to predicting the four-angle mean. [Fit and test rows](../results/angle-margin-predictions.csv)
+Earlier component sweeps informed the choice of pairs. The baseline-preservation controls describe the seven gain rows where omission gives both targets and the fitted edit loses only the holiday. Among those rows, 24/84 in-plane angles and 24/28 off-plane directions preserve both answers. Halving the fitted edit preserves both in five of the six losses at full gain. [Seven fitted losses and all twelve angles](../results/figure-3-repair-angles.csv)
+
+## What else was ahead of the expected answer?
+
+In six of the seven fitted holiday losses, the literal target-month token wins and the target holiday ranks second. Excluding the month leaves no token above the holiday. In Qwen's July → October exception, **Independence** wins, **Halloween** ranks second and **October** ranks 311th. [Holiday and successor competitor controls](../results/competitor-controls.csv)
+
+SmolLM2 gives the clean successor for all four months. The target successor wins in zero of 144 positive-strength trials under each of two schedules. After excluding a winning target-month token, the target successor wins in 6/69 trials for the final-token schedule and 23/65 for the whole-query schedule. The source successor wins in 39/69 and 32/65, respectively. The final-token schedule holds blocks 12–24 at strength 2 and varies the last four. The whole-query schedule varies strength uniformly over the block band. Exclusion reads the saved scores with one candidate removed and leaves the forward pass unchanged. [Competitor controls](../results/competitor-controls.csv) · [Archived prompts and top-five results](../data/month-replay.json)
+
+## Predict the margin at half gain
+
+The margin is the target-month logit minus the target-answer logit. Start from the measured margin with the final edit omitted. Fit sine and cosine coefficients using four full-gain angles, halve both coefficients and predict all twelve angles at half gain. Across 576 predictions, the pooled squared error falls by 97.13% against predicting the omitted-state margin alone. All 48 prompt-specific curves improve on omission. The pooled root mean square error is 0.43 logits. The largest absolute error is 2.96 logits on SmolLM2's April → July number prompt at 150°. The fit tests a two-token margin on the same prompt states. A different vocabulary token can outrank both. [Full-gain fit inputs and half-gain predictions](../results/gain-predictions.csv)
+
+The earlier within-gain analysis fits four angles and tests the other eight. Relative to the four-angle mean, pooled squared error falls by 98.4% on number prompts and 98.5% on holiday prompts. [Held-angle measurements and predictions](../results/angle-margin-predictions.csv)
+
+## Ask three questions of one edited prefix
+
+The prompt ends in a month token before it specifies the question. The runner edits the month position and stores the key-value cache. It copies that cache before appending each of three question endings. The natural target-state patch takes the residual from a clean target-month prefix at the first block in the edit band (9 in Qwen and 12 in SmolLM2) and inserts it at the same block and position of the source run. The related controls add either the projection of the donor displacement onto the two month directions or its orthogonal remainder. These components can have different lengths. The lens-coordinate intervention runs at strength 2, either at that first block or throughout the band. Reported denominators require the clean source and target tokens to win for that question. [Summary by model, intervention and question](../results/shared-prefix.csv) · [Raw measurements](../data/shared-prefix.csv) · [Replay code](../scripts/shared_prefix.py)
+
+The full natural target patch gives the expected target token in every clean-eligible readout. Its projection onto the fitted month plane gives none. The orthogonal remainder gives 54/56. With the strength-2 lens swap across the original band, Qwen gets one of twelve numbers and SmolLM2 gets one of six holidays. The other eligible branches miss.
+
+| Prefix intervention | Qwen number | Qwen holiday | Qwen next | SmolLM2 number | SmolLM2 holiday | SmolLM2 next |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Natural target (full) | 12/12 | 2/2 | 12/12 | 12/12 | 6/6 | 12/12 |
+| Donor displacement in the month plane | 0/12 | 0/2 | 0/12 | 0/12 | 0/6 | 0/12 |
+| Donor displacement outside the month plane | 11/12 | 1/2 | 12/12 | 12/12 | 6/6 | 12/12 |
+| Strength-2 lens swap across the band | 1/12 | 0/2 | 0/12 | 0/12 | 1/6 | 0/12 |
+
+The number and successor questions admit all twelve directed pairs in both models. On the holiday branch Qwen passes the clean prompts for July and October. SmolLM2 also passes February. Both models miss the clean April holiday with this prefix format. The denominators count question-level readouts from shared edits. Across all 72 question-level comparisons, the full patch reproduces the natural target prompt’s top token in 72, the projected displacement in three and the orthogonal remainder in 67. This comparison includes clean target outputs that miss the benchmark answer. The outcomes identify which interventions carry through to the suffixes at this site. They leave the unedited pathway unresolved. [All interventions and eligibility counts](../results/shared-prefix.csv)
+
+Eight model and swap combinations pass the clean checks on all three questions. Across those combinations, the full donor supplies all three designated tokens in 8/8 and the orthogonal remainder supplies them in 7/8. The projected donor and both lens clamps give 0/8. The complement's miss is Qwen's October → July holiday. It produces **Labor**, with **Independence** ranked second. [Raw shared-prefix measurements](../data/shared-prefix.csv)
+
+The month-plane projection has 17–26% of the full donor displacement's length in Qwen and 10–24% in SmolLM2. Stretching it to the full donor length gives 9/56 eligible targets. Shortening the complement to the original projection length gives 1/56. Four donor-length random displacements outside the month plane give 2/224 in total. Neither rescaled donor component nor any sampled random direction gets all three answers on a fully eligible pair. These comparisons show that both length and direction matter at the tested site. [Summary by intervention and question](../results/shared-prefix.csv)
+
+## Published Claude comparison
+
+Gurnee et al. ran separate prompts for each function using the same intervention rule. Doubling swap strength increased correct month numbers from 1/12 to 11/12 and lowered correct holidays from 12/12 to 6/12. Four to six swap directions must have gained the number and lost the holiday. At the same time, joint number-and-holiday success rose from one direction to five or six. The four published double-strength marginals permit zero to six all-four successes. The appendix supplies original-strength swap identities and ranks. The summary figure supplies only marginal counts for double strength. [Original experimental protocol](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary) · [All four Claude counts](../results/table-1-month-counts.csv) · [Count extraction](../src/month_swap/published.py)
 
 ## Match the same settings across rewordings
 
-Five of the seven original failures repeated under both rewordings.
-Every row below keeps the target number after the frozen rotation.
-The two failures occur on different rows.
+Five of the seven original failures repeat under both rewordings. Every row below keeps the target number after the rotation chosen on the original prompts. The two holiday misses occur on different rows.
 
 | Model and swap | Gain | Frozen angle | Main holiday | Major holiday |
 | --- | ---: | ---: | --- | --- |
@@ -43,20 +62,12 @@ The two failures occur on different rows.
 | SmolLM2 April → July | 1 | 60° | Independence ✓ | Independence ✓ |
 | SmolLM2 October → July | 1 | 30° | July | Independence ✓ |
 
-The other two settings, Qwen February → April and July → October, lost the
-correct pair upon omission after rewording. The report keeps their exact
-answers so the comparison denominator can be checked. See
-<code>open_models.wording_settings</code> for every fitted, omitted, frozen
-and mirror readout, and <code>open_models.joint_paraphrase_recovery</code>
-for the matched result.
+Across all seven original settings the chosen angle gives both targets on both rewordings in four cases. Omission does so in five. Within the five recurring failures, the chosen angle works on both rewordings in three cases, and its mirror works in zero. The original worked examples and final question tokens are fixed. The displacement is recomputed for each prompt. [All 21 setting and wording rows](../results/table-3-wording-transfer.csv)
 
-Direction can also do harm. Among 13 sweeps with both answers correct at
-omission and at the fitted angle, six contained a same-size rotation that
-kept the number and lost the holiday. See <code>open_models.discovery_scope</code>.
+## Fixed strengths on additional months and functions
 
-The discovery cases were selected using earlier component measurements.
-The two paraphrases use the same months and keep the final query tokens
-fixed. The new-month tests use different months and frozen strengths. These
-exercise separate forms of transfer.
+July → February shows a selective loss in both models when the last four blocks move from 2 / 2 to 3 / 1. Across four additional months, only November and December pass both clean questions in both models, giving two eligible directions. Neither the 2 / 2 → 3 / 1 nor the 3 / 2 → 2 / 3 comparison reproduces the shared loss there. In December → November at 2 / 2, both models give **eleven / Thanksgiving**. At 3 / 1, Qwen gives **November / November**, and SmolLM2 gives **eleven / November**. The new prompts use the original benchmark months as examples. The example orders were screened on SmolLM2 and frozen for Qwen. Inspect both models with `month-swap case december-to-november`. [Eligibility and comparisons](../src/month_swap/report.py) · [Prompt selection](../src/month_swap/replay.py)
+
+For SmolLM2's February → July swap, lowering strength in the last four blocks from 2 to 1.25 retains **seven**, recovers **Independence** and replaces **summer** with **winter**. Both settings get two of four functions right. [Eight answer rows](../results/figure-5-four-answers.csv)
 
 [Paper](../paper/month-swaps.pdf) · [Reproduction commands](../REPRODUCE.md) · [Research context](related-work.md)

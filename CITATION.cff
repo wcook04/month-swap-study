@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "Please cite this study and the upstream Jacobian lens paper when using the replay."
-title: "When Month Swaps Keep the Number and Lose the Holiday"
+title: "Saying April When the Answer Is Easter"
 type: software
 repository-code: "https://github.com/wcook04/month-swap-study"
 authors:
   - family-names: Cook
     given-names: Will
-version: 0.1.3
+version: 0.1.4
 license: Apache-2.0
 references:
   - type: article

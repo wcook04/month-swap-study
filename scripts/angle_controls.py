@@ -84,7 +84,33 @@ def angular_margin_rows(studies):
                                    "constant_prediction": constant, "harmonic_prediction": round(predicted, 9)}
 
 
+def earlier_state_groups(controls):
+    """Each model, pair and preceding-block condition has one omitted state and two gains."""
+    pairs = {}
+    for row in controls:
+        key = (row["model"], row["swap"], row["background_mask"])
+        pair = pairs.setdefault(key, {})
+        gain = row["gain"]
+        if gain in pair:
+            raise ValueError(f"Repeated gain in {key}")
+        pair[gain] = row
+    groups = {True: [], False: []}
+    for key, pair in pairs.items():
+        if set(pair) != {0.5, 1.0} or pair[0.5]["omitted"] != pair[1.0]["omitted"]:
+            raise ValueError(f"Unmatched omission or gains in {key}")
+        groups[pair[0.5]["omitted"] == "both"].append(pair)
+    return groups
+
+
 def report(controls, margins):
+    for already_correct, states in earlier_state_groups(controls).items():
+        label = "both correct" if already_correct else "one or both missed"
+        by_gain = [sum(s[g]["fitted"] == "both" for s in states) for g in (.5, 1.0)]
+        rows = [r for s in states for r in s.values()]
+        grid = sum(r["grid_both_of_12"] for r in rows)
+        outside = sum(r["off_plane_both_of_4"] for r in rows)
+        print(f"At omission {label}: {len(states)} distinct conditions, fitted half/full {by_gain}, "
+              f"in-plane {grid}/{12*len(rows)}, off-plane {outside}/{4*len(rows)}")
     transitions = Counter((r["omitted"], r["fitted"]) for r in controls)
     print("Omitted → fitted across all discovery settings")
     for (before, after), count in sorted(transitions.items()):

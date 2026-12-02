@@ -2,10 +2,10 @@
 
 ## Start from the published paper
 
-The links in the paper use release `v0.1.3`. To reproduce that version, clone the tag and run the commands below from its root. Use Python 3.12 for the full CPU replay.
+Clone release `v0.1.4` and run the commands from its root. Use Python 3.12 for the full CPU replay.
 
 ```sh
-git clone --branch v0.1.3 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.4 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate
@@ -14,67 +14,94 @@ python -m pip install .
 
 ## Audit the archived measurements
 
-Read the [figure data, paper tables and column definitions](results/README.md#paper-tables), then run these commands to recompute them.
+These commands verify the generated tables and summarize the shared-prefix results using the files included in the clone. [Figure and table data](results/README.md#figure-data)
 
 ```sh
 month-swap report
 python scripts/paper_tables.py --check
 python scripts/angle_controls.py --check
-month-swap report --json > /tmp/month-swap-report.json
+python scripts/competitor_controls.py --check
+python scripts/gain_predictions.py --check
+python scripts/shared_prefix.py
+python scripts/shared_prefix.py --check
+```
+
+The competitor check reconstructs the effect of dropping one token from the archived ranking. It reports six of seven fitted holiday losses with no higher-ranked token after exclusion, then breaks down the successor results by schedule and dose. The gain check predicts the half-gain margin from the omitted state and four full-gain measurements. It reports 576 held-out margins and a pooled error of about 0.43 logits. The shared-prefix report reads the [864 raw records](data/shared-prefix.csv) and counts target-token wins where both the clean source and clean target prompts pass. The check verifies the [saved summary](results/shared-prefix.csv).
+
+Use the case command to inspect the archived controls for one swap. The report also accepts a JSON flag.
+
+```sh
+month-swap case october-to-april --model qwen05
+month-swap report --json
+```
+
+The report includes all seven original fitted holiday-loss settings and their rewordings. The [archive](data/month-replay.json) records exact prompts, model revisions, patch positions, outputs, norms and ranks. The Claude analysis uses literal top-1 token ranks. The late-edit replay also stores a greedy first-answer score with limited alias handling. The shared-prefix CSV records literal answer and winning token IDs.
+
+The published-data check covers both original Claude figures.
+
+```sh
 month-swap rebuild-published --cache-dir .cache/evidence --fetch --check data/published-counts.json
 ```
 
-The last command obtains two checksum-pinned figure payloads from Anthropic and reproduces the published-counts file byte for byte. We use literal top-1 target ranks for Claude. The CPU replay uses a greedy first answer word and stores a literal first-token metric separately. See [the archival record](data/month-replay.json) for precise prompts, model revisions, patch positions, outputs, norms, ranks and score definitions.
+This command fetches two checksum-pinned figure payloads from Anthropic and compares the rebuilt published counts byte for byte. [Extraction and eligibility rules](docs/evidence.md)
 
-The control script verifies both new CSVs and prints the joint outcomes for omission, the fitted edit, half gain, rotations within the plane and four controls outside it. It then estimates the curve from four angles per prompt and scores the remaining eight. All inputs are included in the clone.
+For the separate [factual-swap control](case-studies/fact-control.md), run `month-swap fact-control` to check every saved vector decomposition, first-order prediction and case total. For the [Circuit-Diff comparison](case-studies/circuit-diff.md), run `month-swap circuit-diff` to verify the source table against its upstream SHA-256 digest and recompute the per-arm results. Both commands use saved measurements.
 
-The JSON report includes all seven original loss settings with answers for all four controls at each wording. It also regenerates the 48-sweep coverage summary and joins the five settings that repeat the failure under both paraphrases.
+Use `python scripts/reader_tables.py --check` for the full case CSVs. Run `python -m unittest discover -s tests` and `python scripts/check_layout.py` to check the release.
 
-For the separate [factual-swap control](case-studies/fact-control.md), run
-<code>month-swap fact-control</code>. This checks every saved vector decomposition,
-first-order prediction and case total without loading a checkpoint.
+## Run the model interventions on CPU
 
-For the [Circuit-Diff comparison](case-studies/circuit-diff.md), run `month-swap circuit-diff`. It verifies the unmodified source table against its upstream SHA-256 digest and recomputes the per-arm results. Both companion commands use saved measurements.
-
-The [reader tables](results/README.md) can be regenerated with `python scripts/reader_tables.py`. Use `--check` for a byte comparison. Run `python -m unittest discover -s tests` and `python scripts/check_layout.py` to check the release.
-
-## Run the model intervention on CPU
-
-Python 3.12 and the recorded Torch 2.15.0, Transformers 5.24.1 and NumPy 2.5.5 versions define the replay environment. Checkpoint weights and calibration text are fetched separately. Use a local directory with space for both model weights and the environment. The runner loads float32 weights on CPU and uses four Torch threads. It checks recorded anchors. Exact logits may vary with platform and kernel.
+The replay uses Python 3.12, Torch 2.15.0, Transformers 5.24.1 and NumPy 2.5.5. The checkpoint and calibration files are fetched separately. Use a local directory with space for both checkpoints and the Python environment. The runner loads float32 weights on CPU with four Torch threads. Exact logits can vary by platform and kernel.
 
 ```sh
 python -m pip install '.[replay]'
 month-swap fetch-models --scratch-dir .cache/models
+```
+
+### Edit the shared prefix
+
+```sh
+python scripts/shared_prefix.py --run --scratch-dir .cache/models --cache-dir .cache/evidence --fetch \
+  --output build/prefix.csv
+```
+
+Use a new output path. The script fits the month-token lens directions, builds one cache per edited prefix and gives a copy to each question. It checks that the tokenization splits at the branch point and that clean cached logits agree with a direct forward pass. It writes the raw CSV and prints the counts for each model, intervention and question.
+
+```sh
+python scripts/shared_prefix.py --compare build/prefix.csv
+```
+
+The comparison requires exact agreement for token outcomes, IDs and ranks. It compares norms and logit margins with absolute tolerance 0.0002 and relative tolerance 0.00002. For an exact byte comparison in the same environment, use `cmp data/shared-prefix.csv build/prefix.csv`. [Released raw measurements](data/shared-prefix.csv)
+
+### Replay the earlier angle and wording runs
+
+```sh
 month-swap reproduce --scratch-dir .cache/models --cache-dir .cache/evidence --fetch \
   --output build/wording-replay.json
 ```
 
-This verifies the answers, ranks, logit margins and applied norms for the archived wording-transfer
-conditions. It writes a new output only after both models pass. Use <code>--model qwen05</code> or
-<code>--model smol360</code> to run one model. Use <code>--refit-angles</code> to rerun the
-discovery sweep first, then select the frozen angles again and test the two paraphrases. To run that full comparison:
+This verifies the answers, ranks, logit margins and edit lengths of the archived wording-transfer conditions. Use `--model qwen05` or `--model smol360` for one checkpoint. Use `--refit-angles` to repeat the discovery sweep first and select the angles again.
 
 ```sh
 month-swap reproduce --scratch-dir .cache/models --cache-dir .cache/evidence --fetch \
   --refit-angles --output build/discovery-and-wording.json
 ```
 
-Expect 300 discovery and 63 wording pairs per model, including their omission controls. The output path must be new.
+Expect 300 discovery and 63 wording pairs per model, including omission controls. The output path must be new.
 
-For other controls, <code>replay-months --help</code> lists the base run and extensions.
-Write experiments to a disposable copy of <code>data/month-replay.json</code>. An empty
-output path without an extension runs the initial dose curves. For a replay of the
-additional months, run SmolLM2 first to freeze the worked examples, then run Qwen.
+For other controls, `replay-months --help` lists the base run and extensions. Write experiments to a disposable copy of `data/month-replay.json`. A new output path without an extension runs the initial dose curves. For the additional-month replay, run SmolLM2 first to select the order of the worked examples and then run Qwen with that order frozen.
 
 ## Build the paper
 
-Use Tectonic with a standard LaTeX bundle. The table fragments and figure measurements are generated from the checked archive. Tectonic draws the five figures, the model intervention diagram and the overlap diagram in Table 1 with TikZ during the same build.
+Use Tectonic with a standard LaTeX bundle. The build draws the TikZ figures from the LaTeX sources and reads the generated table fragments.
 
 ```sh
 python scripts/angle_controls.py
+python scripts/competitor_controls.py
+python scripts/gain_predictions.py
 python scripts/paper_tables.py
 mkdir -p build
 tectonic --outdir build paper/month-swaps.tex
 ```
 
-The tracked PDF is the reader copy. The generated table fragments, figure inputs and linked CSVs are checked by <code>python scripts/paper_tables.py --check</code>. Model fits and model downloads are independent of building the paper.
+The tracked PDF is the reader copy. The paper build uses the released CSVs and measurement archive. Model fitting and downloads are separate.

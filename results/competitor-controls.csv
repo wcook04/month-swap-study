@@ -1,0 +1,457 @@
+model,panel,task,swap,arm,setting,background_mask,fitted_loss,source_answer,target_answer,masked_token,masked_token_id,greedy_output,greedy_target_hit,greedy_source_hit,month_minus_answer_logit,greedy_first_token,greedy_is_target_month,target_month_rank_lo,target_month_rank_hi,target_rank_lo,target_rank_hi,masked_target_rank_lo,masked_target_rank_hi,masked_rank_one,masked_winner,masked_winner_is_source_answer,masked_source_rank_lo,masked_source_rank_hi
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-april,clean_source,,,,Valentine,Easter, April,5813, Valentine,False,True,, Valentine,False,5,,4,4,4,4,False, Valentine,True,1,1
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-april,clean_target,,,,Valentine,Easter, April,5813, Easter,True,False,, Easter,False,5,,1,1,1,1,True, Easter,False,2,2
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-april,omitted,0,0,False,Valentine,Easter, April,5813, New,False,False,-0.003613,,False,3,3,2,2,2,2,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-april,fitted,0.5,0,False,Valentine,Easter, April,5813, April,False,False,1.233905,,True,1,1,3,3,2,2,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-april,fitted,1.0,0,False,Valentine,Easter, April,5813, April,False,False,2.360114,,True,1,1,2,2,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-april,omitted,0,4,False,Valentine,Easter, April,5813, Easter,True,False,-1.919253,,False,4,4,1,1,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-april,fitted,0.5,4,False,Valentine,Easter, April,5813, Easter,True,False,-0.520205,,False,3,3,1,1,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-april,fitted,1.0,4,True,Valentine,Easter, April,5813, April,False,False,0.748282,,True,1,1,2,2,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-july,clean_source,,,,Valentine,Independence, July,5768, Valentine,False,True,, Valentine,False,5,,5,,5,,False, Valentine,True,1,1
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-july,clean_target,,,,Valentine,Independence, July,5768, Independence,True,False,, Independence,False,5,,1,1,1,1,True, Independence,False,5,5
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-july,omitted,0,0,False,Valentine,Independence, July,5768, New,False,False,-0.402431,,False,22,22,16,16,16,16,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-july,fitted,0.5,0,False,Valentine,Independence, July,5768, New,False,False,-0.483856,,False,26,26,16,16,16,16,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-july,fitted,1.0,0,False,Valentine,Independence, July,5768, New,False,False,-0.5662,,False,28,28,16,16,16,16,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-july,omitted,0,4,False,Valentine,Independence, July,5768, New,False,False,-1.300431,,False,35,35,13,13,13,13,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-july,fitted,0.5,4,False,Valentine,Independence, July,5768, New,False,False,-0.804616,,False,28,28,14,14,14,14,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,february-to-july,fitted,1.0,4,False,Valentine,Independence, July,5768, New,False,False,-0.339228,,False,20,20,14,14,14,14,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,april-to-july,clean_source,,,,Easter,Independence, July,5768, Easter,False,True,, Easter,False,5,,5,,5,,False, Easter,True,1,1
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,april-to-july,clean_target,,,,Easter,Independence, July,5768, Independence,True,False,, Independence,False,5,,1,1,1,1,True, Independence,False,5,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,april-to-july,omitted,0,0,False,Easter,Independence, July,5768, Easter,False,True,-3.440633,,False,142,142,21,21,21,21,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,april-to-july,fitted,0.5,0,False,Easter,Independence, July,5768, Easter,False,True,-3.369957,,False,137,137,21,21,21,21,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,april-to-july,fitted,1.0,0,False,Easter,Independence, July,5768, Easter,False,True,-3.299937,,False,131,131,21,21,21,21,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,april-to-july,omitted,0,4,False,Easter,Independence, July,5768, Easter,False,True,-3.057624,,False,120,120,22,22,22,22,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,april-to-july,fitted,0.5,4,False,Easter,Independence, July,5768, Easter,False,True,-3.194527,,False,130,130,22,22,22,22,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,april-to-july,fitted,1.0,4,False,Easter,Independence, July,5768, Easter,False,True,-3.334095,,False,141,141,22,22,22,22,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,july-to-october,clean_source,,,,Independence,Halloween, October,6527, Independence,False,True,, Independence,False,5,,2,2,2,2,False, Independence,True,1,1
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,july-to-october,clean_target,,,,Independence,Halloween, October,6527, Halloween,True,False,, Halloween,False,5,,1,1,1,1,True, Halloween,False,5,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,july-to-october,omitted,0,0,False,Independence,Halloween, October,6527, Halloween,True,False,-5.356579,,False,92,92,1,1,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,july-to-october,fitted,0.5,0,False,Independence,Halloween, October,6527, Halloween,True,False,-6.261454,,False,152,152,1,1,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,july-to-october,fitted,1.0,0,True,Independence,Halloween, October,6527, Independence,False,True,-7.244116,,False,311,311,2,2,2,2,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,july-to-october,omitted,0,4,False,Independence,Halloween, October,6527, Halloween,True,False,-5.659276,,False,104,104,1,1,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,july-to-october,fitted,0.5,4,False,Independence,Halloween, October,6527, Halloween,True,False,-6.430114,,False,167,167,1,1,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,july-to-october,fitted,1.0,4,False,Independence,Halloween, October,6527, Halloween,True,False,-7.255343,,False,309,309,1,1,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-april,clean_source,,,,Halloween,Easter, April,5813, Halloween,False,True,, Halloween,False,5,,4,4,4,4,False, Halloween,True,1,1
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-april,clean_target,,,,Halloween,Easter, April,5813, Easter,True,False,, Easter,False,5,,1,1,1,1,True, Easter,False,4,4
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-april,omitted,0,0,False,Halloween,Easter, April,5813, April,False,False,1.299891,,True,1,1,2,2,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-april,fitted,0.5,0,False,Halloween,Easter, April,5813, April,False,False,3.634953,,True,1,1,2,2,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-april,fitted,1.0,0,False,Halloween,Easter, April,5813, April,False,False,5.686212,,True,1,1,2,2,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-april,omitted,0,4,False,Halloween,Easter, April,5813, Easter,True,False,-1.065513,,False,3,3,1,1,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-april,fitted,0.5,4,True,Halloween,Easter, April,5813, April,False,False,1.545879,,True,1,1,2,2,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-april,fitted,1.0,4,True,Halloween,Easter, April,5813, April,False,False,3.822748,,True,1,1,2,2,1,1,True,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-july,clean_source,,,,Halloween,Independence, July,5768, Halloween,False,True,, Halloween,False,5,,5,,5,,False, Halloween,True,1,1
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-july,clean_target,,,,Halloween,Independence, July,5768, Independence,True,False,, Independence,False,5,,1,1,1,1,True, Independence,False,2,2
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-july,omitted,0,0,False,Halloween,Independence, July,5768, Halloween,False,True,0.259218,,False,2,2,4,4,3,3,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-july,fitted,0.5,0,False,Halloween,Independence, July,5768, Halloween,False,True,0.363077,,False,2,2,4,4,3,3,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-july,fitted,1.0,0,False,Halloween,Independence, July,5768, Halloween,False,True,0.465119,,False,2,2,4,4,3,3,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-july,omitted,0,4,False,Halloween,Independence, July,5768, Halloween,False,True,-1.07647,,False,9,9,3,3,3,3,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-july,fitted,0.5,4,False,Halloween,Independence, July,5768, Halloween,False,True,0.049705,,False,3,3,4,4,3,3,False,,,,
+Qwen/Qwen2.5-0.5B,angle_sweep,holiday,october-to-july,fitted,1.0,4,False,Halloween,Independence, July,5768, Halloween,False,True,1.014457,,False,2,2,4,4,3,3,False,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-april,clean_source,,,,Valentine,Easter, April,4124, Valentine,False,True,, Valentine,False,5,,4,4,4,4,False, Valentine,True,1,1
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-april,clean_target,,,,Valentine,Easter, April,4124, Easter,True,False,, Easter,False,5,,1,1,1,1,True, Easter,False,5,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-april,omitted,0,0,False,Valentine,Easter, April,4124, Easter,True,False,-2.323128,,False,6,6,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-april,fitted,0.5,0,False,Valentine,Easter, April,4124, Easter,True,False,-2.609934,,False,14,14,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-april,fitted,1.0,0,False,Valentine,Easter, April,4124, Easter,True,False,-2.905625,,False,19,19,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-april,omitted,0,4,False,Valentine,Easter, April,4124, Easter,True,False,-3.576081,,False,24,24,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-april,fitted,0.5,4,False,Valentine,Easter, April,4124, Easter,True,False,-3.911713,,False,32,32,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-april,fitted,1.0,4,False,Valentine,Easter, April,4124, Easter,True,False,-4.258412,,False,40,40,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-july,clean_source,,,,Valentine,Independence, July,4185, Valentine,False,True,, Valentine,False,5,,5,,5,,False, Valentine,True,1,1
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-july,clean_target,,,,Valentine,Independence, July,4185, Independence,True,False,, Independence,False,4,4,1,1,1,1,True, Independence,False,4,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-july,omitted,0,0,False,Valentine,Independence, July,4185, July,False,False,1.829767,,True,1,1,2,2,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-july,fitted,0.5,0,False,Valentine,Independence, July,4185, July,False,False,1.733414,,True,1,1,2,2,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-july,fitted,1.0,0,False,Valentine,Independence, July,4185, July,False,False,1.635021,,True,1,1,2,2,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-july,omitted,0,4,False,Valentine,Independence, July,4185, Independence,True,False,-4.647006,,False,21,21,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-july,fitted,0.5,4,False,Valentine,Independence, July,4185, Independence,True,False,-0.555058,,False,3,3,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,february-to-july,fitted,1.0,4,True,Valentine,Independence, July,4185, July,False,False,2.250122,,True,1,1,2,2,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,april-to-july,clean_source,,,,Easter,Independence, July,4185, Easter,False,True,, Easter,False,5,,2,2,2,2,False, Easter,True,1,1
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,april-to-july,clean_target,,,,Easter,Independence, July,4185, Independence,True,False,, Independence,False,4,4,1,1,1,1,True, Independence,False,4,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,april-to-july,omitted,0,0,False,Easter,Independence, July,4185, July,False,False,1.899763,,True,1,1,2,2,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,april-to-july,fitted,0.5,0,False,Easter,Independence, July,4185, July,False,False,1.778675,,True,1,1,2,2,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,april-to-july,fitted,1.0,0,False,Easter,Independence, July,4185, July,False,False,1.654713,,True,1,1,2,2,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,april-to-july,omitted,0,4,False,Easter,Independence, July,4185, Independence,True,False,-7.326238,,False,215,215,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,april-to-july,fitted,0.5,4,False,Easter,Independence, July,4185, Independence,True,False,-1.618019,,False,2,2,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,april-to-july,fitted,1.0,4,True,Easter,Independence, July,4185, July,False,False,2.275111,,True,1,1,2,2,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,july-to-october,clean_source,,,,Independence,Halloween, October,4451, Independence,False,True,, Independence,False,5,,5,,5,,False, Independence,True,1,1
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,july-to-october,clean_target,,,,Independence,Halloween, October,4451, Halloween,True,False,, Halloween,False,5,,1,1,1,1,True, Halloween,False,5,5
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,july-to-october,omitted,0,0,False,Independence,Halloween, October,4451, Halloween,True,False,-3.48465,,False,11,11,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,july-to-october,fitted,0.5,0,False,Independence,Halloween, October,4451, Halloween,True,False,-4.827561,,False,19,19,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,july-to-october,fitted,1.0,0,False,Independence,Halloween, October,4451, Halloween,True,False,-6.275267,,False,57,57,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,july-to-october,omitted,0,4,False,Independence,Halloween, October,4451, Halloween,True,False,-6.032888,,False,46,46,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,july-to-october,fitted,0.5,4,False,Independence,Halloween, October,4451, Halloween,True,False,-6.114337,,False,50,50,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,july-to-october,fitted,1.0,4,False,Independence,Halloween, October,4451, Halloween,True,False,-6.196078,,False,52,52,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-april,clean_source,,,,Halloween,Easter, April,4124, Halloween,False,True,, Halloween,False,5,,5,,5,,False, Halloween,True,1,1
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-april,clean_target,,,,Halloween,Easter, April,4124, Easter,True,False,, Easter,False,5,,1,1,1,1,True, Easter,False,5,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-april,omitted,0,0,False,Halloween,Easter, April,4124, Easter,True,False,-0.202835,,False,2,2,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-april,fitted,0.5,0,False,Halloween,Easter, April,4124, Easter,True,False,-0.184067,,False,2,2,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-april,fitted,1.0,0,False,Halloween,Easter, April,4124, Easter,True,False,-0.165409,,False,2,2,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-april,omitted,0,4,False,Halloween,Easter, April,4124, Easter,True,False,-2.222693,,False,11,11,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-april,fitted,0.5,4,False,Halloween,Easter, April,4124, Easter,True,False,-2.221487,,False,11,11,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-april,fitted,1.0,4,False,Halloween,Easter, April,4124, Easter,True,False,-2.220269,,False,11,11,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-july,clean_source,,,,Halloween,Independence, July,4185, Halloween,False,True,, Halloween,False,5,,5,5,5,5,False, Halloween,True,1,1
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-july,clean_target,,,,Halloween,Independence, July,4185, Independence,True,False,, Independence,False,4,4,1,1,1,1,True, Independence,False,4,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-july,omitted,0,0,False,Halloween,Independence, July,4185, July,False,False,1.01403,,True,1,1,2,2,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-july,fitted,0.5,0,False,Halloween,Independence, July,4185, July,False,False,1.036434,,True,1,1,2,2,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-july,fitted,1.0,0,False,Halloween,Independence, July,4185, July,False,False,1.058743,,True,1,1,2,2,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-july,omitted,0,4,False,Halloween,Independence, July,4185, Independence,True,False,-4.961494,,False,57,57,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-july,fitted,0.5,4,False,Halloween,Independence, July,4185, Independence,True,False,-1.041094,,False,3,3,1,1,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,angle_sweep,holiday,october-to-july,fitted,1.0,4,True,Halloween,Independence, July,4185, July,False,False,1.751711,,True,1,1,2,2,1,1,True,,,,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,clean_source,,,,March,May, April,4124, March,False,True,, March,False,3,3,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,clean_target,,,,March,May, April,4124, May,True,False,, May,False,5,5,1,1,1,1,True, May,False,2,2
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,edited,0.0,,,March,May, April,4124, March,False,True,, March,False,2,2,5,5,4,4,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,edited,0.25,,,March,May, April,4124, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,edited,0.5,,,March,May, April,4124, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,edited,0.75,,,March,May, April,4124, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,edited,1.0,,,March,May, April,4124, March,False,True,, March,False,2,2,5,5,4,4,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,edited,1.25,,,March,May, April,4124, March,False,True,, March,False,2,2,5,5,4,4,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,edited,1.5,,,March,May, April,4124, March,False,True,, March,False,2,2,5,5,4,4,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,edited,1.75,,,March,May, April,4124, March,False,True,, March,False,2,2,4,4,3,3,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,edited,2.0,,,March,May, April,4124, March,False,True,, March,False,2,2,4,4,3,3,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,edited,2.25,,,March,May, April,4124, March,False,True,, March,False,2,2,4,4,3,3,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,edited,2.5,,,March,May, April,4124, March,False,True,, March,False,2,2,4,4,3,3,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,edited,2.75,,,March,May, April,4124, March,False,True,, March,False,2,2,3,3,2,2,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-april,edited,3.0,,,March,May, April,4124, March,False,True,, March,False,2,2,3,3,2,2,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,clean_source,,,,March,August, July,4185, March,False,True,, March,False,5,5,5,,5,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,clean_target,,,,March,August, July,4185, August,True,False,, August,False,2,2,1,1,1,1,True, August,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,edited,0.0,,,March,August, July,4185, July,False,False,, July,True,1,1,3,3,2,2,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,edited,0.25,,,March,August, July,4185, March,False,True,, March,False,3,3,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,edited,0.5,,,March,August, July,4185, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,edited,0.75,,,March,August, July,4185, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,edited,1.0,,,March,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,edited,1.25,,,March,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,edited,1.5,,,March,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,edited,1.75,,,March,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,edited,2.0,,,March,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,edited,2.25,,,March,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,edited,2.5,,,March,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,edited,2.75,,,March,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-july,edited,3.0,,,March,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,4,4
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,clean_source,,,,March,November, October,4451, March,False,True,, March,False,5,,5,,5,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,clean_target,,,,March,November, October,4451, November,True,False,, November,False,2,2,1,1,1,1,True, November,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,edited,0.0,,,March,November, October,4451, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,edited,0.25,,,March,November, October,4451, March,False,True,, March,False,5,,5,,5,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,edited,0.5,,,March,November, October,4451, March,False,True,, March,False,5,,5,,5,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,edited,0.75,,,March,November, October,4451, March,False,True,, March,False,5,5,5,,5,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,edited,1.0,,,March,November, October,4451, March,False,True,, March,False,3,3,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,edited,1.25,,,March,November, October,4451, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,edited,1.5,,,March,November, October,4451, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,edited,1.75,,,March,November, October,4451, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,edited,2.0,,,March,November, October,4451, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,edited,2.25,,,March,November, October,4451, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,edited,2.5,,,March,November, October,4451, October,False,False,, October,True,1,1,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,edited,2.75,,,March,November, October,4451, October,False,False,, October,True,1,1,5,5,4,4,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,february-to-october,edited,3.0,,,March,November, October,4451, October,False,False,, October,True,1,1,5,5,4,4,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,clean_source,,,,May,March, February,5096, May,False,True,, May,False,4,4,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,clean_target,,,,May,March, February,5096, March,True,False,, March,False,4,4,1,1,1,1,True, March,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,edited,0.0,,,May,March, February,5096, February,False,False,, February,True,1,1,3,3,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,edited,0.25,,,May,March, February,5096, May,False,True,, May,False,4,4,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,edited,0.5,,,May,March, February,5096, May,False,True,, May,False,4,4,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,edited,0.75,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,edited,1.0,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,edited,1.25,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,edited,1.5,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,edited,1.75,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,edited,2.0,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,edited,2.25,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,edited,2.5,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,edited,2.75,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-february,edited,3.0,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,clean_source,,,,May,August, July,4185, May,False,True,, May,False,3,3,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,clean_target,,,,May,August, July,4185, August,True,False,, August,False,2,2,1,1,1,1,True, August,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,edited,0.0,,,May,August, July,4185, July,False,False,, July,True,1,1,3,3,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,edited,0.25,,,May,August, July,4185, May,False,True,, May,False,2,2,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,edited,0.5,,,May,August, July,4185, May,False,True,, May,False,2,2,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,edited,0.75,,,May,August, July,4185, May,False,True,, May,False,2,2,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,edited,1.0,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,edited,1.25,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,edited,1.5,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,edited,1.75,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,edited,2.0,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,edited,2.25,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,edited,2.5,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,edited,2.75,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-july,edited,3.0,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,clean_source,,,,May,November, October,4451, May,False,True,, May,False,5,,5,,5,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,clean_target,,,,May,November, October,4451, November,True,False,, November,False,2,2,1,1,1,1,True, November,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,edited,0.0,,,May,November, October,4451, July,False,False,, July,False,2,2,5,,4,,False, July,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,edited,0.25,,,May,November, October,4451, May,False,True,, May,False,5,,5,,5,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,edited,0.5,,,May,November, October,4451, May,False,True,, May,False,5,,5,,5,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,edited,0.75,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,2,2
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,edited,1.0,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,2,2
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,edited,1.25,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,2,2
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,edited,1.5,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,edited,1.75,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,edited,2.0,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,edited,2.25,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,edited,2.5,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,edited,2.75,,,May,November, October,4451, July,False,False,, July,False,5,5,5,,5,,False, July,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,april-to-october,edited,3.0,,,May,November, October,4451, July,False,False,, July,False,4,4,5,,4,,False, July,False,4,4
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,clean_source,,,,August,March, February,5096, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,clean_target,,,,August,March, February,5096, March,True,False,, March,False,4,4,1,1,1,1,True, March,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,edited,0.0,,,August,March, February,5096, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,edited,0.25,,,August,March, February,5096, August,False,True,, August,False,3,3,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,edited,0.5,,,August,March, February,5096, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,edited,0.75,,,August,March, February,5096, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,edited,1.0,,,August,March, February,5096, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,edited,1.25,,,August,March, February,5096, August,False,True,, August,False,2,2,5,5,4,4,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,edited,1.5,,,August,March, February,5096, February,False,False,, February,True,1,1,5,5,4,4,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,edited,1.75,,,August,March, February,5096, February,False,False,, February,True,1,1,5,5,4,4,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,edited,2.0,,,August,March, February,5096, February,False,False,, February,True,1,1,5,5,4,4,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,edited,2.25,,,August,March, February,5096, February,False,False,, February,True,1,1,4,4,3,3,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,edited,2.5,,,August,March, February,5096, February,False,False,, February,True,1,1,4,4,3,3,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,edited,2.75,,,August,March, February,5096, February,False,False,, February,True,1,1,4,4,3,3,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-february,edited,3.0,,,August,March, February,5096, February,False,False,, February,True,1,1,5,5,4,4,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,clean_source,,,,August,May, April,4124, August,False,True,, August,False,5,,5,,5,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,clean_target,,,,August,May, April,4124, May,True,False,, May,False,5,5,1,1,1,1,True, May,False,5,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,edited,0.0,,,August,May, April,4124, August,False,True,, August,False,5,,5,,5,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,edited,0.25,,,August,May, April,4124, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,edited,0.5,,,August,May, April,4124, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,edited,0.75,,,August,May, April,4124, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,edited,1.0,,,August,May, April,4124, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,edited,1.25,,,August,May, April,4124, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,edited,1.5,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,edited,1.75,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,edited,2.0,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,edited,2.25,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,edited,2.5,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,edited,2.75,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-april,edited,3.0,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,clean_source,,,,August,November, October,4451, August,False,True,, August,False,5,5,5,,5,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,clean_target,,,,August,November, October,4451, November,True,False,, November,False,2,2,1,1,1,1,True, November,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,edited,0.0,,,August,November, October,4451, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,edited,0.25,,,August,November, October,4451, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,edited,0.5,,,August,November, October,4451, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,edited,0.75,,,August,November, October,4451, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,edited,1.0,,,August,November, October,4451, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,edited,1.25,,,August,November, October,4451, August,False,True,, August,False,3,3,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,edited,1.5,,,August,November, October,4451, August,False,True,, August,False,3,3,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,edited,1.75,,,August,November, October,4451, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,edited,2.0,,,August,November, October,4451, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,edited,2.25,,,August,November, October,4451, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,edited,2.5,,,August,November, October,4451, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,edited,2.75,,,August,November, October,4451, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,july-to-october,edited,3.0,,,August,November, October,4451, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,clean_source,,,,November,March, February,5096, November,False,True,, November,False,4,4,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,clean_target,,,,November,March, February,5096, March,True,False,, March,False,4,4,1,1,1,1,True, March,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,edited,0.0,,,November,March, February,5096, February,False,False,, February,True,1,1,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,edited,0.25,,,November,March, February,5096, November,False,True,, November,False,2,2,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,edited,0.5,,,November,March, February,5096, February,False,False,, February,True,1,1,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,edited,0.75,,,November,March, February,5096, February,False,False,, February,True,1,1,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,edited,1.0,,,November,March, February,5096, February,False,False,, February,True,1,1,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,edited,1.25,,,November,March, February,5096, February,False,False,, February,True,1,1,5,5,4,4,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,edited,1.5,,,November,March, February,5096, February,False,False,, February,True,1,1,5,5,4,4,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,edited,1.75,,,November,March, February,5096, February,False,False,, February,True,1,1,5,5,4,4,False,February,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,edited,2.0,,,November,March, February,5096, February,False,False,, February,True,1,1,4,4,3,3,False,February,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,edited,2.25,,,November,March, February,5096, February,False,False,, February,True,1,1,4,4,3,3,False,February,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,edited,2.5,,,November,March, February,5096, February,False,False,, February,True,1,1,4,4,3,3,False,February,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,edited,2.75,,,November,March, February,5096, February,False,False,, February,True,1,1,4,4,3,3,False,February,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-february,edited,3.0,,,November,March, February,5096, February,False,False,, February,True,1,1,4,4,3,3,False,February,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,clean_source,,,,November,May, April,4124, November,False,True,, November,False,5,,5,,5,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,clean_target,,,,November,May, April,4124, May,True,False,, May,False,5,5,1,1,1,1,True, May,False,5,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,edited,0.0,,,November,May, April,4124, February,False,False,, February,False,3,3,5,,4,,False, February,False,2,2
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,edited,0.25,,,November,May, April,4124, November,False,True,, November,False,5,5,5,,5,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,edited,0.5,,,November,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, February,False,2,2
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,edited,0.75,,,November,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, February,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,edited,1.0,,,November,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, February,False,4,4
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,edited,1.25,,,November,May, April,4124, April,False,False,, April,True,1,1,5,5,4,4,False, February,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,edited,1.5,,,November,May, April,4124, April,False,False,, April,True,1,1,4,4,3,3,False, February,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,edited,1.75,,,November,May, April,4124, April,False,False,, April,True,1,1,4,4,3,3,False, February,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,edited,2.0,,,November,May, April,4124, April,False,False,, April,True,1,1,4,4,3,3,False, February,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,edited,2.25,,,November,May, April,4124, April,False,False,, April,True,1,1,4,4,3,3,False, February,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,edited,2.5,,,November,May, April,4124, April,False,False,, April,True,1,1,4,4,3,3,False, February,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,edited,2.75,,,November,May, April,4124, April,False,False,, April,True,1,1,5,5,4,4,False, February,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-april,edited,3.0,,,November,May, April,4124, April,False,False,, April,True,1,1,5,5,4,4,False, February,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,clean_source,,,,November,August, July,4185, November,False,True,, November,False,5,5,5,,5,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,clean_target,,,,November,August, July,4185, August,True,False,, August,False,2,2,1,1,1,1,True, August,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,edited,0.0,,,November,August, July,4185, July,False,False,, July,True,1,1,3,3,2,2,False, February,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,edited,0.25,,,November,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,edited,0.5,,,November,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,edited,0.75,,,November,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False, February,False,2,2
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,edited,1.0,,,November,August, July,4185, July,False,False,, July,True,1,1,3,3,2,2,False, February,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,edited,1.25,,,November,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,3,3
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,edited,1.5,,,November,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,4,4
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,edited,1.75,,,November,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,edited,2.0,,,November,August, July,4185, July,False,False,, July,True,1,1,3,3,2,2,False,July,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,edited,2.25,,,November,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False,July,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,edited,2.5,,,November,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False,July,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,edited,2.75,,,November,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False,July,False,4,
+HuggingFaceTB/SmolLM2-360M,final_token_late_dose,next_month,october-to-july,edited,3.0,,,November,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False,July,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,clean_source,,,,March,May, April,4124, March,False,True,, March,False,3,3,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,clean_target,,,,March,May, April,4124, May,True,False,, May,False,5,5,1,1,1,1,True, May,False,2,2
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,zero_unedited,0.0,,,March,May, April,4124, March,False,True,, March,False,3,3,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,edited,0.25,,,March,May, April,4124, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,edited,0.5,,,March,May, April,4124, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,edited,0.75,,,March,May, April,4124, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,edited,1.0,,,March,May, April,4124, March,False,True,, March,False,2,2,5,5,4,4,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,edited,1.25,,,March,May, April,4124, March,False,True,, March,False,2,2,5,5,4,4,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,edited,1.5,,,March,May, April,4124, March,False,True,, March,False,2,2,5,5,4,4,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,edited,1.75,,,March,May, April,4124, March,False,True,, March,False,2,2,3,3,2,2,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,edited,2.0,,,March,May, April,4124, March,False,True,, March,False,2,2,3,3,2,2,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,edited,2.25,,,March,May, April,4124, March,False,True,, March,False,2,2,3,3,2,2,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,edited,2.5,,,March,May, April,4124, March,False,True,, March,False,2,2,3,3,2,2,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,edited,2.75,,,March,May, April,4124, March,False,True,, March,False,2,2,3,3,2,2,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-april,edited,3.0,,,March,May, April,4124, March,False,True,, March,False,2,2,3,3,2,2,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,clean_source,,,,March,August, July,4185, March,False,True,, March,False,5,5,5,,5,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,clean_target,,,,March,August, July,4185, August,True,False,, August,False,2,2,1,1,1,1,True, August,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,zero_unedited,0.0,,,March,August, July,4185, March,False,True,, March,False,5,5,5,,5,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,edited,0.25,,,March,August, July,4185, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,edited,0.5,,,March,August, July,4185, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,edited,0.75,,,March,August, July,4185, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,edited,1.0,,,March,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,edited,1.25,,,March,August, July,4185, July,False,False,, July,True,1,1,5,5,4,4,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,edited,1.5,,,March,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,edited,1.75,,,March,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,edited,2.0,,,March,August, July,4185, July,False,False,, July,True,1,1,3,3,2,2,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,edited,2.25,,,March,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,2,2
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,edited,2.5,,,March,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,2,2
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,edited,2.75,,,March,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,4,4
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-july,edited,3.0,,,March,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,clean_source,,,,March,November, October,4451, March,False,True,, March,False,5,,5,,5,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,clean_target,,,,March,November, October,4451, November,True,False,, November,False,2,2,1,1,1,1,True, November,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,zero_unedited,0.0,,,March,November, October,4451, March,False,True,, March,False,5,,5,,5,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,edited,0.25,,,March,November, October,4451, March,False,True,, March,False,5,,5,,5,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,edited,0.5,,,March,November, October,4451, March,False,True,, March,False,5,,5,,5,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,edited,0.75,,,March,November, October,4451, March,False,True,, March,False,5,,5,,5,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,edited,1.0,,,March,November, October,4451, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,edited,1.25,,,March,November, October,4451, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,edited,1.5,,,March,November, October,4451, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,edited,1.75,,,March,November, October,4451, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,edited,2.0,,,March,November, October,4451, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,edited,2.25,,,March,November, October,4451, March,False,True,, March,False,2,2,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,edited,2.5,,,March,November, October,4451, October,False,False,, October,True,1,1,5,,4,,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,edited,2.75,,,March,November, October,4451, October,False,False,, October,True,1,1,5,5,4,4,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,february-to-october,edited,3.0,,,March,November, October,4451, October,False,False,, October,True,1,1,5,5,4,4,False, March,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,clean_source,,,,May,March, February,5096, May,False,True,, May,False,4,4,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,clean_target,,,,May,March, February,5096, March,True,False,, March,False,4,4,1,1,1,1,True, March,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,zero_unedited,0.0,,,May,March, February,5096, May,False,True,, May,False,4,4,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,edited,0.25,,,May,March, February,5096, May,False,True,, May,False,4,4,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,edited,0.5,,,May,March, February,5096, May,False,True,, May,False,4,4,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,edited,0.75,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,edited,1.0,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,edited,1.25,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,edited,1.5,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,edited,1.75,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,edited,2.0,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,edited,2.25,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,edited,2.5,,,May,March, February,5096, May,False,True,, May,False,5,5,2,2,2,2,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,edited,2.75,,,May,March, February,5096, May,False,True,, May,False,5,5,3,3,3,3,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-february,edited,3.0,,,May,March, February,5096, May,False,True,, May,False,5,5,3,3,3,3,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,clean_source,,,,May,August, July,4185, May,False,True,, May,False,3,3,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,clean_target,,,,May,August, July,4185, August,True,False,, August,False,2,2,1,1,1,1,True, August,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,zero_unedited,0.0,,,May,August, July,4185, May,False,True,, May,False,3,3,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,edited,0.25,,,May,August, July,4185, May,False,True,, May,False,3,3,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,edited,0.5,,,May,August, July,4185, May,False,True,, May,False,3,3,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,edited,0.75,,,May,August, July,4185, May,False,True,, May,False,2,2,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,edited,1.0,,,May,August, July,4185, May,False,True,, May,False,2,2,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,edited,1.25,,,May,August, July,4185, May,False,True,, May,False,2,2,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,edited,1.5,,,May,August, July,4185, May,False,True,, May,False,2,2,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,edited,1.75,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,edited,2.0,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,edited,2.25,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,edited,2.5,,,May,August, July,4185, July,False,False,, July,True,1,1,5,5,4,4,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,edited,2.75,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-july,edited,3.0,,,May,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,clean_source,,,,May,November, October,4451, May,False,True,, May,False,5,,5,,5,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,clean_target,,,,May,November, October,4451, November,True,False,, November,False,2,2,1,1,1,1,True, November,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,zero_unedited,0.0,,,May,November, October,4451, May,False,True,, May,False,5,,5,,5,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,edited,0.25,,,May,November, October,4451, May,False,True,, May,False,5,,5,,5,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,edited,0.5,,,May,November, October,4451, May,False,True,, May,False,5,,5,,5,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,edited,0.75,,,May,November, October,4451, May,False,True,, May,False,5,,5,,5,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,edited,1.0,,,May,November, October,4451, May,False,True,, May,False,5,,5,,5,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,edited,1.25,,,May,November, October,4451, May,False,True,, May,False,5,,5,,5,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,edited,1.5,,,May,November, October,4451, May,False,True,, May,False,5,,5,,5,,False, May,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,edited,1.75,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,2,2
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,edited,2.0,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,3,3
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,edited,2.25,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,3,3
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,edited,2.5,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,3,3
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,edited,2.75,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,4,4
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,april-to-october,edited,3.0,,,May,November, October,4451, July,False,False,, July,False,5,,5,,5,,False, July,False,4,4
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,clean_source,,,,August,March, February,5096, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,clean_target,,,,August,March, February,5096, March,True,False,, March,False,4,4,1,1,1,1,True, March,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,zero_unedited,0.0,,,August,March, February,5096, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,edited,0.25,,,August,March, February,5096, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,edited,0.5,,,August,March, February,5096, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,edited,0.75,,,August,March, February,5096, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,edited,1.0,,,August,March, February,5096, August,False,True,, August,False,2,2,5,5,4,4,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,edited,1.25,,,August,March, February,5096, August,False,True,, August,False,2,2,5,5,4,4,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,edited,1.5,,,August,March, February,5096, February,False,False,, February,True,1,1,4,4,3,3,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,edited,1.75,,,August,March, February,5096, February,False,False,, February,True,1,1,3,3,2,2,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,edited,2.0,,,August,March, February,5096, February,False,False,, February,True,1,1,3,3,2,2,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,edited,2.25,,,August,March, February,5096, February,False,False,, February,True,1,1,3,3,2,2,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,edited,2.5,,,August,March, February,5096, February,False,False,, February,True,1,1,3,3,2,2,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,edited,2.75,,,August,March, February,5096, February,False,False,, February,True,1,1,2,2,1,1,True, March,False,2,2
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-february,edited,3.0,,,August,March, February,5096, February,False,False,, February,True,1,1,2,2,1,1,True, March,False,4,4
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,clean_source,,,,August,May, April,4124, August,False,True,, August,False,5,,5,,5,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,clean_target,,,,August,May, April,4124, May,True,False,, May,False,5,5,1,1,1,1,True, May,False,5,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,zero_unedited,0.0,,,August,May, April,4124, August,False,True,, August,False,5,,5,,5,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,edited,0.25,,,August,May, April,4124, August,False,True,, August,False,5,,5,,5,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,edited,0.5,,,August,May, April,4124, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,edited,0.75,,,August,May, April,4124, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,edited,1.0,,,August,May, April,4124, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,edited,1.25,,,August,May, April,4124, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,edited,1.5,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,edited,1.75,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,edited,2.0,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,edited,2.25,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,edited,2.5,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,edited,2.75,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-april,edited,3.0,,,August,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, February,False,2,2
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,clean_source,,,,August,November, October,4451, August,False,True,, August,False,5,5,5,,5,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,clean_target,,,,August,November, October,4451, November,True,False,, November,False,2,2,1,1,1,1,True, November,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,zero_unedited,0.0,,,August,November, October,4451, August,False,True,, August,False,5,5,5,,5,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,edited,0.25,,,August,November, October,4451, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,edited,0.5,,,August,November, October,4451, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,edited,0.75,,,August,November, October,4451, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,edited,1.0,,,August,November, October,4451, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,edited,1.25,,,August,November, October,4451, August,False,True,, August,False,4,4,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,edited,1.5,,,August,November, October,4451, August,False,True,, August,False,3,3,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,edited,1.75,,,August,November, October,4451, August,False,True,, August,False,3,3,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,edited,2.0,,,August,November, October,4451, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,edited,2.25,,,August,November, October,4451, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,edited,2.5,,,August,November, October,4451, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,edited,2.75,,,August,November, October,4451, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,july-to-october,edited,3.0,,,August,November, October,4451, August,False,True,, August,False,2,2,5,,4,,False, August,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,clean_source,,,,November,March, February,5096, November,False,True,, November,False,4,4,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,clean_target,,,,November,March, February,5096, March,True,False,, March,False,4,4,1,1,1,1,True, March,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,zero_unedited,0.0,,,November,March, February,5096, November,False,True,, November,False,4,4,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,edited,0.25,,,November,March, February,5096, November,False,True,, November,False,2,2,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,edited,0.5,,,November,March, February,5096, February,False,False,, February,True,1,1,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,edited,0.75,,,November,March, February,5096, February,False,False,, February,True,1,1,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,edited,1.0,,,November,March, February,5096, February,False,False,, February,True,1,1,4,4,3,3,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,edited,1.25,,,November,March, February,5096, February,False,False,, February,True,1,1,4,4,3,3,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,edited,1.5,,,November,March, February,5096, February,False,False,, February,True,1,1,2,2,1,1,True, March,False,3,3
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,edited,1.75,,,November,March, February,5096, February,False,False,, February,True,1,1,2,2,1,1,True, March,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,edited,2.0,,,November,March, February,5096, February,False,False,, February,True,1,1,2,2,1,1,True, March,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,edited,2.25,,,November,March, February,5096, February,False,False,, February,True,1,1,2,2,1,1,True, March,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,edited,2.5,,,November,March, February,5096, February,False,False,, February,True,1,1,2,2,1,1,True, March,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,edited,2.75,,,November,March, February,5096, February,False,False,, February,True,1,1,2,2,1,1,True, March,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-february,edited,3.0,,,November,March, February,5096, February,False,False,, February,True,1,1,2,2,1,1,True, March,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,clean_source,,,,November,May, April,4124, November,False,True,, November,False,5,,5,,5,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,clean_target,,,,November,May, April,4124, May,True,False,, May,False,5,5,1,1,1,1,True, May,False,5,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,zero_unedited,0.0,,,November,May, April,4124, November,False,True,, November,False,5,,5,,5,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,edited,0.25,,,November,May, April,4124, November,False,True,, November,False,5,,5,,5,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,edited,0.5,,,November,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, February,False,2,2
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,edited,0.75,,,November,May, April,4124, April,False,False,, April,True,1,1,5,,4,,False, February,False,3,3
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,edited,1.0,,,November,May, April,4124, April,False,False,, April,True,1,1,4,4,3,3,False, February,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,edited,1.25,,,November,May, April,4124, April,False,False,, April,True,1,1,4,4,3,3,False, February,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,edited,1.5,,,November,May, April,4124, April,False,False,, April,True,1,1,4,4,3,3,False, February,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,edited,1.75,,,November,May, April,4124, April,False,False,, April,True,1,1,2,2,1,1,True, May,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,edited,2.0,,,November,May, April,4124, April,False,False,, April,True,1,1,2,2,1,1,True, May,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,edited,2.25,,,November,May, April,4124, April,False,False,, April,True,1,1,2,2,1,1,True, May,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,edited,2.5,,,November,May, April,4124, April,False,False,, April,True,1,1,2,2,1,1,True, May,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,edited,2.75,,,November,May, April,4124, April,False,False,, April,True,1,1,2,2,1,1,True, May,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-april,edited,3.0,,,November,May, April,4124, April,False,False,, April,True,1,1,2,2,1,1,True, May,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,clean_source,,,,November,August, July,4185, November,False,True,, November,False,5,5,5,,5,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,clean_target,,,,November,August, July,4185, August,True,False,, August,False,2,2,1,1,1,1,True, August,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,zero_unedited,0.0,,,November,August, July,4185, November,False,True,, November,False,5,5,5,,5,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,edited,0.25,,,November,August, July,4185, November,False,True,, November,False,2,2,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,edited,0.5,,,November,August, July,4185, July,False,False,, July,True,1,1,5,,4,,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,edited,0.75,,,November,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,edited,1.0,,,November,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False, November,True,1,1
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,edited,1.25,,,November,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,3,3
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,edited,1.5,,,November,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,edited,1.75,,,November,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,edited,2.0,,,November,August, July,4185, July,False,False,, July,True,1,1,2,2,1,1,True, August,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,edited,2.25,,,November,August, July,4185, July,False,False,, July,True,1,1,3,3,2,2,False, June,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,edited,2.5,,,November,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False, June,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,edited,2.75,,,November,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False,July,False,4,
+HuggingFaceTB/SmolLM2-360M,whole_query_uniform,next_month,october-to-july,edited,3.0,,,November,August, July,4185, July,False,False,, July,True,1,1,4,4,3,3,False,July,False,4,
