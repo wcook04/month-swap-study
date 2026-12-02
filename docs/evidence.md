@@ -1,5 +1,17 @@
 # Evidence for the paper
 
+## The four-question evidence
+
+Start with the [48-row prefix table](../results/transfer-failures.csv). Each row gives the four predicted tokens, clean winners, target ranks, target–source margins and deficits to the winning token. The imported change wins on 129/146 eligible branches. Every other eligible target ranks second. For successor the five deficits range from 0.065 to 0.749 logits. The [original measurements](../data/prefix-transfer.csv) retain the native donor and the individual projection controls.
+
+In both models the first number token for an unedited *Oct* cue is *eight*. In a full-name recipient, all six imported changes targeting October also give *eight*, while within-format donors give *ten*. In an abbreviation recipient, importing a full-name change produces *ten* on five of six. The sixth gives *eleven*. Its correct answer *ten* ranks second.
+
+The [matched experiment](../results/prefix-matching.csv) compares the lens, other-format PCA and random projected directions at two prefix-specific lengths. It also compares the imported change to an actual within-format donor dose chosen using only the target naming margin. Match availability and clean eligibility have separate denominators. [Matching code](../scripts/prefix_matching.py) · [Per-prefix doses and outputs](../data/prefix-matching.csv)
+
+The name search found 36 matches. On 32 matched prefixes eligible for the successor question, both edits answered correctly on 28, the within-format edit alone did on three, and both missed on one. All three disagreements targeted October in full-name recipients. In Qwen’s February → October case, the imported edit put November 0.205 logits below September. The matched within-format edit put November 1.798 logits above its strongest rival. Use the plotting table to compare this with July → October, where both edits produced September. [Successor scores and match status on all 48 prefixes](../results/matched-successors.csv)
+
+At the shorter lens length, all three directions had zero wins across 146 eligible question readouts. At the longer PCA length, PCA yielded 27 target names and 21 successors, while the lens direction yielded zero on both questions. The lens direction did yield six target holidays at that length. [Length-matched evidence](../results/prefix-matching.csv)
+
 ## Ask three questions of one edited prefix
 
 The prompt ends in a month token before it specifies the question. The runner edits the month position and stores the key-value cache. It copies that cache before appending each of three question endings. The natural target-state patch takes the residual from a clean target-month prefix at the first block in the edit band (9 in Qwen and 12 in SmolLM2) and inserts it at the same block and position of the source run. The related controls add either the projection of the donor displacement onto the two month directions or its orthogonal remainder. These components can have different lengths. The lens-coordinate intervention runs at strength 2, either at that first block or throughout the band. Reported denominators require the clean source and target tokens to win for that question. [Summary by model, intervention and question](../results/shared-prefix.csv) · [Raw measurements](../data/shared-prefix.csv) · [Replay code](../scripts/shared_prefix.py)

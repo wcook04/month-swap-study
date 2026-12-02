@@ -2,21 +2,15 @@
 
 ## Figure data
 
-| Paper item | What to open |
+| Main paper | Records to inspect |
 | --- | --- |
-| Figure 1. What transfers from October to July? | Filter the [three-question archive](../data/shared-prefix.csv) to Qwen, October → July. Compare source, donor, donor_plane and donor_complement. The [one-row-per-question comparison](prefix-margins.csv) gives margins, winners and target ranks. |
-| Figure 2. Transfer between full names and abbreviations | [Prompts and runner](../scripts/prefix_transfer.py) · [Raw outputs and directions](../data/prefix-transfer.csv). Compare the same ordered pair, model, question and cue format across interventions. |
-| Figure 3. Do naming and successor transfer together? | Read the `report_and_successor` cells in the [four-question summary](prefix-transfer.csv), then inspect each prefix in the [raw file](../data/prefix-transfer.csv). |
-| Protocol 1. A late edit on the holiday question | [Exact questions and fitted, rotated and omitted outputs](protocol-october-april.csv) · [Angle sweep](table-2-october-april.csv). |
+| Figure 1. An abbreviation-derived change applied to a full name | The Qwen full-name July → October row in [four outcomes per prefix](transfer-failures.csv) gives October, eight, Labor and September. The [four-question archive](../data/prefix-transfer.csv) includes the unedited and full-donor controls. |
+| Protocol 1. Matching Qwen’s February → October edit | The full-name February → October row of the [plotting table](matched-successors.csv) gives the within-format dose, both name margins and both successor tokens. |
+| Figure 2. All five missed successors | Select the [imported prefix rows](transfer-failures.csv) with clean-eligible name and successor, a winning target name, and a missed successor. The plot uses each successor's deficit to the winning token. |
+| Figure 3. Successor scores after matching the name | The [48-row plotting table](matched-successors.csv) puts both doses’ name margins, successor tokens, ranks and margins on one row per prefix. Filter to `plotted=True` to obtain the points, or open the [raw dose search](../data/prefix-matching.csv). |
+| Table 1. Equal-length directions | The [matching summary](prefix-matching.csv) gives wins for all three directions at each length. The [analysis script](../scripts/paper_tables.py) computes the median naming margins from the individual scores. |
 
-The transfer summary reports both agreement with an unedited target and correctness against a designated token. `report_and_successor` requires both clean questions to pass in one format; its dedicated columns count prefixes that transfer only one answer. A `paired_clean` column additionally requires the opposite cue format to pass. For two-direction success, count one row per model and fixed recipient format to avoid double counting the same month pair.
-
-## Paper tables
-
-| Table | Individual records and reconstruction |
-| --- | --- |
-| 1. Components and length controls | [Counts by model, edit and question](shared-prefix.csv) · [864 saved readouts](../data/shared-prefix.csv). Use the eligible counts for the printed table and the natural-target agreement column for all-pair fidelity. |
-| 2. Naming and functions across cue formats | [Counts by cue format and model](prefix-transfer.csv) · [Every measured winner and margin](../data/prefix-transfer.csv). The all-four row requires one prefix to transfer every designated answer. The paired columns restrict comparisons to the same swaps in both formats. |
+The [matching summary](prefix-matching.csv) reports the two models and cue formats separately and pooled. It keeps the number of eligible cases, measured cases and jointly comparable cases for each readout. Use the paired cells for a same-prefix comparison between imported and matched within-format changes. The [supplement](../paper/late-edits.pdf) contains the earlier final-question-token protocol and held-gain plot. [Late-edit rankings](competitor-controls.csv) · [Held-gain predictions](gain-predictions.csv)
 
 ## Shared prefix
 

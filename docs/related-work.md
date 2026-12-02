@@ -2,6 +2,12 @@
 
 Shone and Dunlap’s factual-recall traces prompted a question about internal edits. When the expected answer loses, what takes its place? In the month study, the final correction can make the model say the injected month name to a question about that month. We inspect the competing tokens and ask three questions of one edited month prefix. [Anthropic’s factual-recall study](https://alignment.anthropic.com/2026/neuron-basis-theory/) · [Evidence by claim](evidence.md)
 
+## What is being matched?
+
+Gurnee et al. already compared verbal report after equal-magnitude interventions along components of a concept mean. Their sparse J-space decomposition used sixteen lens vectors, and their report metric was top-five inclusion. Our length control instead compares two rank-two projections of a specific month displacement at a lexical cue. Our naming-margin control also matches a measured output score while leaving the other branch outcomes free to differ. [Gurnee et al., §3.1, Fig. 8](https://transformer-circuits.pub/2026/workspace/) · [Our matching protocol](../scripts/prefix_matching.py)
+
+Dumas et al. intervened on concept identity and output language in translation prompts. Opielka et al. compared the effect of function and concept vectors across input formats. Todd et al. transferred task operations across contexts. Our full names and abbreviations denote the same four entities and the questions are familiar from the demonstrations. The paired-prefix design tests whether edits that name the same month equally strongly give the same other outputs. [Dumas et al., ACL 2025](https://aclanthology.org/2025.acl-long.1536/) · [Opielka et al., ICLR 2026](https://proceedings.iclr.cc/paper_files/paper/2026/hash/86b3697c4eb7792c951831636bfdacd5-Abstract-Conference.html) · [Todd et al., ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/4ae163cb8788970e53b4fd9578141139-Abstract-Conference.html)
+
 ## What informed the paper
 
 - **Concept and attribute swaps.** Gurnee et al. provide the Jacobian lens, the
@@ -46,9 +52,9 @@ Geva et al. found that a subject's last token acquires information relevant to s
 
 ## How to read the intervention figures
 
-Gurnee et al. put a function prompt beside its completion in Figure 18, then compare top-token success across functions in Figure 19. Figure 1 in this paper follows a single Qwen prefix from October to July across three continuations. In the separate October → April late-edit example the designated targets are *four* and *Easter*. The complete grid includes third outputs such as *Halloween* and *Cin*. [Gurnee et al., flexible generalization](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary) · [Full angle sweep](../results/table-2-october-april.csv)
+Gurnee et al. put a function prompt beside its completion in Figure 18, then compare top-token success across functions in Figure 19. Figure 1 follows Qwen from July to October across four continuations. In the separate October → April late-edit example the designated targets are *four* and *Easter*. The complete grid includes third outputs such as *Halloween* and *Cin*. [Gurnee et al., flexible generalization](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary) · [Full angle sweep](../results/table-2-october-april.csv)
 
-Patchscopes identifies the intervention site, transformation and continuation. Protocol 1 specifies those choices for the last correction. Figure 2 shows the four-branch experiment, where we edit the last cue token before giving the question. The natural target-state patch tests whether that site can affect all three downstream queries. [Ghandeharioun et al., Figure 1](https://proceedings.mlr.press/v235/ghandeharioun24a.html) · [Branch code](../scripts/shared_prefix.py)
+Patchscopes identifies the intervention site, transformation and continuation. The late-edit supplement specifies those choices for the last correction. Figure 1 shows the four-branch experiment, where we edit the last cue token before giving the question. The natural target-state patch tests whether that site can affect all three downstream queries. [Ghandeharioun et al., Figure 1](https://proceedings.mlr.press/v235/ghandeharioun24a.html) · [Branch code](../scripts/shared_prefix.py)
 
 Hernandez et al. tested affine approximations to relation decoding. Our gain test starts with a single observed token margin in the omitted state and uses four full-gain measurements to predict the half-gain curve for that margin. The earlier within-gain fits estimate other angles on the same curve. Makelov et al. show why a successful subspace patch can leave the pathway used by the unedited model unresolved. [Hernandez et al., ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/file/2b6d7285306fe896fca9b2e9a02ff6ec-Paper-Conference.pdf) · [Makelov et al., ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/file/70b8505ac79e3e131756f793cd80eb8d-Paper-Conference.pdf) · [Gain prediction rows](../results/gain-predictions.csv)
 
@@ -100,7 +106,7 @@ These releases informed how the evidence is presented here. The links point to t
 
 | Public release | Convention used here |
 | --- | --- |
-| [Anthropic’s Jacobian lens](https://github.com/anthropics/jacobian-lens/blob/581d398613e5602a5af361e1c34d3a92ea82ba8e/README.md) | The reader can go directly from the reference method to a worked intervention. Here the paper and README open with the October → July prefix experiment. |
+| [Anthropic’s Jacobian lens](https://github.com/anthropics/jacobian-lens/blob/581d398613e5602a5af361e1c34d3a92ea82ba8e/README.md) | The reader can go directly from the reference method to a worked intervention. Here the paper and README open with a worked July → October prefix experiment. |
 | [Huang et al.’s RAVEL](https://github.com/explanare/ravel/blob/e421fc9e132b3613b1d0020f856d539217fb30ca/README.md) | Their data-format section says what each label tests. Our columns identify both prompts, their outputs and target ranks. |
 | [Parfenov’s small-model replication](https://github.com/P0rt/platos-key-small-models/blob/57933a007843be1be7a9745f22bd484b21ff262b/README.md) | Results appear with denominators, filters and links to saved runs. Both companion analyses follow that convention. |
 | [Meng et al.’s ROME](https://github.com/kmeng01/rome/blob/0874014cd9837e4365f3e6f3c71400ef11509e04/README.md) | A single-case demonstration and the full evaluation have separate entry points. Here readers can inspect a case before installing the CPU replay. |

@@ -26,3 +26,5 @@ jobs:
       - run: python scripts/shared_prefix.py --check
       - run: python scripts/prefix_margins.py --check
       - run: python scripts/prefix_transfer.py --check
+      - run: python scripts/transfer_failures.py --check
+      - run: python scripts/prefix_matching.py --check

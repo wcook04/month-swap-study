@@ -1,41 +1,35 @@
-# Which Month Information Transfers Across Questions?
+# When Two Activation Edits Name the Same Month
 
-[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.5/month-swaps.pdf) · [Figure and table data](results/README.md#figure-data) · [Reproduce on CPU](REPRODUCE.md)
+[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.6/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Earlier late-edit experiments](paper/late-edits.pdf)
 
-If an edit changes October to July inside a language model, will the same edit work when you ask for the month number, a holiday, or the following month? We fitted directions to month-name tokens using the Jacobian lens of Gurnee et al. and tested their coordinates on two open base models, Qwen2.5-0.5B and SmolLM2-360M. [Original Claude experiment](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary) · [Our methods and earlier controls](docs/evidence.md)
+Both Qwen2.5-0.5B and SmolLM2-360M answer **ten** for the number of *October* and **eight** for *Oct* in the study prompts. If we take the activation change from *Jul* to *Oct* and apply it while Qwen reads *July*, which answers will travel with it?
 
-## Inspect one swap
+| Qwen July → October intervention | Name | Number | Holiday | Next month |
+| --- | --- | --- | --- | --- |
+| Copy the natural full-name October activation | October | ten | Halloween | November |
+| Add the change measured between abbreviated cues | October | eight | Labor | September |
 
-Edit the last token of *The month of October* in Qwen before revealing the question. The source and target are processed in the same template. Each row gives three continuations from one prefix cache.
+The expected number, holiday and successor each rank second under the imported edit in this case. Across both models, the imported edit names the target on all 48 prefixes. On 38 prefixes where the clean name and successor questions both work, it gets both right on 33. The other five successors each lose by less than 0.75 logits. [All four outputs on every prefix](results/transfer-failures.csv)
 
-| Change at block 9 | Number | Holiday | Next month |
-| --- | --- | --- | --- |
-| Unedited October | ten | Halloween | November |
-| Copy the natural July activation | seven | Independence | August |
-| Copy only the two fitted July coordinates | ten | Halloween | November |
-| Keep the October coordinates and copy the rest | seven | Labor | August |
+## What changes when the two edits give the name the same lead?
 
-On the 56 question comparisons where both unedited prompts gave their own correct answer, the complete transplant gave 56 target answers, the projection 0, and the remainder 54. The projection still moved the score toward the target on 69 of all 72 readouts. Across models and pairs, the remainder retained 96.7–99.5% of the full displacement length. Stretching the projection to full length raised its score to 9/56. [Raw measurements](data/shared-prefix.csv) · [Paired score changes](results/prefix-margins.csv) · [Length controls](results/shared-prefix.csv)
+We scaled the within-format edit using only the naming question. It came within 0.03 logits of the imported edit’s winning margin on 36 of 48 prefixes. Of the 32 with clean successor answers, both edits gave the correct successor on 28. Only the within-format edit did on three, all targeting October. Both missed on one. The 48-row table shows the dose, both name margins, both successor tokens and the unmatched cases. [Inspect the cases behind Figure 3](results/matched-successors.csv) · [Full dose searches](data/prefix-matching.csv)
 
-## Names, abbreviations and a direct naming question
+A second control gives the lens, PCA and random directions the same length on each prefix. At the shorter lens-derived length none named the target. At the larger PCA-derived length, PCA named it on 27/48 prefixes and the other two directions on zero. Gurnee et al. introduced the Jacobian lens and the original Claude month-swap task. [Equal-length results](results/prefix-matching.csv) · [Original study](https://transformer-circuits.pub/2026/workspace/)
 
-We repeated the intervention with four questions, including a request to name the month. We measured the change between October and July in full-name prompts and also applied it to prompts ending in *Oct*. The reverse transfer, alternate-format rank-two PCA basis, fitted lens directions and random-plane control are all included. [Raw measurements](data/prefix-transfer.csv) · [Per-model and paired-format outcomes](results/prefix-transfer.csv)
-
-The cross-format change produced the target name on **48/48** edited prefixes. It also produced the target successor on **33/38** prefixes where both the name and successor questions had correct clean answers. On a Qwen July → October swap it answered **October**, **eight**, **Labor**, and **September**. All three designated attribute answers ranked second. The unscaled lens projection named the target in **0/48** cases. A rank-two plane fitted to the other format’s natural month activations did so in **27/48** and retained more of the donor displacement. [Joint outcomes and matched denominators](results/prefix-transfer.csv)
-
-## Run the archive checks
+## Verify the released measurements
 
 ```sh
-git clone --branch v0.1.5 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.6 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-python scripts/prefix_margins.py --check
-python scripts/prefix_transfer.py --check
+python scripts/transfer_failures.py --check
+python scripts/prefix_matching.py --check
 ```
 
-These commands read the released measurements. The reproduction guide also runs both models from their pinned checkpoints and rebuilds the PDF. [Reproduction guide](REPRODUCE.md)
+The [reproduction guide](REPRODUCE.md) also runs the models and rebuilds the paper and its supplement. The [evidence guide](docs/evidence.md) traces the earlier three-question, four-question and late-edit studies to their original files.
 
 ## Companion factual-swap analysis
 
@@ -48,7 +42,7 @@ The [research notes](docs/related-work.md) place these studies alongside the ori
 
 | Directory | What to open there |
 | --- | --- |
-| [paper/](paper/) | The PDF, LaTeX manuscript, references, editable vector figures and generated tables. |
+| [paper/](paper/) | Paper and supplement PDFs, LaTeX sources, editable figures and generated tables. |
 | [results/](results/README.md) | Rows behind paper figures and tables, plus the full month and factual-swap CSVs. |
 | [data/](data/) | Archived measurements, upstream tables and their SHA-256 checksums. |
 | [case-studies/](case-studies/) | The factual-swap control and Circuit-Diff reanalysis, each with its own command. |
@@ -62,4 +56,4 @@ OpenAI Codex assisted with implementing and running the experiments, analyzing t
 
 ## Citation and data credit
 
-Cite Will Cook’s *Which Month Information Transfers Across Questions?* for the paired analyses and open-model controls. Credit Gurnee et al. for the Jacobian lens, prompts and Claude measurements. The companion notes identify the authors of each experiment and dataset. Original code is Apache-2.0. The Circuit-Diff table is CC BY 4.0. [Citation metadata](CITATION.cff) · [Source credits and terms](NOTICE) · [Code license](LICENSE)
+Cite Will Cook’s *When Two Activation Edits Name the Same Month* for the paired analyses and open-model controls. Credit Gurnee et al. for the Jacobian lens, prompts and Claude measurements. The companion notes identify the authors of each experiment and dataset. Original code is Apache-2.0. The Circuit-Diff table is CC BY 4.0. [Citation metadata](CITATION.cff) · [Source credits and terms](NOTICE) · [Code license](LICENSE)

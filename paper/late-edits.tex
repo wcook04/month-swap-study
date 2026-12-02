@@ -1,0 +1,123 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,hmargin=0.85in,vmargin=0.73in]{geometry}
+\usepackage{amsmath,booktabs,microtype,tikz,placeins,newfloat,caption}
+\DeclareFloatingEnvironment[name=Protocol]{protocol}
+\input{figures/diagrams.tex}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.6/#1}{#2}}
+\title{Earlier Month-Swap Experiments}
+\author{Will Cook}
+\date{Supplement to the month-swap study, December 2026}
+\hypersetup{pdftitle={Earlier Month-Swap Experiments},pdfauthor={Will Cook}}
+\makeatletter
+\renewcommand{\maketitle}{\begin{center}
+  {\LARGE\bfseries \@title\par}\vspace{6pt}
+  {\large \@author}\quad$\cdot$\quad\@date
+\end{center}}
+\makeatother
+\captionsetup{skip=5pt}
+\setlength{\intextsep}{9pt plus 2pt minus 1pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\brokenpenalty=10000
+\begin{document}
+\maketitle
+
+\noindent These analyses accompany
+\href{https://github.com/wcook04/month-swap-study/releases/download/v0.1.6/month-swaps.pdf}{\emph{When Two Activation Edits Name the Same Month}}.
+They use the original Claude figure data and the archived open-model angle and wording experiments.
+\par\smallskip\noindent\textbf{AI disclosure.} OpenAI Codex helped design and run these experiments and drafted the text and figures.
+\section{When the question comes first}
+
+These experiments edit the final question token after the model had
+read the question. The earlier blocks are held fixed while the final correction changes. The main
+paper instead edits the month token before appending the question. Those
+experiments use different prompts, sites and schedules.
+
+\paragraph{A month can outrank its holiday.}
+In Claude Sonnet 4.5, Gurnee et al. found that doubling swap strength raised
+the target-month number score from 1/12 to 11/12 but lowered holidays from
+12/12 to 6/12. These marginal counts imply that four to six directions gained
+the number and lost the holiday. Jointly correct directions also rose, from
+one to five or six~\cite[Fig.~19 and App.~A.13]{gurnee}.
+\studyfile{results/table-1-month-counts.csv}{All four Claude scores}.
+In our Qwen October$\to$April example, editing blocks 9--20 makes the model
+answer \emph{four} and \emph{Easter}. Adding the fitted final correction at
+block 21 preserves \emph{four} but puts \emph{April} ahead of \emph{Easter}.
+\studyfile{results/protocol-october-april.csv}{Exact questions and outputs}.
+
+Across 48 fitted holiday settings (24 conditions at two gains), the designated
+token won in 19. The target month's name won in 16. Excluding that one token
+from the saved ranking left the expected holiday at rank one in 15 of those
+16, including six of the seven cases where adding the last correction had
+lost a previously correct holiday. With final-token edits, SmolLM2 gave the
+target month itself on 69 of 144 positive-dose successor trials. Removing
+it exposed the target's successor in only six of the 69 and the source's
+successor in 39. Rank one permits ties. This analysis changes the set of
+candidate output tokens without rerunning the model.
+\studyfile{results/competitor-controls.csv}{Full ranking analysis and whole-query control}.
+
+\begin{center}
+\begin{minipage}{\linewidth}\centering
+\interventionDiagram
+\captionof{protocol}{Late intervention in Qwen. The two questions have separate
+states and separate edits. The three holiday displacements have equal length,
+16.19. Their endpoints can have different norms. Unlike learned circular
+calendar features~\cite{engels}, these angles are imposed. Related steering
+methods rotate a state projection or vary the state's radius~\cite{angular,apar}.
+\studyfile{results/table-2-october-april.csv}{All twelve angles}.}
+\end{minipage}
+\end{center}
+
+In the seven cases that lost the holiday, one or more in-plane rotations
+preserved both earlier correct answers. Four random off-plane directions
+per case also preserved both in 24/28 trials. Across the 14 conditions
+where omission missed a target, the in-plane grid instead gave 11 successes
+in 336 trials, spanning four conditions. The random off-plane edits gave
+none in 112 trials. These grids have different search budgets.
+\studyfile{results/final-edit-controls.csv}{Omission, gains and random controls}.
+
+Rotating the edit also changes the relative scores of month and answer tokens.
+If the margin $m$ is locally affine in the displacement, a circular sweep
+at gain $g$ gives $m(g,\theta)=m_{\rm omit}+g(A\cos\theta+B\sin\theta)$.
+Using omission and four full-gain cardinal angles to predict twelve half-gain
+angles reduced squared error by 97.1\% against omission alone (RMSE 0.43
+logits on 576 measurements). This tests a local approximation of two scores
+across gains~\cite{hernandez}. In the worked example, Easter can outrank
+April by 16.88 logits yet finish seventh overall.
+\studyfile{results/gain-predictions.csv}{Predictions and observations}.
+\studyfile{results/table-3-wording-transfer.csv}{Rewording tests}.
+A second SmolLM2 example shows why the individual answers matter. Weakening
+the February$\to$July edit recovered \emph{Independence} and changed
+\emph{summer} to \emph{winter}. Both settings scored two of four.
+\studyfile{results/figure-5-four-answers.csv}{All four answers}.
+
+\begin{figure}[!htb]\centering
+\gainDiagram
+\caption{Four full-gain angles and the omitted-state margin predict the twelve
+half-gain margins for the Qwen October$\to$April holiday prompt.
+\studyfile{results/gain-predictions.csv}{Data for every curve}.}
+\end{figure}
+\begin{thebibliography}{9}
+\bibitem{gurnee} Wes Gurnee, Nicholas Sofroniew, Adam Pearce, Mateusz Piotrowski,
+Isaac Kauvar, Runjin Chen, Anna Soligo, Paul Bogdan, Euan Ong, Rowan Wang,
+Ben Thompson, David Abrahams, Subhash Kantamneni, Emmanuel Ameisen, Joshua
+Batson, and Jack Lindsey. Verbalizable representations form a global workspace
+in language models. \href{https://arxiv.org/abs/2607.15495v1}{arXiv:2607.15495v1}, 2026.
+\href{https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary}{Experiment and figure data}.
+\bibitem{engels} Joshua Engels, Eric J. Michaud, Isaac Liao, Wes Gurnee, and
+Max Tegmark. Not all language model features are one-dimensionally linear.
+\href{https://proceedings.iclr.cc/paper_files/paper/2025/file/d3221cdb27e49d9c1cd35ad254feccfe-Paper-Conference.pdf}{ICLR}, 2025.
+\bibitem{angular} Hieu M. Vu and Tan M. Nguyen. Angular steering: Behavior
+control via rotation in activation space.
+\href{https://proceedings.neurips.cc/paper_files/paper/2025/hash/b0223cad0e73b793f31eb6cc41cefceb-Abstract-Conference.html}{NeurIPS}, 2025.
+\bibitem{apar} Georgii Aparin and Tatiana Gaintseva. A geometric account of
+activation steering through angle-norm decomposition.
+\href{https://arxiv.org/abs/2606.06735v2}{arXiv:2606.06735v2}, 2026.
+\bibitem{hernandez} Evan Hernandez, Arnab Sen Sharma, Tal Haklay, Kevin Meng,
+Martin Wattenberg, Jacob Andreas, Yonatan Belinkov, and David Bau.
+Linearity of relation decoding in transformer language models.
+\href{https://proceedings.iclr.cc/paper_files/paper/2024/file/2b6d7285306fe896fca9b2e9a02ff6ec-Paper-Conference.pdf}{ICLR}, 2024.
+\end{thebibliography}
+\end{document}

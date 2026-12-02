@@ -178,7 +178,7 @@ class EvidenceTest(TestCase):
             validate_norm(points[3], points[0], 0)
 
     def test_paper_caption_tables_identify_the_measured_cases(self):
-        manuscript = (ROOT / "paper/month-swaps.tex").read_text()
+        manuscript = (ROOT / "paper/late-edits.tex").read_text()
         def paper_rows(name):
             self.assertIn(f"\\studyfile{{results/{name}}}", manuscript)
             with (ROOT / "results" / name).open(newline="") as source:
@@ -201,7 +201,7 @@ class EvidenceTest(TestCase):
 
     def test_four_answer_figure_shows_which_questions_switch(self):
         name = "figure-5-four-answers.csv"
-        manuscript = (ROOT / "paper/month-swaps.tex").read_text()
+        manuscript = (ROOT / "paper/late-edits.tex").read_text()
         self.assertIn(f"\\studyfile{{results/{name}}}", manuscript)
         with (ROOT / "results" / name).open(newline="") as source:
             rows = list(csv.DictReader(source))

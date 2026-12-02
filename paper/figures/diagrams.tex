@@ -383,51 +383,44 @@
     }
   \end{tikzpicture}}
 
-% Adapt the two-stage cache and suffix fan-out of \branchDiagram. This example
-% is the cross_format_delta arm in scripts/prefix_transfer.py, with full-name
-% states providing the difference and the abbreviated October cue receiving it.
+% Adapt the two-stage cache and suffix fan-out of \branchDiagram. The observed
+% Qwen July -> October outputs come from data/prefix-transfer.csv. The edited
+% cache uses the full-name prefix and the difference comes from abbreviated cues.
 \newcommand{\transferBranchDiagram}{%
   \begin{tikzpicture}[figtext,>=stealth]
-    \node[anchor=west,font=\small\bfseries] at (0,.60) {Full-name prefixes};
-    \node[anchor=west,font=\small\ttfamily] at (0,.08)
-      {The month of \underline{October}};
-    \node[anchor=west,font=\small\ttfamily] at (0,-.37)
-      {The month of \underline{July}};
-    \node at (5.65,.08) {$h_{\mathrm{October}}$};
-    \node at (5.65,-.37) {$h_{\mathrm{July}}$};
-    \draw[answerink] (6.34,.08) -- (6.34,-.37);
-    \draw[answerink,thick,->] (6.34,-.145) -- (6.83,-.145);
+    \node[anchor=west,font=\small\bfseries] at (0,.60) {Measure in abbreviated prefixes};
+    \node[anchor=west,font=\small\ttfamily] at (0,.15) {The month abbreviated as};
+    \node[anchor=west] at (0,-.28) {\texttt{Jul}\enspace $h_{\mathrm{Jul}}$};
+    \node[anchor=west] at (2.12,-.28) {\texttt{Oct}\enspace $h_{\mathrm{Oct}}$};
+    \draw[answerink,thick,->] (4.02,-.28) -- (4.43,-.28);
 
-    \node[anchor=west,font=\small\bfseries] at (0,-.92) {Abbreviated prefixes};
-    \node[anchor=west,font=\small\ttfamily] at (0,-1.43)
-      {The month abbreviated as \underline{Oct}};
-    \node[anchor=west,font=\small\ttfamily] at (0,-1.89)
-      {The month abbreviated as \underline{Jul}};
-    \node at (5.65,-1.43) {$h_{\mathrm{Oct}}$};
-    \node at (5.65,-1.89) {$h_{\mathrm{Jul}}$};
-    \draw[answerink,thick,->] (6.34,-1.43) -- (6.83,-1.43);
-    \node[anchor=west] at (0,-2.37) {Clean \texttt{Jul} gives the comparison readouts.};
+    \node[anchor=west,font=\small\bfseries] at (0,-.98) {Full-name July prefix};
+    \node[anchor=west,font=\small\ttfamily] at (0,-1.43) {The month of \underline{July}};
+    \node at (3.63,-1.43) {$h_{\mathrm{July}}$};
+    \draw[answerink,thick,->] (4.02,-1.43) -- (4.43,-1.43);
 
-    \fill[black!6] (6.92,.15) rectangle (10.16,-1.72);
-    \node[font=\small\bfseries] at (8.54,-.19) {Add the difference};
-    \node at (8.54,-.64) {$h_{\mathrm{July}}-h_{\mathrm{October}}$};
-    \node at (8.54,-1.04) {to $h_{\mathrm{Oct}}$};
-    \node at (8.54,-1.44) {Save the prefix cache};
+    \fill[black!6] (4.51,.15) rectangle (7.67,-1.72);
+    \node[font=\small\bfseries] at (6.09,-.19) {Add the difference};
+    \node at (6.09,-.64) {$h_{\mathrm{Oct}}-h_{\mathrm{Jul}}$};
+    \node at (6.09,-1.04) {to $h_{\mathrm{July}}$};
+    \node at (6.09,-1.44) {Save the edited cache};
 
-    \node[anchor=west,font=\small\bfseries] at (10.75,.60) {Suffix per cache copy};
-    \node[font=\small\bfseries] at (16.49,.60) {Readout};
-    \draw[answerink,thick] (10.16,-.78) -- (10.42,-.78);
-    \draw[answerink] (10.42,-.03) -- (10.42,-1.53);
-    \foreach \y/\suffix/\task in {
-      -.03/{\ is named}/Name,
-      -.53/{\ is month number}/Number,
-      -1.03/{\ has a major US holiday called}/Holiday,
-      -1.53/{\ is followed by}/Next}{
-      \draw[answerink,->] (10.42,\y) -- (10.71,\y);
-      \node[anchor=west,font=\small\ttfamily] at (10.75,\y) {\suffix};
-      \node at (16.49,\y) {\task};
+    \node[anchor=west,font=\small\bfseries] at (8.42,.60) {Suffix per cache copy};
+    \node[font=\small\bfseries] at (14.23,.60) {Edited};
+    \node[font=\small\bfseries] at (15.99,.60) {Clean};
+    \draw[answerink,thick] (7.67,-.78) -- (7.95,-.78);
+    \draw[answerink] (7.95,-.03) -- (7.95,-1.53);
+    \foreach \y/\suffix/\edited/\clean in {
+      -.03/{is named}/October/October,
+      -.53/{is month number}/eight/ten,
+      -1.03/{has a major US holiday called}/Labor/Halloween,
+      -1.53/{is followed by}/September/November}{
+      \draw[answerink,->] (7.95,\y) -- (8.40,\y);
+      \node[anchor=west,font=\small\ttfamily] at (8.42,\y) {\suffix};
+      \node[font=\small\ttfamily] at (14.23,\y) {\edited};
+      \node[font=\small\ttfamily] at (15.99,\y) {\clean};
     }
-    \fill[answerink] (10.42,-.78) circle[radius=1.45pt];
+    \fill[answerink] (7.95,-.78) circle[radius=1.45pt];
   \end{tikzpicture}}
 
 % Carry across the per-case marks of \boundDiagram and the paired-answer
@@ -495,6 +488,130 @@
   \foreach \x/\countvalue in {6.15/#2,8.61/#3,11.07/#4,13.53/#5}
     \node[font=\rowfont] at (\x,-#1) {\countvalue};
 }
+
+% Adapt \gainDiagram's shared scale, grid and observed marks to the five
+% successor misses among the cross-format edits with correct target names.
+\newcommand{\failureMarginsDiagram}{%
+  \begin{tikzpicture}[figtext,x=1cm,y=.53cm]
+    \node[anchor=west,font=\small\bfseries] at (0,1) {Model and cue};
+    \node[anchor=west,font=\small\bfseries] at (3.55,1) {Source $\to$ target};
+    \node[anchor=west,font=\small\bfseries] at (6.78,1) {Successor deficit (logits)};
+    \node[font=\small\bfseries] at (13.13,1) {Winner};
+    \node[font=\small\bfseries] at (15.77,1) {Expected (rank)};
+    \foreach \tick/\ticklabel in {0/0,2/0.2,4/0.4,6/0.6,8/0.8}{
+      \draw[black!16] ({6.78+.61*\tick},.50) -- ({6.78+.61*\tick},-4.50);
+      \draw[black!45] ({6.78+.61*\tick},-4.50) -- ({6.78+.61*\tick},-4.71);
+      \node[below] at ({6.78+.61*\tick},-4.71) {\ticklabel};
+    }
+    \draw[black!45] (6.78,-4.50) -- (11.66,-4.50);
+    \failureMarginRows
+  \end{tikzpicture}}
+\newcommand{\failureMarginRow}[8]{%
+  \pgfmathsetmacro{\endpoint}{6.78+6.1*#7}
+  \node[anchor=west] at (0,-#1) {#2};
+  \node[anchor=west] at (3.55,-#1) {#3 $\to$ #4};
+  \draw[rotationink,line width=.75pt] (6.78,-#1) -- (\endpoint,-#1);
+  \fill[rotationink] (\endpoint,-#1) circle[radius=2.15pt];
+  \node[anchor=west,fill=white,inner sep=1.5pt] at (\endpoint+.12,-#1)
+    {\pgfmathprintnumber[fixed,precision=3,fixed zerofill]{#7}};
+  \node[font=\small\ttfamily] at (13.13,-#1) {#5};
+  \node at (15.77,-#1) {\texttt{#6}\, (#8)};
+}
+
+% Adapt \gainDiagram's ruled axes, equality guide and observed marks.
+% Both axes use the same unit. The signed lead is target minus strongest rival.
+\tikzset{matched mark/.style={inner sep=0pt,outer sep=0pt,line width=.53pt},
+  matched qwen/.style={matched mark,circle,minimum size=3.8pt},
+  matched smollm/.style={matched mark,diamond,minimum size=5.2pt,aspect=1},
+  matched outcome 0/.style={draw=answerink,fill=white},
+  matched outcome 1/.style={draw=white,fill=rotationink,line width=.32pt}}
+\newcommand{\matchedSuccessorDiagram}{%
+  \begin{tikzpicture}[figtext]
+    \pgfmathsetmacro{\matchedUnit}{6.35/((\matchedExtentHigh)-(\matchedExtentLow))}
+    \begin{scope}[x=\matchedUnit cm,y=\matchedUnit cm]
+      \fill[rotationink!8] (\matchedExtentLow,0) rectangle (0,\matchedExtentHigh);
+      \fill[rotationink!8] (0,\matchedExtentLow) rectangle (\matchedExtentHigh,0);
+      \foreach \tick in \matchedTicks {
+        \draw[black!15] (\tick,\matchedExtentLow) -- (\tick,\matchedExtentHigh);
+        \draw[black!15] (\matchedExtentLow,\tick) -- (\matchedExtentHigh,\tick);
+        \draw[black!45] (\tick,\matchedExtentLow) -- ++(0,-2pt);
+        \draw[black!45] (\matchedExtentLow,\tick) -- ++(-2pt,0);
+        \node[anchor=north] at ([yshift=-2pt]\tick,\matchedExtentLow) {$\tick$};
+        \node[anchor=east] at ([xshift=-2pt]\matchedExtentLow,\tick) {$\tick$};
+      }
+      \draw[black!50] (\matchedExtentLow,\matchedExtentLow)
+        rectangle (\matchedExtentHigh,\matchedExtentHigh);
+      \draw[black!68,dashed,line width=.6pt]
+        (\matchedExtentLow,\matchedExtentLow) -- (\matchedExtentHigh,\matchedExtentHigh);
+      \draw[answerink,line width=.65pt] (\matchedExtentLow,0) -- (\matchedExtentHigh,0);
+      \draw[answerink,line width=.65pt] (0,\matchedExtentLow) -- (0,\matchedExtentHigh);
+      \def\matchedPass{0}\matchedPoints
+      \def\matchedPass{1}\matchedPoints
+      \pgfmathsetmacro{\matchedMid}{.5*(\matchedExtentHigh+\matchedExtentLow)}
+      \node[anchor=north] at ([yshift=-15pt]\matchedMid,\matchedExtentLow)
+        {Matched within-format edit (logits)};
+      \node[rotate=90,anchor=south] at ([xshift=-21pt]\matchedExtentLow,\matchedMid)
+        {Imported change (logits)};
+      \coordinate (matchedLegendOrigin) at (\matchedExtentHigh,\matchedExtentHigh);
+    \end{scope}
+    \begin{scope}[shift={([xshift=18pt]matchedLegendOrigin)}]
+      \node[anchor=west,font=\small\bfseries] at (0,-.10) {Target successor lead};
+      \node[anchor=west] at (0,-.51) {Target logit minus strongest rival};
+      \node[matched qwen,matched outcome 0] at (.13,-1.12) {};
+      \node[anchor=west] at (.39,-1.12) {Qwen2.5-0.5B};
+      \node[matched smollm,matched outcome 0] at (.13,-1.55) {};
+      \node[anchor=west] at (.39,-1.55) {SmolLM2-360M};
+      \node[matched qwen,matched outcome 1] at (.08,-1.98) {};
+      \node[matched smollm,matched outcome 1] at (.27,-1.98) {};
+      \node[anchor=west] at (.48,-1.98) {Exactly one edit is correct};
+      \draw[black!68,dashed,line width=.6pt] (0,-2.41) -- (.27,-2.41);
+      \node[anchor=west] at (.39,-2.41) {Equal leads};
+      \draw[black!25] (0,-2.82) -- (5.27,-2.82);
+      \matchedQuadrantCounts
+    \end{scope}
+  \end{tikzpicture}}
+\newcommand{\matchedPoint}[4]{%
+  \ifnum#4=\matchedPass\relax
+    \node[matched #3,matched outcome #4] at (#1,#2) {};
+  \fi
+}
+\newcommand{\matchedQuadrants}[4]{%
+  \node[anchor=west,font=\small\bfseries] at (0,-3.17) {Target successor wins};
+  \fill[rotationink!8] (0,-3.46) rectangle (2.63,-4.42);
+  \fill[rotationink!8] (2.63,-4.42) rectangle (5.27,-5.38);
+  \draw[black!45] (0,-4.42) -- (5.27,-4.42);
+  \draw[black!45] (2.63,-3.46) -- (2.63,-5.38);
+  \foreach \x/\y/\total/\outcome in {
+      1.31/-3.73/#3/Imported only,3.95/-3.73/#1/Both,
+      1.31/-4.69/#4/Neither,3.95/-4.69/#2/Within only}{
+    \node[font=\small\bfseries] at (\x,\y) {\total};
+    \node at (\x,\y-.36) {\outcome};
+  }
+}
+
+% Adapt the two-arrow scale comparison and aligned branches to a measured match.
+\newcommand{\matchingDesignDiagram}{%
+  \begin{tikzpicture}[figtext,>=stealth]
+    \node[anchor=west,font=\small\bfseries] at (0,.38) {Scale the full-name change};
+    \draw[black!35,dashed] (.20,-.21) -- (.20,-1.45);
+    \draw[answerink,thick,->] (.20,-.47) -- (3.56,-.47);
+    \draw[rotationink,thick,->] (.20,-1.16) -- ({.20+3.36*\workedDose},-1.16);
+    \node[anchor=west] at (3.62,-.47) {$1.000$};
+    \node[anchor=west,text=rotationink] at ({.28+3.36*\workedDose},-1.16) {$\workedDose$};
+    \draw[black!25] (5.17,.58) -- (5.17,-1.53);
+    \node[anchor=west,font=\small\bfseries] at (5.50,.38) {Edit on February};
+    \node[font=\small\bfseries] at (10.21,.38) {October lead};
+    \node[font=\small\bfseries] at (13.62,.38) {Next month};
+    \node[anchor=west] at (5.50,-.47) {Abbreviation change};
+    \node[anchor=west] at (5.50,-1.16) {Scaled full-name change};
+    \fill[rotationink!8] (9.47,-1.46) rectangle (10.95,-.18);
+    \node at (10.21,-.47) {$\workedImportedName$};
+    \node at (10.21,-1.16) {$\workedWithinName$};
+    \foreach \y in {-.47,-1.16}
+      \draw[answerink,->] (11.15,\y) -- (12.22,\y);
+    \node[font=\small\ttfamily] at (13.62,-.47) {\workedImportedAnswer};
+    \node[font=\small\ttfamily] at (13.62,-1.16) {\workedWithinAnswer};
+  \end{tikzpicture}}
 
 % Use the pipeline and transformed-state distinction in Patchscopes, figure 1.
 % Here the state and lens directions belong to a single model on each pass.

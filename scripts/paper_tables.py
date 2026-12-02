@@ -3,12 +3,17 @@
 import argparse
 import csv
 from io import StringIO
+from math import ceil, floor
+from statistics import median
 from pathlib import Path
 
 from month_swap.report import load, summarize
 from figure_data import figure_outputs
+from transfer_failures import transfer_rows
 from shared_prefix import PRIMARY_ARMS, QUESTIONS, RANDOM_ARMS, read_archive, summary_rows
 from month_swap.sources import MODELS
+from prefix_matching import IMPORTED, MATCHED, archive_rows as matching_archive
+from prefix_transfer import clean_eligible, designated_hit
 from prefix_transfer import archive_rows as cue_archive, summary_rows as cue_summary
 
 
@@ -127,6 +132,100 @@ def paired_outcome_rows(summary):
     return "\n".join([*rows, "}", ""])
 
 
+def failure_margin_rows(rows):
+    """Show every imported edit that names its target but misses its eligible successor."""
+    missed = []
+    for case in transfer_rows(rows):
+        if not (case["name_clean_eligible"] and case["successor_clean_eligible"]):
+            continue
+        if case["name_winner_id"] != case["name_designated_target_id"] or case["successor_target_rank"] == 1:
+            continue
+        model = "Qwen" if case["model"].startswith("Qwen/") else "SmolLM2"
+        form = "full" if case["recipient_format"] == "full_name" else "abbr."
+        missed.append((case["successor_target_deficit"], f"{model}, {form}", case["source"], case["target"],
+                       case["successor_winner"].strip(), case["successor_designated_target"], case["successor_target_rank"]))
+    lines = [r"\newcommand{\failureMarginRows}{%"]
+    for i, (gap, label, source, target, winner, correct, rank) in enumerate(sorted(missed)):
+        lines.append(rf"\failureMarginRow{{{i}}}{{{label}}}{{{source}}}{{{target}}}{{{winner}}}{{{correct}}}{{{gap:.3f}}}{{{rank}}}%")
+    return "\n".join([*lines, "}", ""])
+
+
+def matched_readouts(raw):
+    """Emit matched successor points and a table of the two equal-norm comparisons."""
+    prefix_key = ("model", "context", "source", "target")
+    successors = {}
+    for row in raw:
+        if row["question"] == "successor" and row["arm"] in (IMPORTED, MATCHED):
+            key = tuple(row[k] for k in prefix_key)
+            successors.setdefault(key, {})[row["arm"]] = row
+    points = []
+    cases = []
+    quadrants = [0, 0, 0, 0]
+    for key, arms in successors.items():
+        native, imported = arms[MATCHED], arms[IMPORTED]
+        included = native["match_status"] == "matched" and clean_eligible(native)
+        cases.append({
+            **dict(zip(prefix_key, key, strict=True)),
+            "match_status": native["match_status"], "clean_successor_eligible": clean_eligible(native),
+            "plotted": included, "within_dose": native["multiplier"],
+            "within_name_margin": native["candidate_name_gap"] if native["match_status"] == "matched" else "",
+            "imported_name_margin": imported["reference_name_gap"],
+            "within_successor_token": native["winner"].strip(), "imported_successor_token": imported["winner"].strip(),
+            "within_successor_rank": native["target_rank"], "imported_successor_rank": imported["target_rank"],
+            "within_successor_margin": native["target_minus_strongest_other_logit"],
+            "imported_successor_margin": imported["target_minus_strongest_other_logit"],
+        })
+        if not included:
+            continue
+        x, y = (float(r["target_minus_strongest_other_logit"]) for r in (native, imported))
+        n_hit, i_hit = designated_hit(native), designated_hit(imported)
+        quadrant = {(True, True): 0, (True, False): 1, (False, True): 2, (False, False): 3}
+        quadrants[quadrant[n_hit, i_hit]] += 1
+        model = "qwen" if key[0].startswith("Qwen/") else "smollm"
+        points.append((x, y, model, int(n_hit != i_hit)))
+    coords = [v for x, y, _, _ in points for v in (x, y)]
+    if not coords:
+        raise ValueError("No eligible matched observations for the successor figure")
+    low, high = min(0, min(coords)), max(0, max(coords))
+    step = next(scale for scale in (0.25, 0.5, 1, 2, 3, 5, 10, 20, 50, 100) if (high - low) / scale <= 6)
+    first, last = min(-1, floor(low / step)), max(1, ceil(high / step))
+    ticks = ",".join(f"{i * step:g}" for i in range(first, last + 1))
+    lines = [rf"\newcommand{{\matchedExtentLow}}{{{first * step:g}}}",
+             rf"\newcommand{{\matchedExtentHigh}}{{{last * step:g}}}",
+             rf"\newcommand{{\matchedTicks}}{{{ticks}}}", r"\newcommand{\matchedPoints}{%"]
+    for x, y, model, diff in sorted(points, key=lambda pt: pt[3]):
+        lines.append(rf"\matchedPoint{{{x:.6f}}}{{{y:.6f}}}{{{model}}}{{{diff}}}%")
+    lines.extend(["}", r"\newcommand{\matchedQuadrantCounts}{\matchedQuadrants" +
+                  "".join(f"{{{c}}}" for c in quadrants) + "}"])
+
+    worked = next(case for case in cases if
+                  (case["model"], case["context"], case["source"], case["target"]) ==
+                  ("Qwen/Qwen2.5-0.5B", "full_name", "February", "October"))
+    for macro, field in (("workedDose", "within_dose"), ("workedWithinName", "within_name_margin"),
+                         ("workedImportedName", "imported_name_margin")):
+        lines.append(rf"\newcommand{{\{macro}}}{{{float(worked[field]):.3f}}}")
+    for macro, field in (("workedWithinAnswer", "within_successor_token"),
+                         ("workedImportedAnswer", "imported_successor_token")):
+        lines.append(rf"\newcommand{{\{macro}}}{{{worked[field]}}}")
+
+    labels = {"lens": "Lens", "pca": "PCA", "random": "Random"}
+    table = ["% Generated by scripts/paper_tables.py from verified matching measurements."]
+    for length in ("lens", "pca"):
+        for direction, label in labels.items():
+            arm = f"{direction}_at_{length}_length"
+            chosen = [r for r in raw if r["arm"] == arm]
+            wins = []
+            for question in ("report", "number", "holiday", "successor"):
+                cells = [r for r in chosen if r["question"] == question and clean_eligible(r)]
+                wins.append(f"{sum(map(designated_hit, cells))}/{len(cells)}")
+            margin = median(float(r["target_minus_strongest_other_logit"]) for r in chosen if r["question"] == "report")
+            table.append(" & ".join([labels[length] if direction == "lens" else "", label, *wins, f"{margin:.2f}"]) + r" \\")
+        if length == "lens":
+            table.append(r"\midrule")
+    table.append(r"\bottomrule")
+    return "\n".join([*lines, ""]), "\n".join([*table, ""]), cases
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -139,7 +238,8 @@ def main():
             "% Generated from the verified archive by scripts/paper_tables.py.\n"
             + "\n".join(rows) + "\n\\bottomrule\n"
         )
-    cue_counts = list(cue_summary(cue_archive()))
+    cue_raw = cue_archive()
+    cue_counts = list(cue_summary(cue_raw))
     outputs[root / "paper/tables/cue-rows.tex"] = cue_table(cue_counts)
     csvs = paper_csvs(report)
     prefix_rows = read_archive(root)
@@ -174,6 +274,10 @@ def main():
     fraction = float(witness["donor_plane_norm"]) / float(witness["donor_norm"])
     measurements += rf"\newcommand{{\prefixPlaneFraction}}{{{fraction:.8f}}}" + "\n"
     measurements += paired_outcome_rows(cue_counts)
+    measurements += failure_margin_rows(cue_raw)
+    matched_plot, length_rows, csvs["matched-successors.csv"] = matched_readouts(matching_archive())
+    measurements += matched_plot
+    outputs[root / "paper/tables/matched-lengths.tex"] = length_rows
     outputs[root / "paper/figures/measurements.tex"] = measurements
     for name, rows in csvs.items():
         buf = StringIO(newline="")
