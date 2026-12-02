@@ -53,7 +53,7 @@ constraint holds at the clean activation. A finite edit can still change
 the model’s downstream computations and answer rankings.
 
 This companion uses a subject-token swap between independently trained
-models. The [month study](month-swaps.pdf) changes the last edited block of a
+models. The [month study](../paper/month-swaps.pdf) changes the last edited block of a
 within-model swap. Its experiments leave the corresponding answer-gradient
 test open.
 

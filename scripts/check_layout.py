@@ -6,13 +6,14 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = {
-    "README.md", "REPRODUCE.md", "EVIDENCE.md", "RESEARCH-NOTES.md", "AGENTS.md", "NOTICE", "LICENSE", "CITATION.cff",
+    "README.md", "REPRODUCE.md", "docs/evidence.md", "docs/related-work.md", "AGENTS.md", "NOTICE", "LICENSE", "CITATION.cff",
     "pyproject.toml", ".gitignore", ".gitleaks.toml", ".github/workflows/check.yml", "data/checksums.json",
     "data/published-counts.json", "data/month-replay.json", "data/fact-control.json",
-    "data/parfenov-qwen05-to-smol360.json", "data/circuit-diff-doses.csv", "paper/circuit-diff.md", "src/month_swap/circuit_diff.py",
+    "data/parfenov-qwen05-to-smol360.json", "data/circuit-diff-doses.csv", "case-studies/circuit-diff.md", "src/month_swap/circuit_diff.py",
+    "results/table-1-month-counts.csv", "results/table-2-october-april.csv", "results/table-3-wording-transfer.csv",
     "results/README.md", "results/month-angles.csv", "results/fact-cases.csv", "scripts/reader_tables.py",
-    "data/fact-control.f32.gz", "paper/fact-control.md", "paper/month-swaps.tex", "paper/month-swaps.pdf",
-    "paper/references.tex", "paper/published-rows.tex", "paper/angle-rows.tex", "paper/transfer-rows.tex",
+    "data/fact-control.f32.gz", "case-studies/fact-control.md", "paper/month-swaps.tex", "paper/month-swaps.pdf",
+    "paper/references.tex", "paper/tables/published-rows.tex", "paper/tables/angle-rows.tex", "paper/tables/transfer-rows.tex",
     "scripts/check_layout.py", "scripts/paper_tables.py", "tests/test_report.py",
     "src/month_swap/__init__.py", "src/month_swap/report.py", "src/month_swap/reproduce.py", "src/month_swap/replay.py",
     "src/month_swap/published.py", "src/month_swap/sources.py", "src/month_swap/fact_control.py",

@@ -11,18 +11,17 @@ month-swap case october-to-april --model qwen05
 month-swap report --json
 ```
 
-For a spreadsheet view, open the [paired angle rows](results/month-angles.csv).
-[Reading the columns](results/README.md#month-angles) gives the exact filters
+For a spreadsheet view, open the [paired angle rows](../results/month-angles.csv).
+[Reading the columns](../results/README.md#month-angles) gives the exact filters
 for this example. To check the three tables in paper order, use the [four
-published count pairs](paper/published-rows.tex) for Table 1, the twelve
-Qwen rows above for Table 2 and the [matched settings](#match-the-same-settings-across-rewordings)
+published count pairs](../results/table-1-month-counts.csv) for Table 1, the [twelve Qwen angle measurements](../results/table-2-october-april.csv) for Table 2 and the [settings under each wording](../results/table-3-wording-transfer.csv)
 for Table 3.
 
 ## Results in order
 
 | Question | Best case or result | Where to check it |
 | --- | --- | --- |
-| Does doubling strength improve all functions together? | Anthropic’s month counts force 4–6 directions that gained the number and lost the holiday. | [Published counts](data/published-counts.json) and [Figure 19](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary). The figure gives totals at double strength. |
+| Does doubling strength improve all functions together? | Anthropic’s month counts force 4–6 directions that gained the number and lost the holiday. | [Published counts](../data/published-counts.json) and [Figure 19](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary). The figure gives totals at double strength. |
 | Where can the holiday change? | SmolLM2 July → February at strength 3 gives **two / Valentine** through block 27 and **two / February** including block 28. | <code>month-swap case july-to-february --model smol360</code>, under the dose curves. |
 | Does the length of the edit account for the loss? | In the selected fitted failures, 8/14 in-plane and 3/28 off-plane rotations of the same size kept the number and lost the holiday. Off-plane rotations kept the number in 27/28. | <code>same_size_controls</code> in the JSON report. Counts reuse settings across directions. |
 | Can direction restore the holiday? | On the selected panel, 7/7 fitted losses had a recovery angle. Across all 48 sweeps, ten varied holiday correctness while keeping the number correct at every angle. | <code>month-swap case october-to-april</code> returns the discovery and rewording panels. |
@@ -60,4 +59,4 @@ The two paraphrases use the same months and keep the final query tokens
 fixed. The new-month tests use different months and frozen strengths. These
 exercise separate forms of transfer.
 
-[Paper](paper/month-swaps.pdf) · [Reproduction commands](REPRODUCE.md) · [Research context](RESEARCH-NOTES.md)
+[Paper](../paper/month-swaps.pdf) · [Reproduction commands](../REPRODUCE.md) · [Research context](related-work.md)

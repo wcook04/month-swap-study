@@ -1,9 +1,16 @@
 """Write the paper tables from the verified measurement archive."""
 
 import argparse
+import csv
+from io import StringIO
 from pathlib import Path
 
 from month_swap.report import summarize
+
+
+def october_april_curve(replay):
+    return next(curve for curve in replay["october_to_april"]
+                   if curve["model"] == "Qwen/Qwen2.5-0.5B" and curve["background_mask"] == 4 and curve["gain"] == 1)
 
 
 def tables(report):
@@ -15,8 +22,7 @@ def tables(report):
         for key, label in labels.items()
     ]
 
-    witness = next(curve for curve in replay["october_to_april"]
-                   if curve["model"] == "Qwen/Qwen2.5-0.5B" and curve["background_mask"] == 4 and curve["gain"] == 1)
+    witness = october_april_curve(replay)
     groups = []
     for point in witness["points"]:
         pair = tuple(point[task]["greedy_text"].strip() for task in ("number", "holiday"))
@@ -45,14 +51,55 @@ def tables(report):
     return {"published-rows.tex": published_rows, "angle-rows.tex": witness_rows, "transfer-rows.tex": transfer_rows}
 
 
+def paper_csvs(report):
+    published = report["published"]
+    counts = [{"function": name, "directions": published["month_pairs"],
+               "original_hits": pair[0], "double_hits": pair[1]}
+              for name, pair in published["hits"].items()]
+    replay = report["open_models"]
+    angles = []
+    for point in october_april_curve(replay)["points"]:
+        number, holiday = point["number"], point["holiday"]
+        angles.append({
+            "angle_deg": point["direction"], "number": number["greedy_text"].strip(),
+            "holiday": holiday["greedy_text"].strip(), "number_target_rank": number["target_answer_rank"],
+            "holiday_target_rank": holiday["target_answer_rank"],
+            "april_minus_easter_logit": holiday["month_minus_answer_logit"],
+            "number_edit_norm": number["applied_norm"], "holiday_edit_norm": holiday["applied_norm"],
+        })
+    transfer = []
+    for case in replay["wording_settings"]:
+        for wording, outcome in case["wordings"].items():
+            row = {k: case[k] for k in ("model", "case_id", "background_mask", "gain", "frozen_angle", "mirror_angle")}
+            row.update(wording=wording, repeated_failure=outcome["repeated_failure"],
+                       frozen_repairs=outcome["frozen_repairs_failure"], mirror_repairs=outcome["mirror_repairs_failure"])
+            for arm, tasks in outcome["answers"].items():
+                for task, answer in tasks.items():
+                    row[f"{arm}_{task}"] = answer
+            transfer.append(row)
+    return {"table-1-month-counts.csv": counts, "table-2-october-april.csv": angles,
+            "table-3-wording-transfer.csv": transfer}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    for name, rows in tables(summarize(root / "data")).items():
-        path = root / "paper" / name
-        rendered = "% Generated from the verified archive by scripts/paper_tables.py.\n" + "\n".join(rows) + "\n\\bottomrule\n"
+    report = summarize(root / "data")
+    outputs = {}
+    for name, rows in tables(report).items():
+        outputs[root / "paper" / "tables" / name] = (
+            "% Generated from the verified archive by scripts/paper_tables.py.\n"
+            + "\n".join(rows) + "\n\\bottomrule\n"
+        )
+    for name, rows in paper_csvs(report).items():
+        buf = StringIO(newline="")
+        writer = csv.DictWriter(buf, fieldnames=rows[0].keys(), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+        outputs[root / "results" / name] = buf.getvalue()
+    for path, rendered in outputs.items():
         if args.check:
             if path.read_text() != rendered:
                 parser.exit(1, f"Stale paper table: {path.name}\n")

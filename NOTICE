@@ -44,7 +44,7 @@ The first-order control is motivated by Angela Tang's answer-direction analysis.
 data/circuit-diff-doses.csv is an unmodified copy of bands_pooled.csv from the
 Circuit-Diff paper data by Edward G. Friedman and Xiangchen Song, licensed
 under Creative Commons Attribution 4.0 International. The selection and paired
-counts in paper/circuit-diff.md are Will Cook's reanalysis.
+counts in case-studies/circuit-diff.md are Will Cook's reanalysis.
   Paper: https://arxiv.org/abs/2609.23892v1
   Data: https://huggingface.co/datasets/edwardF8/Circuit-Diff-paper-data/blob/a204fe9bd9b7a927c94ca0b4fd49163fb4ac1637/tables/score-ablation/bands_pooled.csv
   License: https://creativecommons.org/licenses/by/4.0/

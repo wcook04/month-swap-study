@@ -1,6 +1,6 @@
 # When Month Swaps Keep the Number and Lose the Holiday
 
-[Four-page paper (PDF)](paper/month-swaps.pdf) · [Evidence by claim](EVIDENCE.md) · [Reproduction guide](REPRODUCE.md)
+[Read the paper (PDF)](https://raw.githubusercontent.com/wcook04/month-swap-study/v0.1.0/paper/month-swaps.pdf) · [Evidence by claim](docs/evidence.md) · [Reproduction guide](REPRODUCE.md)
 
 If a language model treats October as April, does it change **both** the month number and the holiday? Gurnee et al. introduced the Jacobian lens and tested month swaps in Claude. We use their published counts to bound how often the two answers diverged. We then change the direction of the final edit in Qwen2.5-0.5B and SmolLM2-360M and record what each model actually says. [Original experiment, Figure 19](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary)
 
@@ -21,16 +21,16 @@ In Qwen’s October → April swap, the target answers are **four** and **Easter
 
 | Whose experiment? | What we found | Inspect |
 | --- | --- | --- |
-| Gurnee et al.’s Claude experiment | Doubling strength raised correct numbers from 1/12 to 11/12 and lowered correct holidays from 12/12 to 6/12. At least four and at most six directions gained the number and lost the holiday. The double-strength totals leave their identities open. | [Figure 19 counts](paper/published-rows.tex) · [Derivation in §2](paper/month-swaps.pdf) |
-| Our interventions on the two open models | The fitted edit lost the holiday in seven settings selected from 48 sweeps. All seven had a recovery angle. Rotation also broke six of the 13 sweeps where both answers were correct with the final edit omitted and at the fitted angle. | [Case guide](EVIDENCE.md) · [All angle measurements](results/month-angles.csv) |
-| Our transfer tests | The same five failures repeated under both paraphrases. An angle chosen on the original wording repaired three under both. The mirror repaired zero under both. A separate test of fixed strengths found no shared split on the two eligible additional-month directions. | [Matched settings and misses](EVIDENCE.md#match-the-same-settings-across-rewordings) |
+| Gurnee et al.’s Claude experiment | Doubling strength raised correct numbers from 1/12 to 11/12 and lowered correct holidays from 12/12 to 6/12. At least four and at most six directions gained the number and lost the holiday. The double-strength totals leave their identities open. | [Figure 19 counts](results/table-1-month-counts.csv) · [Derivation in §2](paper/month-swaps.pdf) |
+| Our interventions on the two open models | The fitted edit lost the holiday in seven settings selected from 48 sweeps. All seven had a recovery angle. Rotation also broke six of the 13 sweeps where both answers were correct with the final edit omitted and at the fitted angle. | [Case guide](docs/evidence.md) · [All angle measurements](results/month-angles.csv) |
+| Our transfer tests | The same five failures repeated under both paraphrases. An angle chosen on the original wording repaired three under both. The mirror repaired zero under both. A separate test of fixed strengths found no shared split on the two eligible additional-month directions. | [Matched settings and misses](docs/evidence.md#match-the-same-settings-across-rewordings) |
 
 ## Companion factual-swap analysis
 
-- **Cross-model factual swaps.** Cheng et al. introduced the alignment method, and Parfenov released the small-model replication on CounterFact. Parfenov’s rotation yielded 66/206 donor answers, and our CPU replay yielded 59/206. Our control asks which of our successful swaps survive after removing the component along the two clean answer gradients. The remainder kept 24/59 donor answers. An equal-length random control kept 0/59. [Worked case and method](paper/fact-control.md) · [All 206 cases](results/fact-cases.csv)
-- **Circuit-Diff dose reanalysis.** Friedman and Song released both answer scores for each feature intervention. We checked the two scores on the same row. At nonzero strength and KL ≤ 1 nat, 115 top-ranked doses reached the primary recovery target. In all 115, the other answer moved away from its own target. One random group recovered both. [Filter, exception and source rows](paper/circuit-diff.md)
+- **Cross-model factual swaps.** Cheng et al. introduced the alignment method, and Parfenov released the small-model replication on CounterFact. Parfenov’s rotation yielded 66/206 donor answers, and our CPU replay yielded 59/206. Our control asks which of our successful swaps survive after removing the component along the two clean answer gradients. The remainder kept 24/59 donor answers. An equal-length random control kept 0/59. [Worked case and method](case-studies/fact-control.md) · [All 206 cases](results/fact-cases.csv)
+- **Circuit-Diff dose reanalysis.** Friedman and Song released both answer scores for each feature intervention. We checked the two scores on the same row. At nonzero strength and KL ≤ 1 nat, 115 top-ranked doses reached the primary recovery target. In all 115, the other answer moved away from its own target. One random group recovered both. [Filter, exception and source rows](case-studies/circuit-diff.md)
 
-The [research notes](RESEARCH-NOTES.md) place these studies alongside the earlier experiments, including failed transfers and analyses available only in the original authors’ releases.
+The [research notes](docs/related-work.md) place these studies alongside the earlier experiments, including failed transfers and analyses available only in the original authors’ releases.
 
 ## Verify in a fresh clone
 
@@ -49,7 +49,19 @@ The first command after installation prints `Both paraphrases: frozen 3/5, mirro
 
 ## Repository map
 
-[paper/](paper/) contains the manuscript, its generated tables and the two companion analyses. [results/](results/README.md) holds browsable case tables derived from the [measurement archive](data/). [src/month_swap/](src/month_swap/) implements the analyses and replay. [scripts/](scripts/) builds the tables and checks the layout. [tests/](tests/) checks the reported outcomes.
+| Directory | What to open there |
+| --- | --- |
+| [paper/](paper/) | The PDF, LaTeX manuscript, references and generated table fragments. |
+| [results/](results/README.md) | The rows behind each paper table and the full month and factual-swap CSVs. |
+| [data/](data/) | Archived measurements, upstream tables and their SHA-256 checksums. |
+| [case-studies/](case-studies/) | The factual-swap control and the Circuit-Diff reanalysis, each with its own command. |
+| [docs/](docs/) | A claim-by-claim evidence guide and notes on prior work. |
+| [src/month_swap/](src/month_swap/) | The installed report and CPU replay commands. |
+| [scripts/](scripts/) and [tests/](tests/) | Table builders, layout checks and tests of the reported results. |
+
+## AI disclosure
+
+OpenAI Codex assisted with implementing and running the experiments, analyzing the saved measurements, checking sources, and drafting and revising the paper and repository documentation.
 
 ## Citation and data credit
 

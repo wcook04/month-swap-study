@@ -11,6 +11,9 @@ requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 
+[project.urls]
+Repository = "https://github.com/wcook04/month-swap-study"
+
 [project.optional-dependencies]
 replay = ["torch==2.15.0", "transformers==5.24.1", "numpy==2.5.5"]
 

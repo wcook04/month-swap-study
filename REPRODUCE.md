@@ -1,11 +1,24 @@
 # Reproducibility
 
+## Start from the published paper
+
+The links in the paper use release `v0.1.0`. To reproduce that version, clone the tag and run the commands below from its root. Use Python 3.12 for the full CPU replay.
+
+```sh
+git clone --branch v0.1.0 https://github.com/wcook04/month-swap-study.git
+cd month-swap-study
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+```
+
 ## Audit the archived measurements
 
-Follow the installation commands in the [README](README.md), then run:
+Read the [three paper tables and their column definitions](results/README.md#paper-tables), then run these commands to recompute them.
 
 ```sh
 month-swap report
+python scripts/paper_tables.py --check
 month-swap report --json > /tmp/month-swap-report.json
 month-swap rebuild-published --cache-dir .cache/evidence --fetch --check data/published-counts.json
 ```
@@ -14,11 +27,11 @@ The last command obtains two checksum-pinned figure payloads from Anthropic and 
 
 The JSON report includes all seven original loss settings with answers for all four controls at each wording. It also regenerates the 48-sweep coverage summary and joins the five settings that repeat the failure under both paraphrases.
 
-For the separate [factual-swap control](paper/fact-control.md), run
+For the separate [factual-swap control](case-studies/fact-control.md), run
 <code>month-swap fact-control</code>. This checks every saved vector decomposition,
 first-order prediction and case total without loading a checkpoint.
 
-For the [Circuit-Diff comparison](paper/circuit-diff.md), run `month-swap circuit-diff`. It verifies the unmodified source table against its upstream SHA-256 digest and recomputes the per-arm results. Both companion commands use saved measurements.
+For the [Circuit-Diff comparison](case-studies/circuit-diff.md), run `month-swap circuit-diff`. It verifies the unmodified source table against its upstream SHA-256 digest and recomputes the per-arm results. Both companion commands use saved measurements.
 
 The [reader tables](results/README.md) can be regenerated with `python scripts/reader_tables.py`. Use `--check` for a byte comparison. Run `python -m unittest discover -s tests` and `python scripts/check_layout.py` to check the release.
 

@@ -173,6 +173,28 @@ class EvidenceTest(TestCase):
         with self.assertRaisesRegex(ValueError, "Recorded|Measured"):
             validate_norm(points[3], points[0], 0)
 
+    def test_paper_caption_tables_identify_the_measured_cases(self):
+        manuscript = (ROOT / "paper/month-swaps.tex").read_text()
+        def paper_rows(name):
+            self.assertIn(f"\\studyfile{{results/{name}}}", manuscript)
+            with (ROOT / "results" / name).open(newline="") as source:
+                return list(csv.DictReader(source))
+
+        counts = paper_rows("table-1-month-counts.csv")
+        self.assertEqual({row["function"]: (int(row["original_hits"]), int(row["double_hits"]))
+                          for row in counts}, self.report["published"]["hits"])
+        angles = paper_rows("table-2-october-april.csv")
+        self.assertEqual([int(row["angle_deg"]) for row in angles], list(range(0, 360, 30)))
+        self.assertEqual({row["number"] for row in angles}, {"four"})
+        self.assertEqual([row["holiday"] for row in angles].count("Easter"), 1)
+        wording = paper_rows("table-3-wording-transfer.csv")
+        self.assertEqual(len(wording), 21)
+        for field, count in (("repeated_failure", 5), ("frozen_repairs", 3), ("mirror_repairs", 0)):
+            paired = [{(r["model"], r["case_id"], r["background_mask"], r["gain"]) for r in wording
+                       if r["wording"] == variant and r[field] == "True"}
+                      for variant in ("starting_main", "counting_major")]
+            self.assertEqual(len(paired[0] & paired[1]), count)
+
     def test_reader_csv_preserves_published_and_local_rotation_labels(self):
         with (ROOT / "results/fact-cases.csv").open(newline="") as source:
             rows = list(csv.DictReader(source))
