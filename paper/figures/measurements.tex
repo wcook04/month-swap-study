@@ -141,11 +141,17 @@ Easter%
 \weekdayExampleRow{2}{Append chart C (Tuesday = white)}{white}%
 \weekdayExampleRow{3}{Append chart D (Tuesday = purple)}{purple}%
 }
-\newcommand{\firstName}{Monday}
-\newcommand{\firstOldColor}{red}
-\newcommand{\firstLateColor}{pink}
-\newcommand{\firstTargetColor}{black}
-\newcommand{\firstSourceColor}{pink}
+\newcommand{\weekdayChartRows}{%
+Monday & red & green & black & pink \\
+Tuesday & blue & yellow & white & purple \\
+Thursday & green & red & pink & black \\
+Friday & yellow & blue & purple & white \\
+}
+\newcommand{\openingReadouts}{%
+Weekday name & Thursday & Monday & \textbf{Monday} \\
+First chart (A) & green & red & \textbf{red} \\
+New chart (C) & pink & black & \textbf{pink} \\
+}
 \newcommand{\orderDaySource}{Friday}
 \newcommand{\orderDayTarget}{Monday}
 \newcommand{\orderRecRow}{1}
@@ -160,8 +166,8 @@ Easter%
 \orderExampleRow{4}{Tuesday}{white}{Donor's old row}%
 }
 \newcommand{\cacheCounts}{%
-Early source & 0/40~(0/5) & 35/40~(0/5) & 35/40~(0/5) \\
-Early target & 5/40~(0/5) & 40/40~(5/5) & 40/40~(5/5) \\
+Early source & 0/40 & 35/40 & 35/40 \\
+Early target & 5/40 & 40/40 & 40/40 \\
 }
 \newcommand{\cacheLow}{-1}
 \newcommand{\cacheHigh}{2}
@@ -172,6 +178,13 @@ Early target & 5/40~(0/5) & 40/40~(5/5) & 40/40~(5/5) \\
 \cacheGapRow{2}{Qwen, B}{Thursday$\to$Friday}{-0.22465}{1.41676}%
 \cacheGapRow{3}{SmolLM2, A}{Monday$\to$Thursday}{-0.06815}{0.42378}%
 \cacheGapRow{4}{SmolLM2, B}{Monday$\to$Thursday}{-0.41698}{0.13132}%
+}
+\newcommand{\matchedReadoutCount}{12}
+\newcommand{\weekdayMarginRows}{%
+Weekday name & 48 & +0.002 & +0.006 \\
+First-chart color & 26 & +0.024 & +0.035 \\
+New color, chart C & 28 & +0.763 & +0.698 \\
+New color, chart D & 12 & +0.708 & +0.708 \\
 }
 \newcommand{\geometryRadius}{0.780}
 \newcommand{\geometryPanels}{%

@@ -4,11 +4,11 @@
 
 | Main paper | Records to inspect |
 | --- | --- |
-| Figure 1. Naming Monday and answering with Thursday’s color | In the [fixed-order measurements](../data/context-codes.csv), select Qwen, first chart A, Thursday → Monday, imported edit. Compare the naming, first-chart and late chart C rows. |
+| Figure 1. Naming Monday and answering with Thursday’s color | In the [fixed-order measurements](../data/context-codes.csv), select Qwen, first chart A, Thursday → Monday. Compare naming, first-chart and late chart C rows across the no-edit, clean-target and imported arms. The chart definitions are in the [prompt builder](../scripts/context_codes.py). |
 | Figure 2. Changing the early cue entries | The [five original errors](weekday-source-errors.csv) show the tokens and margins before and after replacement. The [raw cache experiment](../data/cue-cache.csv) includes all four branches from each mixed cache. |
 | Figure 3. Four predictions for a reordered chart | The [compact reader table](weekday-row-predictions.csv) gives every imported lookup with four distinct candidates, including clean failures. The [raw archive](../data/row-order.csv) covers all arms and orders. |
 | Table 1. Crossing early and later cue entries | The [96 paired lookup records](cue-cache.csv) identify the 40 clean-eligible continuations and record the output of every cache condition. |
-| Naming and color margins before and after cache replacement | The [paired readouts](weekday-cache-readouts.csv) give the natural target, imported edit and repaired edit for each of 48 prefixes and four questions. Use the clean eligibility flag for benchmark scores. Use the natural-match flags for agreement with the target prompt, including its mistakes. |
+| Table 2. Naming and color margins before and after cache replacement | The [paired readouts](weekday-cache-readouts.csv) give the natural target, imported edit and repaired edit for each of 48 prefixes and four questions. For the matched column, select edit conditions eligible on all four questions. Use the natural-match flags for agreement with the target prompt, including its mistakes. |
 
 The [reordered-chart summary](row-order.csv) reports coverage, competing predictions and comparisons across different row orders on the same edited cache. The [eight month-format disagreements](month-conflict-groups.csv) group the [48 repeated readouts](context-conflicts.csv) by model, target month and question.
 

@@ -2,9 +2,11 @@
 
 from collections import Counter, defaultdict
 from math import ceil, floor
+from statistics import fmean
 
+from context_codes import DAYS, POST, PRE
 from prefix_transfer import clean_eligible, designated_hit
-from row_order import POST, ROLES, role_win
+from row_order import ROLES, role_win
 
 
 def month_groups(conflicts):
@@ -29,16 +31,18 @@ def macro(name, value):
 
 
 def first_example(fixed):
-    case = {r["question"]: r for r in fixed if (r["model"], r["context"], r["source"], r["target"], r["arm"])
-            == ("Qwen/Qwen2.5-0.5B", "A", "Thursday", "Monday", "imported_context")}
-    chart = case["post_c"]
-    return [
-        macro("firstName", case["report"]["winner"].strip()),
-        macro("firstOldColor", case["pre_code"]["winner"].strip()),
-        macro("firstLateColor", chart["winner"].strip()),
-        macro("firstTargetColor", chart["target_answer"]),
-        macro("firstSourceColor", chart["source_answer"]),
-    ]
+    case = {(r["arm"], r["question"]): r for r in fixed
+            if (r["model"], r["context"], r["source"], r["target"])
+            == ("Qwen/Qwen2.5-0.5B", "A", "Thursday", "Monday")}
+    lines = [r"\newcommand{\weekdayChartRows}{%"]
+    for day in DAYS:
+        colors = [chart[day] for chart in (PRE["A"], PRE["B"], POST["C"], POST["D"])]
+        lines.append(" & ".join([day, *colors]) + r" \\")
+    lines.extend(["}", r"\newcommand{\openingReadouts}{%"])
+    for question, label in (("report", "Weekday name"), ("pre_code", "First chart (A)"), ("post_c", "New chart (C)")):
+        words = [case[arm, question]["winner"].strip() for arm in ("no_edit", "clean_target", "imported_context")]
+        lines.append(" & ".join([label, *words[:2], r"\textbf{" + words[2] + "}"]) + r" \\")
+    return [*lines, "}"]
 
 
 def reordered_figure(orders):
@@ -92,11 +96,8 @@ def cache_figure(cache):
     lines = [r"\newcommand{\cacheCounts}{%"]
     pairs = (("Early source", ("no_edit", "source_early_target_late", "imported_context")),
              ("Early target", ("target_early_source_late", "clean_target", "target_early_imported_late")))
-    failed = [arms for arms in index.values() if not designated_hit(arms["imported_context"])]
     for label, names in pairs:
-        counts = [sum(designated_hit(arms[n]) for arms in index.values()) for n in names]
-        subset = [sum(designated_hit(arms[n]) for arms in failed) for n in names]
-        cells = [rf"{n}/{len(index)}~({k}/{len(failed)})" for n, k in zip(counts, subset, strict=True)]
+        cells = [f"{sum(designated_hit(arms[n]) for arms in index.values())}/{len(index)}" for n in names]
         lines.append(label + " & " + " & ".join(cells) + r" \\")
     lines.append("}")
     start, stop = "imported_context_target_gap", "target_early_imported_late_target_gap"
@@ -148,8 +149,26 @@ def cache_readouts(cache):
     return records
 
 
+def margin_table(readouts):
+    eligible = defaultdict(dict)
+    for row in readouts:
+        if row["clean_eligible"]:
+            key = row["model"], row["context"], row["source"], row["target"]
+            eligible[row["question"]][key] = row["change_in_margin"]
+    matched = set.intersection(*(set(values) for values in eligible.values()))
+    lines = [macro("matchedReadoutCount", len(matched)), r"\newcommand{\weekdayMarginRows}{%"]
+    for question, label in (("report", "Weekday name"), ("pre_code", "First-chart color"),
+                            ("post_c", "New color, chart C"), ("post_d", "New color, chart D")):
+        values = eligible[question]
+        mean_all = fmean(values.values())
+        mean_matched = fmean(values[k] for k in matched)
+        lines.append(f"{label} & {len(values)} & {mean_all:+.3f} & {mean_matched:+.3f}" + r" \\")
+    return [*lines, "}"]
+
+
 def evidence(conflicts, fixed, orders, cache):
     diagnostic, order_tex = reordered_figure(orders)
     failures, cache_tex = cache_figure(cache)
+    readouts = cache_readouts(cache)
     return {"month-conflict-groups.csv": month_groups(conflicts), "weekday-row-predictions.csv": diagnostic,
-            "weekday-source-errors.csv": failures, "weekday-cache-readouts.csv": cache_readouts(cache)}, "\n".join([*first_example(fixed), *order_tex, *cache_tex, ""])
+            "weekday-source-errors.csv": failures, "weekday-cache-readouts.csv": readouts}, "\n".join([*first_example(fixed), *order_tex, *cache_tex, *margin_table(readouts), ""])

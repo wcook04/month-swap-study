@@ -2,15 +2,28 @@
 
 ## Start from the published paper
 
-Clone release `v0.1.9` and run the commands from its root. Use Python 3.12 for the full CPU replay.
+Clone release `v0.1.10` and run the commands from its root. Use Python 3.12 for the full CPU replay.
 
 ```sh
-git clone --branch v0.1.9 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.10 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
 ```
+
+## Rebuild the weekday figures and tables
+
+From the installed clone, run the following commands. The first two verify the fixed-order and reordered measurements. The last two regenerate the figure inputs and verify that the release files match.
+
+~~~sh
+python scripts/cue_cache.py --check
+python scripts/row_order.py --check
+python scripts/paper_tables.py
+python scripts/paper_tables.py --check
+~~~
+
+The [results index](results/README.md#figure-data) identifies the rows for each figure and table. To repeat the forward passes on both checkpoints, use the CPU commands below.
 
 ## Audit the archived measurements
 

@@ -1,10 +1,10 @@
-\documentclass[10pt]{article}
+\documentclass[11pt]{article}
 \usepackage[letterpaper,hmargin=0.85in,vmargin=0.73in]{geometry}
 \usepackage{amsmath,booktabs,microtype,tikz,placeins,newfloat,caption}
 \DeclareFloatingEnvironment[name=Protocol]{protocol}
 \input{figures/diagrams.tex}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
-\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.9/#1}{#2}}
+\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.10/#1}{#2}}
 \title{Naming Monday, Looking Up Thursday}
 \author{Will Cook}
 \date{December 2026}
@@ -25,276 +25,102 @@
 \maketitle
 
 \begin{abstract}
-Can a language model name one weekday and use another to look up a color?
-We edit the last token of a weekday prompt in Qwen2.5-0.5B and
-SmolLM2-360M, then ask for the name or supply a new color chart. The
-edited model names the target on all 48 prompts. On five of the 40
-lookups both unedited prompts could answer, it gives the source weekday's
-color. A residual edit partway through a transformer leaves the cue's
-earlier attention keys and values intact. We replace those entries with
-the corresponding entries from the target prompt, holding the later
-entries fixed. All five answers change to the target color. Across all 96
-lookups the resulting model gives exactly the unedited target's winning
-token, including its mistakes. Reordering the same chart can also change the answer. Only eight eligible
-reordered lookups distinguish the four retrieval rules we tested.
+A language model can name an edited weekday yet use the original weekday to look up a color. We edit the final cue token in two base models, Qwen2.5-0.5B and SmolLM2-360M, before presenting the color chart. The models name the target weekday in all 48 edit conditions. On five of the 40 lookups that both unedited weekdays answer correctly, the edit yields the original weekday's color. At the cue, earlier blocks have already stored attention keys and values for the original weekday. Replacing those entries with the target's, while holding the edited cue's later entries fixed, corrects all five errors and increases the target-color margin on all 40 lookups. Across all 96 lookups, the replacement reproduces the unedited target's winning token every time, including its 36 incorrect answers.
 \par\smallskip\noindent
-\textbf{AI disclosure.} OpenAI Codex helped design the experiments, wrote
-and ran the analysis code, checked the cited sources, and drafted and
-revised the manuscript and figures.
+\textbf{AI disclosure.} OpenAI Codex helped design the experiments, wrote and ran the analysis code, checked the cited sources, and drafted and revised the manuscript and figures.
 \end{abstract}
 
-\section{One weekday for the name, another for the color}
+\section{One cue, two answers}
 
-A prompt ends with \emph{Chosen weekday: Thursday}. We edit the activation
-at \emph{Thursday} and Qwen answers \emph{Monday} when asked for the chosen
-weekday. Give a copy of the same prefix a chart in which Monday is black
-and Thursday is pink, and Qwen answers \emph{pink}. The unedited Monday
-prompt gives \emph{black}. Where can Thursday still influence the answer?
+A prompt ends with \emph{Chosen weekday: Thursday}. We edit Qwen's activation at \emph{Thursday}. Asked for the chosen weekday, the model answers \emph{Monday}. Asked for its color on the chart already in the prompt, it gives Monday's color, \emph{red}. We then try a third continuation of the same edited prefix. This time the question supplies a new chart in which Monday is black and Thursday is pink. Qwen answers \emph{pink}. If we write Monday into the original prompt and leave the model alone, it answers \emph{black} (Figure~\ref{fig:opening}).
 
 \begin{figure}[!htb]\centering
 \sourceColorDiagram
-\caption{Three continuations of the same edited prefix in Qwen. On the
-new chart, the unedited Thursday and Monday prompts give \emph{pink} and
-\emph{black}, respectively. After the edit, \emph{black} ranks second,
-0.355 logits below \emph{pink}.
-\studyfile{data/context-codes.csv}{Tokens and scores for this example}.}
+\caption{The first chart precedes the weekday cue. A new chart, when used, follows it. The right panel compares three versions of the same chart-A prompt. For the edited version, chart B supplies the Thursday-to-Monday displacement. Each answer comes from a separate continuation. \studyfile{data/context-codes.csv}{Tokens and scores}.}
 \label{fig:opening}\end{figure}
 
-Our starting point was the month experiment of Gurnee et al.\ at
-Anthropic~\cite[\S3.4, Figs.~18--19 and App.~A.13]{gurnee}. They applied
-the same swap of Jacobian-lens coordinates across prompts that asked for
-different properties of an argument. In Claude Sonnet 4.5, doubling swap
-strength raised the month-number score from 1/12 to 11/12 while the holiday
-score fell from 12/12 to 6/12 (\studyfile{results/table-1-month-counts.csv}{figure data}). Our weekday
-experiment changes the order of events. We edit one cue in an open model
-before the model sees the chart that assigns its answer. The same edited
-prefix can then be tested on naming and lookup.
+Gurnee et al.\ at Anthropic asked whether swapping a concept representation would transfer several properties of the same argument. In Claude Sonnet 4.5, a stronger swap improved the month-number score while reducing the holiday score~\cite[\S3.4, Figs.~18--19]{gurnee}. Our \href{https://github.com/wcook04/month-swap-study/releases/download/v0.1.10/late-edits.pdf}{month-swap supplement} traces related effects in open models, including \studyfile{results/month-conflict-groups.csv}{cases where the donor and recipient disagree before editing}. With weekdays we can assign a color \emph{after} editing, so that the cue is identical at the moment of intervention whichever chart comes next.
 
-A residual edit changes what the next layer receives. Earlier layers have
-already stored keys and values for the cue, which later tokens can still
-attend to~\cite{attention,elhage}. This gives two predictions
-for the opening example. If the later entries suffice, replacing the early
-ones should leave \emph{pink} first. If the retained entries help Thursday
-win, replacing them could tip the lookup toward \emph{black} even with
-the later entries held fixed.
+Where could Thursday still affect the lookup? To process a new token, an attention head uses keys at past positions to determine its attention weights and reads the corresponding weighted values~\cite{attention,elhage}. At the time of the edit, some blocks have already stored a key and value for Thursday. The name and the lookup can both draw on those entries. We test their contribution by changing the stored entries at that single position and asking the same questions again.
 
-\section{Editing a single cue}
+{\smallskip\noindent\small Release v0.1.10\quad$\cdot$\quad\studyfile{results/README.md}{Figure and table data}\quad$\cdot$\quad\studyfile{REPRODUCE.md}{CPU reproduction guide}\par}
 
-We use the base checkpoints Qwen2.5-0.5B and SmolLM2-360M~\cite{qwen,smol}.
-The prompt starts with a worked example using other days and colors. A
-first chart then assigns four colors to Monday, Tuesday, Thursday and
-Friday. We test all twelve directed weekday substitutions under each of
-two first charts, A and B, for 48 model--chart--substitution combinations.
-In Figure~\ref{fig:opening}, we keep chart A in the recipient prompt. Chart B supplies the edit, a source-to-recipient transformation in the terminology of Patchscopes~\cite{patchscopes}.
+\clearpage
+\section{How the edited cue enters the cache}
 
-Let $h_s^A$ and $h_t^A$ denote the block outputs at the final cue token in
-two otherwise identical A prompts, one ending in the source weekday and
-one in the target. We import B's change by replacing $h_s^A$ with
-$h_s^A+(h_t^B-h_s^B)$. The within-chart control adds $h_t^A-h_s^A$,
-which gives $h_t^A$ up to rounding. We edit after block 9 in Qwen and
-block 12 in SmolLM2 (zero-indexed). Each model finishes processing the
-prefix once.
+Both base models~\cite{qwen,smol} see a worked example in which Saturday is brown on the first chart and orange on the second. The task then gives chart A or B from Figure~\ref{fig:opening} and ends with the chosen weekday. We call the weekday printed there the \emph{source} and the intended replacement the \emph{target}. The twelve directed substitutions among four days, under two first charts in each of two models, give 48 edit conditions. A copy of each completed prefix receives one of four continuations. Two ask for the day or its first-chart color. The other two append chart C or D and ask for the color there. We score the highest-logit next token over the full vocabulary. We call a lookup \emph{eligible} when the unedited source and target prompts each give their assigned color on that continuation. \studyfile{scripts/context_codes.py}{Exact prompts and model revisions}.
 
-\paragraph{Readouts.} Separate copies of its attention cache receive four continuations. Two ask for the weekday or its first-chart color.
-The other two append chart C or D and ask for the color there. C and D use the same
-four colors with different assignments.
-\studyfile{scripts/context_codes.py}{Exact prompts, sites and model revisions}.
+{\small\noindent\emph{Prefix ends}\quad\texttt{Chosen weekday: Thursday}\\
+\emph{Continuation}\quad\texttt{Second chart:} \emph{[rows of C]}\\
+\hspace*{6.4em}\texttt{According to the second chart, the color code for the chosen weekday is}\par}
 
-We score the highest-logit next token in the full vocabulary. We call a
-lookup \emph{eligible} if the unedited source and target prompts each give
-their own assigned color. The imported edit names the target on 48/48
-prefixes. It retrieves the target color from the new chart on 53/96
-lookups overall and 35/40 eligible lookups (Qwen 33/36, SmolLM2 2/4).
-The five misses all occur on C. In each, the source color wins and the
-target ranks second. All twelve prefixes eligible on both C and D belong
-to Qwen, and it gives the correct, different target color on both charts
-for each prefix.
-\studyfile{results/context-codes.csv}{Eligibility by chart and model}.
+\paragraph{One edit, partway through the weekday token.}
+Let $h_s^A$ and $h_t^A$ be the outputs of block $b$ at the final cue token in unedited chart-A prompts ending in the source and target weekdays. Chart B supplies a displacement between the same weekdays. Following the distinction between the context supplying an activation and the context receiving it~\cite{patchscopes}, we call B the \emph{donor} and A the \emph{recipient} in this example. The imported edit replaces $h_s^A$ with $h_s^A+(h_t^B-h_s^B)$. A and B exchange roles in the other half of the conditions. We edit after zero-indexed block 9 of 24 in Qwen and 12 of 32 in SmolLM2, using the same depth rule $b=\lceil 0.38L\rceil-1$ for $L$ blocks. All four weekdays occupy one token at this position in both models.
 
-\section{What the original cue leaves in the cache}
-
-For a later token, the key at a past position enters its attention score,
-and the value supplies the vector weighted by that attention. At each
-early block the weekday cue was still the source when its key and value
-were computed. The residual edit can change the cue entries only in
-subsequent blocks. We take the imported edit's completed cache and
-replace the cue's keys \emph{and} values through the edited block with
-the corresponding entries from the unedited target. Each later entry
-is kept exactly as stored. All positions before the cue are identical
-in the two prompts. We then process each continuation from the resulting
-cache. \studyfile{scripts/cue_cache.py}{Cache construction and tensor checks}.
+\paragraph{Changing what the next question can read.}
+We copy the cue's keys \emph{and} values through block $b$ from a separate, unedited target prompt into the imported edit's completed cache. Every later entry stays exactly as stored. Positions before the cue have identical text and activations in both runs. In the opening example, \emph{black} trailed \emph{pink} by 0.355 logits. Following the replacement, \emph{black} wins by 0.698. \studyfile{scripts/cue_cache.py}{Cache construction and tensor checks}.
 
 \begin{figure}[!htb]\centering
 \cacheEffectDiagram
-\caption{Changing the early entries at the cue while keeping the imported
-edit's later entries fixed. Each line is one of the five fixed-order misses.
-Zero is the point where the designated target color ties its strongest
-vocabulary rival. The smallest repaired lead is 0.131 logits.
-\studyfile{results/weekday-source-errors.csv}{Five paired observations}.}
+\caption{Above, the cue cache before and after exchanging the early entries. Below, all five eligible lookups on which the imported edit gave the source color. Zero marks a tie with the target's strongest rival. \studyfile{results/weekday-source-errors.csv}{Paired tokens and margins}.}
 \label{fig:cache}\end{figure}
 
-All five source-color answers switch to the target color. The 35 already
-correct lookups stay correct. Define the target margin as the logit of the
-assigned target token minus the highest logit of any other token, so that a positive margin means a top-token win. Zhang and Nanda show how the choice of output metric can change a patching result~\cite[\S4]{zhang}. The margin increases on every one of the
-40 eligible lookups, by 0.154 to 1.698 logits (mean 0.746). On all 96
-late-chart readouts, agreement with the unedited target's winning token
-rises from 87 to 96. The target itself gives the assigned color on only
-60/96. Replacing the early entries reproduces the other 36 answers too.
-\studyfile{results/weekday-cache-readouts.csv}{Paired margins, tokens and eligibility}.
+\clearpage
+\section{What the early entries change}
+
+Of 96 fixed-order lookups (48 edit conditions, two new charts), 40 are eligible, spanning 28 conditions. The imported edit gives the target color on 33/36 eligible Qwen lookups and 2/4 eligible SmolLM2 lookups. The five errors in Figure~\ref{fig:cache} all occur on chart C. The source color wins and the target ranks second each time. \studyfile{results/context-codes.csv}{Eligibility by model and chart}.
+
+Replacing the early entries corrects all five errors and preserves the other 35 wins. Across all 96 lookups, accuracy rises from 53/96 to 60/96. Agreement with the unedited target's winning token rises from 87/96 to 96/96, which includes the 36 times that prompt gives a wrong answer. On the opening example the repaired margin is 0.698 logits, compared with 0.727 for the unedited target.
+
+\paragraph{Which part of the cache is sufficient?}
+Table~\ref{tab:cache} crosses early and late entries from the unedited prompts. For 30 eligible lookups, late target entries suffice and early target entries alone do not. Five succeed with either group alone. Five require both target groups among the four combinations tested. These last five are the original misses, and reversing the weekday substitution gives the five successes with either group alone. For example, mixing Monday's and Thursday's entries in either order gives \emph{pink} in the Qwen chart-A/C example. The same two mixed caches thus fail when the target is Monday (\emph{black}) and succeed when it is Thursday (\emph{pink}).
 
 \begin{table}[!htb]\centering\small
-\begin{tabular}{lccc}\toprule
-Cue entries & Late source & Late target & Late imported edit\\\midrule
+\begin{tabular}{@{}lccc@{}}\toprule
+ & \multicolumn{3}{c}{Origin of later entries at the cue}\\
+\cmidrule(l){2-4}
+Through block $b$ & Unedited source & Unedited target & Imported edit\\\midrule
 \cacheCounts\bottomrule
 \end{tabular}
-\caption{Target-color wins on the 40 eligible fixed-order lookups.
-Parentheses give the wins among the five misses from Figure~\ref{fig:cache}.
-The first two columns use entries from unedited prompts. In the third,
-only the origin of the early entries varies.
-\studyfile{results/cue-cache.csv}{All 96 comparisons and the within-chart control}.}
+\caption{Target-color wins on the same 40 eligible lookups. The all-source and all-target corners follow from the eligibility criterion. The last column holds the imported edit's later entries fixed. \studyfile{results/cue-cache.csv}{Every cache combination}.}
 \label{tab:cache}\end{table}
 
+The within-chart control adds $h_t^A-h_s^A$ to $h_s^A$, recovering $h_t^A$ up to rounding. Later blocks then process the target cue with its original preceding text. Replacing the early entries nearly reconstructs the target cache by design. The imported displacement differs from the within-chart one by a median of 2.64\% of the latter's length (range 1.65--4.49\%), leaving a distinct later cache for the comparison. In either case, removing source information and supplying target information could both contribute to the effect.
+
+\paragraph{How much does each answer move?}
+For a target token $t$, we measure its margin over the strongest rival, $M=\ell_t-\max_{v\ne t}\ell_v$, where $\ell$ denotes a next-token logit~\cite{zhang}. The replacement raises this margin on all 40 eligible new-chart lookups, by 0.154 to 1.698 logits (mean 0.746). The target name wins in all 48 conditions before and after replacement. Table~\ref{tab:margins} compares the questions, including the same twelve Qwen conditions in the last column. Wording, palette and prompt length also vary between first and new charts, so the difference in gains cannot be attributed to chart timing alone.
+
+\begin{table}[!htb]\centering\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+& & \multicolumn{2}{c}{Mean change in target margin (logits)}\\
+\cmidrule(l){3-4}
+Question & Eligible $n$ & All eligible & Same \matchedReadoutCount{} conditions\\\midrule
+\weekdayMarginRows\bottomrule
+\end{tabular}
+\caption{Paired changes after replacing the early entries. The last column uses conditions eligible on all four questions. \studyfile{results/weekday-cache-readouts.csv}{Margins and winning tokens}.}
+\label{tab:margins}\end{table}
+
 \clearpage
-\paragraph{Which entries suffice?}
-We also crossed the early and late entries of two natural prompts
-(Table~\ref{tab:cache}). Of the 40 eligible lookups, 30 succeed with target
-entries in the late blocks alone and fail with target entries in the early
-blocks alone. Five succeed with either group alone. The remaining five
-need both groups to cross the top-token threshold. These are the original
-five misses. Reversing each substitution gives the five cases where either
-group suffices. Two additive
-changes to a logit can jointly carry it past a competitor.
+\section{Does lookup depend on row order?}
 
-\paragraph{Why compare the imported edit with the natural target?}
-At the within-chart edit site, adding the natural difference reconstructs
-the target residual. The preceding text is identical, so each later block processes the same
-cue residual and the same preceding context as in the natural target run,
-up to rounding. Replacing the
-remaining early entries nearly reconstructs the whole target cache by
-design. The imported displacement differs from the recipient displacement
-by a median of 2.64\% of the latter's length (range 1.65--4.49\%).
-It leaves a different later cache that we can hold fixed during the
-early-entry comparison. Across the 96 late lookups the repaired imported
-and within-chart margins have root-mean-square discrepancies of 0.021 and
-0.000017 logits, respectively, from the natural target margin.
+In the fixed charts, Tuesday always occupies row two. A correct lookup could therefore use a row number. Prior work has distinguished entity--attribute bindings~\cite{binding}, lexical and positional retrieval~\cite{mixing}, and the name, position and value of an operand after a cache transplant~\cite[App.~E]{wu}. We test two row-based predictions of our own. Each takes the target's row number from a first chart, either the recipient's or the donor's, and reads the color currently occupying that row in the new chart.
 
-\paragraph{Does the same replacement change naming?}
-All 48 imported prefixes name the target before and after replacement.
-The mean change in naming margin is $+0.002$ logits. The corresponding
-changes on eligible first-chart, late-C and late-D color questions are
-$+0.024$ ($n=26$), $+0.763$ ($n=28$) and $+0.708$ ($n=12$).
-The first chart was available when the model processed the cue. The late
-charts also differ from it in wording, length and palette, and the
-eligibility sets differ. On the twelve Qwen prefixes eligible for all four questions,
-the mean gains are $0.006$, $0.035$, $0.698$ and $0.708$ logits in the
-same order. The timing of the assignment is one possible explanation for
-the difference between chart questions.
-\studyfile{data/cue-cache.csv}{All four continuations under all eight interventions}.
-
-\section{Does the lookup follow a weekday or a row?}
-
-In the fixed charts, Tuesday always occupies row two. A model can therefore
-retrieve the right color by returning to a row. Feng and Steinhardt
-identified binding-ID vectors at entity and attribute positions~\cite{binding}.
-Gur-Arieh et al.\ used counterfactual prompts to distinguish positional,
-lexical and reflexive retrieval~\cite{mixing}. In a box-tracking task,
-Wu and Shomali separately manipulated an operand's name, its position
-and its value after transplanting an operation's cached keys and
-values~\cite[App.~E]{wu}. We use a behavioral test of two particular
-row rules. Each retrieves the color in the target's old row, one using
-the donor's row number and one the recipient's.
-
-We vary the first-chart orders to give the target different rows in the
-donor and recipient. Each edited prefix receives four orders of C and
-four of D. Within a late chart the cache, question and weekday--color
-mapping stay fixed while every weekday occupies each position once.
-Figure~\ref{fig:orders} shows an order for which the two row rules, the
-source weekday and the target weekday predict four different colors.
-\studyfile{scripts/row_order.py}{Schedules and scoring rules}.
+We vary the order of the first charts and give each edited prefix four orders of C and four of D. Within each set of four, the cache, question and weekday--color assignments stay fixed. Only the order of the new chart changes. The model names the target on all 96 edited prefixes. It retrieves the assigned color on 243/768 lookups overall. On the 146 eligible lookups the imported edit succeeds on 74 (Qwen 61/128, SmolLM2 13/18), compared with 87 for the within-chart edit. For 52 prefix--chart pairs at least two orders are eligible. On 18 pairs the imported edit succeeds on every eligible order, on 17 it fails on every order, and on 17 moving the rows changes whether it succeeds. \studyfile{scripts/row_order.py}{Orders and scoring} and \studyfile{results/row-order.csv}{matched comparisons}.
 
 \begin{figure}[!htb]\centering
 \rowPredictionsDiagram
-\caption{Reordered lookup in Qwen. The two old rows predict \emph{pink}
-and \emph{white}. The two weekday labels predict \emph{purple} and
-\emph{black}. We selected the first Qwen trial in protocol order for which the unedited endpoints
-passed and all four predictions differed.
-\studyfile{results/weekday-row-predictions.csv}{All 128 trials with distinct predictions}.}
+\caption{A different Qwen edit, Friday to Monday. In this order of chart C the target day, the source day and the target's two former row positions predict four different colors. The model gives \emph{pink}, which is also first in the list. We show the first eligible Qwen example with distinct predictions in protocol order. \studyfile{results/weekday-row-predictions.csv}{All 128 distinct-prediction trials}.}
 \label{fig:orders}\end{figure}
 
-\clearpage
-\paragraph{Reordered lookups.} The imported edit names the target on all 96 reordered prefixes but gives
-its late color on 243/768 lookups. On the 146 eligible lookups it succeeds
-on 74 (Qwen 61/128, SmolLM2 13/18). The within-chart edit succeeds on
-87 of the same 146. For 52 prefix--chart pairs, both unedited prompts
-answer correctly on at least two orders. The imported edit succeeds on
-every eligible order for 18 pairs, on none for 17, and on some for the
-other 17. For these last 17, simply reordering the same chart changes
-whether the lookup succeeds. \studyfile{results/row-order.csv}{Matched comparisons}.
+Only eight of those 128 trials are eligible. All involve Qwen, Monday and Friday, and the same order of C. Two answers match the target weekday, four the recipient's old row and two the donor's old row. All six row matches give the first-listed color, \emph{pink}. Row order can change the answer, but these observations cannot distinguish an old-row rule from a preference for pink or the first item. We tested cache replacement only on fixed-order charts.
 
-Only eight of the 128 trials with four distinct predictions pass the clean
-checks. All eight involve Qwen, Monday and Friday, and the same order of
-chart C. Two answers follow the target weekday, four match the old
-recipient row and two match the old donor row. All six row matches give
-\emph{pink}, the first listed color. This sample cannot distinguish a
-preference for pink or for the first item from either old-row rule. We
-tested the early-cache replacement on the original fixed charts only.
+\section{Discussion}
 
-\section{Relation to prior interventions}
+Earlier interventions replaced an intermediate entity in a factual inference~\cite{biology}, edited an attribute at an entity mention~\cite{remedi}, and tested which other attributes survived an edit~\cite{ravel}. Here the model must use the edited weekday to retrieve an assignment that arrives later. Li changed cached entries at one field after processing a decision prompt~\cite{li}. Loos and Eberle varied which prefix positions came from a fine-tuned model~\cite{loos}. Our intervention varies the blocks at one position in a single model while holding its later entries fixed. Replacing both keys and values could change where the model attends, what it reads, or both~\cite{kamath,gao}. A successful patch alone does not identify the pathway used by an unedited model~\cite{makelov}.
 
-\paragraph{Changing an entity and testing its uses.}
-In Claude 3.5 Haiku, Lindsey et al.\ intervened on features for the
-unwritten state linking Dallas to Austin. Substituting California features
-made the model answer Sacramento~\cite[``Swapping Alternative Features'']{biology}.
-Gurnee et al.\ then tested a concept swap across several functions of
-the same argument~\cite{gurnee}. Hernandez et al.\ learned an additive edit from a supplied description
-of an attribute and applied it at the entity mention~\cite[\S3]{remedi}.
-RAVEL tests both the attribute intended
-to change and other attributes intended to remain fixed~\cite[\S2]{ravel}.
-Here the weekday is explicit and both answers should follow the new weekday.
-The later assignment is supplied after the edit, so a new chart can require
-a different answer from the same prefix.
+\paragraph{Conclusion.}
+Both models named the target day in every fixed-order edit condition. Yet the original cue's early entries still affected a later lookup, enough to decide five answers on charts that both unedited prompts could read. For these edits, asking for the weekday tested only one use of the changed representation.
 
-\paragraph{The month experiments.}
-In our earlier month prompts both models give \emph{eight} for the number
-of \emph{Oct} and \emph{ten} for \emph{October}. Importing the abbreviated
-cue's edit into a full-name prompt gives \emph{eight} on all six substitutions
-targeting October. There the error agrees with the donor's natural
-answer. In the five weekday failures the error instead agrees with the
-recipient's original source color. The
-\studyfile{results/month-conflict-groups.csv}{eight natural month disagreements}
-and \href{https://github.com/wcook04/month-swap-study/releases/download/v0.1.9/late-edits.pdf}{month supplement}
-give the full comparison and its controls.
-
-\paragraph{Changing what attention reads.}
-Li refreshed one field's cached keys and values after a model had processed
-an entire decision prompt. Editing the field alone had little effect on
-the decision while later positions still carried its old
-consequences~\cite[\S3, Fig.~3]{li}. Loos and Eberle transplanted caches
-between base and fine-tuned models and varied which prefix positions came
-from each~\cite[\S2.1]{loos}. Our source and target runs use the same
-weights. The cue is the last cached position, and we vary the layer group
-at that position before processing the lookup. The comparison identifies
-an effect of the early entries conditional on the later ones. It cannot
-separate removing source information from adding target information.
-
-Keys and values can also be tested separately. Kamath et al.\ intervened
-on the key side of individual attention heads in Claude, changing which
-answer letter was retrieved in a multiple-choice case~\cite{kamath}.
-Gao and Gao separately swapped keys and values at demonstration label
-tokens in few-shot classification, distinguishing the class used to
-address a label from the label copied out~\cite[\S3, Fig.~4]{gao}.
-That distinction remains open for our five source-color errors, where
-we swapped both tensors across a group of blocks. The experiment shows
-which replacement changes the answer. Makelov et al.\ showed how a subspace patch can affect the answer
-through a pathway dormant in an ordinary run~\cite{makelov}. For the
-weekday errors, a key-only and a value-only replacement at the same cue
-would distinguish two explanations that our joint replacement leaves open.
-
-\paragraph{Evidence and reproduction.}
-The \studyfile{results/README.md}{evidence index} links each figure and
-table to its records. The \studyfile{REPRODUCE.md}{CPU guide} gives commands
-for verifying the archives, rerunning the models and rebuilding both papers.
-\FloatBarrier
-\clearpage
+\FloatBarrier\clearpage
 \begingroup\small\raggedright\input{references.tex}\endgroup
 \end{document}

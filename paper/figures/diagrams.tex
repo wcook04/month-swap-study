@@ -699,48 +699,55 @@
     \end{scope}
   \end{scope}}
 
-% Adapt the edited-cache fanout of \weekdayChartDiagram to the original missed lookup.
+% Adapt the paired chart panels of \weekdayChartDiagram. Both panels read
+% the chart definitions and the selected three-way comparison from the archive.
 \newcommand{\sourceColorDiagram}{%
- \begin{tikzpicture}[figtext,>=stealth]
-   \node[anchor=west,font=\small\bfseries] at (0,1.16) {Before the question};
-   \fill[black!6] (0,-.54) rectangle (5.25,.76);
-   \node[align=center] at (2.63,.11) {Edit the cue \texttt{Thursday}\\toward \texttt{Monday}, then cache it};
-   \draw[answerink,thick] (5.25,.11) -- (5.56,.11);
-   \draw[answerink] (5.56,-.51) -- (5.56,.65);
-   \node[anchor=west,font=\small\bfseries] at (6.01,1.16) {Read a copy of the edited prefix};
-   \node[anchor=west,font=\small\bfseries] at (13.46,1.16) {Qwen gives};
-   \draw[black!30] (5.99,.88) -- (15.51,.88);
-   \foreach \y/\suffix/\response in {.65/{Name the chosen weekday}/\firstName,
-     .07/{Read its color from the first chart}/\firstOldColor,
-     -.51/{Append chart C and read its color}/\firstLateColor}{
-     \draw[answerink,->] (5.56,\y) -- (5.95,\y);
-     \node[anchor=west] at (6.01,\y) {\suffix};
-     \node[anchor=west,font=\small\ttfamily] at (13.46,\y) {\response};}
-   \node[anchor=west] at (6.01,-1.11)
-     {Chart C assigns \texttt{\firstTargetColor} to Monday and \texttt{\firstSourceColor} to Thursday.};
- \end{tikzpicture}}
+ \begin{minipage}[t]{.40\linewidth}\small\raggedright
+   \textbf{Weekday--color assignments}\par\smallskip
+   \setlength{\tabcolsep}{2.8pt}
+   \begin{tabular}{@{}lcccc@{}}
+   & \multicolumn{2}{c}{First chart} & \multicolumn{2}{c}{New chart}\\
+   \cmidrule(lr){2-3}\cmidrule(l){4-5}
+   Weekday & A & B & C & D\\\midrule
+   \weekdayChartRows
+   \end{tabular}
+ \end{minipage}\hfill
+ \begin{minipage}[t]{.55\linewidth}\small\raggedright
+   \textbf{Qwen's winning token on three continuations}\par\smallskip
+   \setlength{\tabcolsep}{3.6pt}
+   \begin{tabular}{@{}lccc@{}}
+   & \multicolumn{2}{c}{Unedited cue} & Edited cue\\
+   \cmidrule(lr){2-3}\cmidrule(l){4-4}
+   Question & Thursday & Monday & Thu$\to$Mon\\\midrule
+   \openingReadouts
+   \end{tabular}
+ \end{minipage}}
 
 % Reuse the two aligned chart panels of \weekdayChartDiagram. Each prediction
 % labels a different row in one actual later chart.
 \newcommand{\rowPredictionsDiagram}{%
  \begin{tikzpicture}[figtext]
-   \node[anchor=west,font=\small\bfseries] at (0,1.40) {Before the edit};
+   \node[anchor=west,font=\small\bfseries] at (0,1.40) {First charts and edited cue};
    \node[anchor=west] at (0,.81) {Cue: \orderDaySource$\to$\orderDayTarget};
-   \node[anchor=west] at (0,.22) {Target row in recipient: \orderRecRow};
-   \node[anchor=west] at (0,-.35) {Target row in donor: \orderDonRow};
+   \node[anchor=west] at (0,.22) {Old target row in recipient: \orderRecRow};
+   \node[anchor=west] at (0,-.35) {Old target row in donor: \orderDonRow};
    \fill[black!6] (0,-1.57) rectangle (5.86,-.80);
    \node[anchor=west] at (.12,-1.18) {Edited name: \texttt{\orderObservedName}};
    \draw[black!28] (6.13,1.60) -- (6.13,-1.92);
-   \node[anchor=west,font=\small\bfseries] at (6.50,1.40) {After the edit: late chart \orderPostChart};
+   \node[anchor=west,font=\small\bfseries] at (6.50,1.40) {New chart \orderPostChart};
    \node[anchor=west] at (6.50,.86) {Row};
    \node[anchor=west] at (7.70,.86) {Day};
    \node[anchor=west] at (10.08,.86) {Color};
-   \node[anchor=west] at (12.05,.86) {Rule predicting it};
+   \node[anchor=west] at (12.05,.86) {Candidate prediction};
    \draw[black!28] (6.50,.55) -- (16.0,.55);
    \orderExampleRows
    \node[anchor=west,font=\small\bfseries] at (6.50,-2.20) {Observed lookup: \texttt{\orderObserved}};
  \end{tikzpicture}}
 \newcommand{\orderExampleRow}[4]{%
+  \edef\shownColor{#3}\edef\observedColor{\orderObserved}%
+  \ifx\shownColor\observedColor
+    \fill[targetink!10] (6.50,{.48-.52*(#1-1)}) rectangle (16.03,{.05-.52*(#1-1)});
+  \fi
   \node[anchor=west] at (6.50,{.27-.52*(#1-1)}) {#1};
   \node[anchor=west] at (7.70,{.27-.52*(#1-1)}) {#2};
   \node[anchor=west,font=\small\ttfamily] at (10.08,{.27-.52*(#1-1)}) {#3};
@@ -750,16 +757,19 @@
 % endpoints of a segment are readouts of one prefix with identical later K/Vs.
 \newcommand{\cacheEffectDiagram}{%
  \begin{tikzpicture}[figtext,x=1cm,y=.54cm]
-   \node[anchor=west,font=\small\bfseries] at (0,4.8) {Cue cache used for the lookup};
-   \node[anchor=west] at (0,3.36) {Original edit};
-   \node[anchor=west] at (0,2.34) {Replace early entries};
-   \fill[black!6] (4.15,2.94) rectangle (9.28,3.78);
-   \fill[targetink!12] (4.15,1.92) rectangle (9.28,2.76);
-   \node at (6.72,3.36) {Early keys and values: source};
-   \node at (6.72,2.34) {Early keys and values: target};
-   \draw[answerink] (9.31,3.36) -- (9.73,3.36) -- (9.73,2.34) -- (9.31,2.34);
-   \draw[answerink,->] (9.73,2.85) -- (10.12,2.85);
-   \node[anchor=west,align=left] at (10.15,2.85) {Identical later keys and values\\from the edited prefix};
+   \node[anchor=west,font=\small\bfseries] at (0,6.5) {One weekday token as it passes through successive blocks};
+   \fill[black!6] (0,3.76) rectangle (4.48,5.66);
+   \node[align=center] at (2.24,4.71) {Store source key and value\\at each block through $b$};
+   \draw[answerink,->] (4.52,4.71) -- (5.08,4.71);
+   \draw[answerink] (5.12,3.76) rectangle (9.67,5.66);
+   \node[align=center] at (7.39,4.71) {Add the donor displacement\\to the output of block $b$};
+   \draw[answerink,->] (9.71,4.71) -- (10.27,4.71);
+   \fill[targetink!10] (10.31,3.76) rectangle (15.66,5.66);
+   \node[align=center] at (12.99,4.71) {Compute and store later entries\\from the edited residual};
+   \node[align=center,text=targetink] at (2.24,2.75) {Replace with target entries};
+   \node[align=center,text=targetink] at (12.99,2.75) {Keep these entries fixed};
+   \draw[targetink,->] (2.24,3.09) -- (2.24,3.69);
+   \draw[targetink,->] (12.99,3.09) -- (12.99,3.69);
    \node[anchor=west,font=\small\bfseries] at (0,1.1) {Model, chart};
    \node[anchor=west,font=\small\bfseries] at (2.75,1.1) {Weekday edit};
    \node[anchor=west,font=\small\bfseries] at (7.25,1.1) {Target color minus strongest rival (logits)};

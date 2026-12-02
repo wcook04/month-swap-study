@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "month-swap-study"
-version = "0.1.9"
+version = "0.1.10"
 description = "Test weekday lookup after cue and attention-cache interventions"
 readme = "README.md"
 requires-python = ">=3.12"
