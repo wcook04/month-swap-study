@@ -757,19 +757,23 @@
 % endpoints of a segment are readouts of one prefix with identical later K/Vs.
 \newcommand{\cacheEffectDiagram}{%
  \begin{tikzpicture}[figtext,x=1cm,y=.54cm]
-   \node[anchor=west,font=\small\bfseries] at (0,6.5) {One weekday token as it passes through successive blocks};
-   \fill[black!6] (0,3.76) rectangle (4.48,5.66);
-   \node[align=center] at (2.24,4.71) {Store source key and value\\at each block through $b$};
-   \draw[answerink,->] (4.52,4.71) -- (5.08,4.71);
-   \draw[answerink] (5.12,3.76) rectangle (9.67,5.66);
-   \node[align=center] at (7.39,4.71) {Add the donor displacement\\to the output of block $b$};
-   \draw[answerink,->] (9.71,4.71) -- (10.27,4.71);
-   \fill[targetink!10] (10.31,3.76) rectangle (15.66,5.66);
-   \node[align=center] at (12.99,4.71) {Compute and store later entries\\from the edited residual};
-   \node[align=center,text=targetink] at (2.24,2.75) {Replace with target entries};
-   \node[align=center,text=targetink] at (12.99,2.75) {Keep these entries fixed};
-   \draw[targetink,->] (2.24,3.09) -- (2.24,3.69);
-   \draw[targetink,->] (12.99,3.09) -- (12.99,3.69);
+   \node[anchor=west,font=\small\bfseries] at (0,8.15) {A\quad Process the cue at the end of the prefix};
+   \node at (2.02,6.95) {Blocks $0$ through $b$};
+   \draw[answerink,->] (3.76,6.95) -- (4.67,6.95);
+   \draw[answerink] (4.74,6.46) rectangle (10.02,7.45);
+   \node at (7.38,6.95) {Add $\Delta$ to the residual};
+   \draw[answerink,->] (10.10,6.95) -- (11.00,6.95);
+   \node at (13.22,6.95) {Blocks $b+1$ through $L-1$};
+   \draw[answerink,->] (2.02,6.51) -- (2.02,5.96);
+   \draw[answerink,->] (13.22,6.51) -- (13.22,5.96);
+   \fill[black!6] (0,4.48) rectangle (4.06,5.89);
+   \node[align=center] at (2.03,5.19) {Store early keys and values\\from the source cue};
+   \fill[targetink!10] (10.78,4.48) rectangle (15.66,5.89);
+   \node[align=center] at (13.22,5.19) {Store later keys and values\\from the edited residual};
+   \draw[black!26] (0,4.14) -- (15.66,4.14);
+   \node[anchor=west,font=\small\bfseries] at (0,3.49) {B\quad After the prefix is complete};
+   \node[anchor=west] at (0,2.43) {Replace early keys and values with the target's};
+   \node[anchor=west] at (9.15,2.43) {Reuse the stored later keys and values};
    \node[anchor=west,font=\small\bfseries] at (0,1.1) {Model, chart};
    \node[anchor=west,font=\small\bfseries] at (2.75,1.1) {Weekday edit};
    \node[anchor=west,font=\small\bfseries] at (7.25,1.1) {Target color minus strongest rival (logits)};

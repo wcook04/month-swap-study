@@ -148,9 +148,9 @@ Thursday & green & red & pink & black \\
 Friday & yellow & blue & purple & white \\
 }
 \newcommand{\openingReadouts}{%
-Weekday name & Thursday & Monday & \textbf{Monday} \\
-First chart (A) & green & red & \textbf{red} \\
-New chart (C) & pink & black & \textbf{pink} \\
+Weekday name & Thursday & \textbf{Monday} & \textbf{Monday} \\
+First chart (A) & green & \textbf{red} & \textbf{red} \\
+New chart (C) & \textbf{pink} & black & \textbf{pink} \\
 }
 \newcommand{\orderDaySource}{Friday}
 \newcommand{\orderDayTarget}{Monday}
@@ -178,6 +178,11 @@ Early target & 5/40 & 40/40 & 40/40 \\
 \cacheGapRow{2}{Qwen, B}{Thursday$\to$Friday}{-0.22465}{1.41676}%
 \cacheGapRow{3}{SmolLM2, A}{Monday$\to$Thursday}{-0.06815}{0.42378}%
 \cacheGapRow{4}{SmolLM2, B}{Monday$\to$Thursday}{-0.41698}{0.13132}%
+}
+\newcommand{\weekdayOutcomeRows}{%
+Assigned color, eligible lookups & 35/40 & 40/40 \\
+Assigned color, all lookups & 53/96 & 60/96 \\
+Unedited target's top token, all lookups & 87/96 & 96/96 \\
 }
 \newcommand{\matchedReadoutCount}{12}
 \newcommand{\weekdayMarginRows}{%

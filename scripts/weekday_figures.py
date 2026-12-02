@@ -5,7 +5,7 @@ from math import ceil, floor
 from statistics import fmean
 
 from context_codes import DAYS, POST, PRE
-from prefix_transfer import clean_eligible, designated_hit
+from prefix_transfer import clean_eligible, designated_hit, natural_agreement
 from row_order import ROLES, role_win
 
 
@@ -41,7 +41,8 @@ def first_example(fixed):
     lines.extend(["}", r"\newcommand{\openingReadouts}{%"])
     for question, label in (("report", "Weekday name"), ("pre_code", "First chart (A)"), ("post_c", "New chart (C)")):
         words = [case[arm, question]["winner"].strip() for arm in ("no_edit", "clean_target", "imported_context")]
-        lines.append(" & ".join([label, *words[:2], r"\textbf{" + words[2] + "}"]) + r" \\")
+        cells = [r"\textbf{" + word + "}" if word == words[-1] else word for word in words]
+        lines.append(" & ".join([label, *cells]) + r" \\")
     return [*lines, "}"]
 
 
@@ -149,6 +150,22 @@ def cache_readouts(cache):
     return records
 
 
+def outcome_table(cache):
+    arms = ("imported_context", "target_early_imported_late")
+    late = [row for row in cache if row["question"] in ("post_c", "post_d") and row["arm"] in arms]
+    eligible = [row for row in late if clean_eligible(row)]
+    lines = [r"\newcommand{\weekdayOutcomeRows}{%"]
+    for label, rows, score in (("Assigned color, eligible lookups", eligible, designated_hit),
+                               ("Assigned color, all lookups", late, designated_hit),
+                               ("Unedited target's top token, all lookups", late, natural_agreement)):
+        cells = [label]
+        for arm in arms:
+            selected = [row for row in rows if row["arm"] == arm]
+            cells.append(f"{sum(map(score, selected))}/{len(selected)}")
+        lines.append(" & ".join(cells) + r" \\")
+    return [*lines, "}"]
+
+
 def margin_table(readouts):
     eligible = defaultdict(dict)
     for row in readouts:
@@ -170,5 +187,7 @@ def evidence(conflicts, fixed, orders, cache):
     diagnostic, order_tex = reordered_figure(orders)
     failures, cache_tex = cache_figure(cache)
     readouts = cache_readouts(cache)
-    return {"month-conflict-groups.csv": month_groups(conflicts), "weekday-row-predictions.csv": diagnostic,
-            "weekday-source-errors.csv": failures, "weekday-cache-readouts.csv": readouts}, "\n".join([*first_example(fixed), *order_tex, *cache_tex, *margin_table(readouts), ""])
+    tables = {"month-conflict-groups.csv": month_groups(conflicts), "weekday-row-predictions.csv": diagnostic,
+              "weekday-source-errors.csv": failures, "weekday-cache-readouts.csv": readouts}
+    figures = [*first_example(fixed), *order_tex, *cache_tex, *outcome_table(cache), *margin_table(readouts)]
+    return tables, "\n".join([*figures, ""])

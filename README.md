@@ -1,6 +1,6 @@
 # Naming Monday, Looking Up Thursday
 
-[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.10/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Month-swap supplement](paper/late-edits.pdf)
+[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.11/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Month-swap supplement](paper/late-edits.pdf)
 
 Qwen can name the day **Monday** and still give **Thursday’s color** from a chart it sees afterward. In one edited prompt, the chart assigns black to Monday and pink to Thursday. The model gives pink, with black in second place. Across the two checkpoints, every one of the five eligible fixed-order lookup failures returned the source day’s color. [See all five cases](results/weekday-source-errors.csv)
 
@@ -23,7 +23,7 @@ Our month experiments contribute the open-model comparisons between actual donor
 ## Verify the released measurements
 
 ```sh
-git clone --branch v0.1.10 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.11 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate
