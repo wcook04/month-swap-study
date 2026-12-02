@@ -19,6 +19,15 @@ four%
 \sweepPoint{300}{Cin}{hit}{miss}
 \sweepPoint{330}{Easter}{hit}{hit}%
 }
+\newcommand{\protocolPrompts}{%
+\promptExample{Counting from January, October is month}{number}{ten}{four}{four}{four}
+\promptExample{The biggest holiday in October}{is}{Halloween}{Easter}{April}{Easter}%
+}
+\newcommand{\transferExample}{%
+\wordingExample{Select}{The \textbf{biggest} holiday in October is}{Easter}{April}
+\wordingExample{Test}{The \textbf{main} holiday in October is}{Easter}{April}
+\wordingExample{Test}{The \textbf{major} holiday in October is}{Cin}{April}%
+}
 \newcommand{\boundCases}{%
 \boundExample{0}{4}{10}{6}{12}{12}
 \boundExample{1}{6}{10}{0}{6}{12}%
@@ -26,23 +35,35 @@ four%
 \newcommand{\QwenNumber}{%
 (0,0) (0.25,0) (0.5,1) (0.75,5) (1,6) (1.25,7) (1.5,9) (1.75,7) (2,6) (2.25,5) (2.5,5) (2.75,5) (3,5)%
 }
+\newcommand{\QwenNumberEnd}{%
+5%
+}
 \newcommand{\QwenHoliday}{%
 (0,0) (0.25,0) (0.5,1) (0.75,3) (1,3) (1.25,4) (1.5,4) (1.75,3) (2,4) (2.25,5) (2.5,4) (2.75,3) (3,3)%
+}
+\newcommand{\QwenHolidayEnd}{%
+3%
 }
 \newcommand{\SmolLMTwoNumber}{%
 (0,0) (0.25,1) (0.5,2) (0.75,4) (1,5) (1.25,6) (1.5,7) (1.75,8) (2,7) (2.25,7) (2.5,6) (2.75,6) (3,5)%
 }
+\newcommand{\SmolLMTwoNumberEnd}{%
+5%
+}
 \newcommand{\SmolLMTwoHoliday}{%
 (0,0) (0.25,0) (0.5,3) (0.75,6) (1,7) (1.25,9) (1.5,9) (1.75,8) (2,8) (2.25,9) (2.5,9) (2.75,9) (3,9)%
 }
+\newcommand{\SmolLMTwoHolidayEnd}{%
+9%
+}
 \newcommand{\repairGrid}{%
-\repairRow{0}{Qwen February $\to$ April}{1}{miss,hit,hit,hit,hit,hit,hit,miss,miss,miss,miss,miss}{6}
-\repairRow{1}{Qwen July $\to$ October}{1}{miss,miss,miss,miss,miss,miss,miss,hit,hit,hit,hit,hit}{5}
-\repairRow{2}{Qwen October $\to$ April}{0.5}{miss,miss,miss,miss,miss,miss,miss,miss,miss,miss,hit,hit}{2}
-\repairRow{3}{Qwen October $\to$ April}{1}{miss,miss,miss,miss,miss,miss,miss,miss,miss,miss,miss,hit}{1}
-\repairRow{4}{SmolLM2 February $\to$ July}{1}{miss,miss,miss,miss,miss,miss,miss,hit,hit,hit,miss,miss}{3}
-\repairRow{5}{SmolLM2 April $\to$ July}{1}{miss,miss,hit,hit,miss,miss,miss,miss,hit,hit,hit,miss}{5}
-\repairRow{6}{SmolLM2 October $\to$ July}{1}{miss,hit,hit,miss,miss,miss,miss,miss,miss,miss,miss,miss}{2}%
+\repairRow{0}{Qwen February $\to$ April}{1}{miss,hit,hit,hit,hit,hit,hit,miss,miss,miss,miss,miss}{6}{30}
+\repairRow{1}{Qwen July $\to$ October}{1}{miss,miss,miss,miss,miss,miss,miss,hit,hit,hit,hit,hit}{5}{330}
+\repairRow{2}{Qwen October $\to$ April}{0.5}{miss,miss,miss,miss,miss,miss,miss,miss,miss,miss,hit,hit}{2}{330}
+\repairRow{3}{Qwen October $\to$ April}{1}{miss,miss,miss,miss,miss,miss,miss,miss,miss,miss,miss,hit}{1}{330}
+\repairRow{4}{SmolLM2 February $\to$ July}{1}{miss,miss,miss,miss,miss,miss,miss,hit,hit,hit,miss,miss}{3}{270}
+\repairRow{5}{SmolLM2 April $\to$ July}{1}{miss,miss,hit,hit,miss,miss,miss,miss,hit,hit,hit,miss}{5}{60}
+\repairRow{6}{SmolLM2 October $\to$ July}{1}{miss,hit,hit,miss,miss,miss,miss,miss,miss,miss,miss,miss}{2}{30}%
 }
 \newcommand{\transferPoints}{%
 \transferRow{0}{Qwen October $\to$ April}{0.5}{hit}{hit}{miss}{miss}
@@ -56,4 +77,10 @@ four%
 \answerLine{Season $\cdot$ \emph{summer}}{1}{hit}{2}{miss}{answerink,dashed}{Season $\cdot$ \emph{winter}}
 \answerLine{Holiday $\cdot$ \emph{July}}{2}{miss}{1}{hit}{targetink}{Holiday $\cdot$ \emph{Independence}}
 \answerLine{Next month $\cdot$ \emph{July}}{3}{miss}{3}{miss}{black!45}{Next month $\cdot$ \emph{July}}%
+}
+\newcommand{\leftHits}{%
+2%
+}
+\newcommand{\rightHits}{%
+2%
 }

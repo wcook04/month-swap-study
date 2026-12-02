@@ -27,7 +27,8 @@ def strength_rows(studies):
     return rows
 
 
-def repair_rows(studies):
+def repair_rows(studies, settings):
+    selected = {(r["model"], r["case_id"], r["background_mask"], r["gain"]): r for r in settings}
     rows = []
     for study in studies:
         for case in study["published_month_angle_sweep"]["cases"]:
@@ -38,6 +39,7 @@ def repair_rows(studies):
                 for gain in (0.5, 1):
                     if not number_only(panel[0, gain]):
                         continue
+                    choice = selected[study["model"], case["id"], context["background_mask"], gain]
                     for angle in range(0, 360, 30):
                         point = panel[angle, gain]
                         rows.append({"model": study["model"], "swap": case["id"],
@@ -47,7 +49,35 @@ def repair_rows(studies):
                                      "holiday": point["holiday"]["greedy_text"].strip(),
                                      "number_correct": point["number"]["target_hit"],
                                      "holiday_correct": point["holiday"]["target_hit"],
-                                     "both_correct": both(point)})
+                                     "both_correct": both(point), "selection_gain": choice["selection_gain"],
+                                     "angle_carried_to_rewordings": angle == choice["frozen_angle"]})
+    return rows
+
+
+def protocol_rows(studies):
+    study = next(s for s in studies if s["model"] == "Qwen/Qwen2.5-0.5B")
+    panel = study["published_month_angle_transfer"]
+    case = next(c for c in panel["cases"] if c["case_id"] == "october-to-april" and c["background_mask"] == 4)
+    rows = []
+    for wording in case["wordings"]:
+        name = wording["wording"]
+        clean = panel["clean_baselines"][name]
+        points = indexed(wording)
+        gain = case["selection_gain"]
+        for task in ("number", "holiday"):
+            source = clean[case["source"]][task]
+            row = {"model": study["model"], "swap": case["case_id"], "background_mask": case["background_mask"],
+                   "gain": gain, "wording": name, "question": task, "query": source["prompt"].splitlines()[-1],
+                   "final_token_id": source["final_token_id"], "target": clean[case["target"]][task]["expected_answer"],
+                   "clean_source": source["greedy_text"].strip(), "first_edited_block": study["blocks"][0],
+                   "last_edited_block": panel["late_blocks"][-1], "chosen_angle": case["frozen_angle"],
+                   "mirror_angle": case["mirror_angle"]}
+            for arm, key in (("omitted", ("omitted", 0)), ("fitted", (0, gain)),
+                             ("chosen", (case["frozen_angle"], gain)), ("mirror", (case["mirror_angle"], gain))):
+                readout = points[key][task]
+                row[arm] = readout["greedy_text"].strip()
+                row[arm + "_norm"] = readout["applied_norm"]
+            rows.append(row)
     return rows
 
 
@@ -64,7 +94,8 @@ def four_answer_rows(report):
 def figure_outputs(report, studies, angles):
     four_answers = four_answer_rows(report)
     strengths = strength_rows(studies)
-    repairs = repair_rows(studies)
+    repairs = repair_rows(studies, report["open_models"]["wording_settings"])
+    protocol = protocol_rows(studies)
 
     def mark(hit):
         return "hit" if hit else "miss"
@@ -112,15 +143,18 @@ def figure_outputs(report, studies, angles):
         model_rows = [row for row in strengths if row["model"] == model]
         for task in ("number", "holiday"):
             coords = " ".join(f"({r['strength']:g},{r[task + '_hits']})" for r in model_rows)
-            curves.append(define(name.replace("2", "Two") + task.title(), [coords]))
+            series = name.replace("2", "Two") + task.title()
+            curves.append(define(series, [coords]))
+            curves.append(define(series + "End", [str(model_rows[-1][task + "_hits"])]))
 
     raster = []
     for key, group in groupby(repairs, key=lambda row: (row["model"], row["swap"], row["background_mask"], row["gain"])):
         model, swap, _, gain = key
         points = list(group)
         marks = ",".join(mark(point["both_correct"]) for point in points)
+        chosen, = [p["angle_deg"] for p in points if p["angle_carried_to_rewordings"]]
         raster.append(macro("repairRow", len(raster), setting_label(model, swap), f"{gain:g}",
-                            marks, sum(point["both_correct"] for point in points)))
+                            marks, sum(point["both_correct"] for point in points), chosen))
 
     # These are possible allocations of the published marginal totals.
     # Align holiday losses with the first or last anonymous directions.
@@ -132,12 +166,27 @@ def figure_outputs(report, studies, angles):
     allocations = [macro("boundExample", i, overlap, gains, first, first + losses, total)
                    for i, (overlap, first) in enumerate(zip(
                        published["number_gain_and_holiday_loss"], (total - losses, 0), strict=True))]
+    prompts = []
+    transfer_example = []
+    for row in protocol:
+        if row["wording"] == "original":
+            prefix, final = row["query"].rsplit(" ", 1)
+            prompts.append(macro("promptExample", prefix, final, row["clean_source"], row["omitted"],
+                                 row["fitted"], row["chosen"]))
+        if row["question"] == "holiday":
+            first, term, suffix = row["query"].split(" ", 2)
+            query = first + r" \textbf{" + term + "} " + suffix
+            stage = "Select" if row["wording"] == "original" else "Test"
+            transfer_example.append(macro("wordingExample", stage, query, row["chosen"], row["mirror"]))
     number_hits = sum(row["number_target_rank"] == 1 for row in angles)
     measurements = "\n".join((
         "% Generated by scripts/paper_tables.py from the verified measurement archive.",
         define("sweepNumber", [number]), define("sweepNumberHits", [str(number_hits)]), define("sweepPoints", sweep),
+        define("protocolPrompts", prompts), define("transferExample", transfer_example),
         define("boundCases", allocations), *curves, define("repairGrid", raster), define("transferPoints", transfer),
-        define("fourAnswerLines", lines), "",
+        define("fourAnswerLines", lines),
+        define("leftHits", [str(sum(r["correct"] for r in by_arm[2].values()))]),
+        define("rightHits", [str(sum(r["correct"] for r in by_arm[1.25].values()))]), "",
     ))
     return {"figure-2-strengths.csv": strengths, "figure-3-repair-angles.csv": repairs,
-            "figure-5-four-answers.csv": four_answers}, measurements
+            "figure-5-four-answers.csv": four_answers, "protocol-october-april.csv": protocol}, measurements

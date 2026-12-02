@@ -1,6 +1,8 @@
 # When Month Swaps Keep the Number and Lose the Holiday
 
-[Read the paper (PDF)](https://raw.githubusercontent.com/wcook04/month-swap-study/v0.1.1/paper/month-swaps.pdf) · [Figure data](results/README.md#figure-data) · [Evidence by claim](docs/evidence.md) · [Reproduction guide](REPRODUCE.md)
+[Read the paper (PDF)](https://raw.githubusercontent.com/wcook04/month-swap-study/v0.1.2/paper/month-swaps.pdf) · [Figure data](results/README.md#figure-data) · [Evidence by claim](docs/evidence.md) · [Reproduction guide](REPRODUCE.md)
+
+Figure 1 starts with the two October prompts and their answers. Protocol 1 shows where the edit enters the model. The white dots in Figure 3 identify the angles tested under new wording in Figure 4. [Worked prompts and controls](results/protocol-october-april.csv)
 
 If a language model treats October as April, does it change **both** the month number and the holiday? Gurnee et al. introduced the Jacobian lens and tested month swaps in Claude. We use their published counts to bound how often the two answers diverged. We then change the direction of the final edit in Qwen2.5-0.5B and SmolLM2-360M and record what each model actually says. [Original experiment, Figure 19](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary)
 

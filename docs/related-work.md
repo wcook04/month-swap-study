@@ -41,6 +41,12 @@ answer wins. [Anthropic’s factual-recall study](https://alignment.anthropic.co
   directions. These are different interventions and evaluation tasks.
   [Circuit-Diff](https://arxiv.org/abs/2609.23892v1) · [Thomas’s release](https://github.com/johnyquest7/plato_new/tree/2e4533c84ebdbac264563f863bfa284bb3e700ac)
 
+## How to read the intervention figures
+
+Gurnee et al. put a function prompt beside its completion in Figure 18, then compare top-token success across functions in Figure 19. Figure 1A of this paper gives the exact final query and the measured completion for each intervention arm. In RAVEL, the expected response depends on which attribute the prompt asks about. In the month task both queries should return the target month's answer. For October → April that means *four* and *Easter*. [Gurnee et al., flexible generalization](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary) · [Huang et al., Figure 1](https://aclanthology.org/2024.acl-long.470.pdf#page=1)
+
+Patchscopes identifies the position and layer of the intervention, the transformation, and the computation that follows it. Protocol 1 identifies those choices for our within-model edit. The arrows start at the state reached when the earlier edits have already acted. Each arrow adds a displacement of the same length within one prompt. Engels et al. measured calendar geometry in a learned representation. The polar coordinates in Figure 1B report angles imposed by our experiment. [Ghandeharioun et al., Figure 1](https://proceedings.mlr.press/v235/ghandeharioun24a.html) · [Engels et al., Section 5](https://proceedings.iclr.cc/paper_files/paper/2025/file/d3221cdb27e49d9c1cd35ad254feccfe-Paper-Conference.pdf#page=7)
+
 ## What stayed outside this paper
 
 The earlier Qwen campaign tested neuron transplants, recurrent decay and

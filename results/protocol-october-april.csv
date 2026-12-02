@@ -1,0 +1,7 @@
+model,swap,background_mask,gain,wording,question,query,final_token_id,target,clean_source,first_edited_block,last_edited_block,chosen_angle,mirror_angle,omitted,omitted_norm,fitted,fitted_norm,chosen,chosen_norm,mirror,mirror_norm
+Qwen/Qwen2.5-0.5B,october-to-april,4,1.0,original,number,"Counting from January, October is month number",1372,four,ten,9,21,330,30,four,0.0,four,10.26019844,four,10.26019859,four,10.26019864
+Qwen/Qwen2.5-0.5B,october-to-april,4,1.0,original,holiday,The biggest holiday in October is,374,Easter,Halloween,9,21,330,30,Easter,0.0,April,16.19056827,Easter,16.1905682,April,16.19056824
+Qwen/Qwen2.5-0.5B,october-to-april,4,1.0,starting_main,number,"Starting with January, October is month number",1372,four,ten,9,21,330,30,four,0.0,four,12.05032513,four,12.05032512,four,12.0503252
+Qwen/Qwen2.5-0.5B,october-to-april,4,1.0,starting_main,holiday,The main holiday in October is,374,Easter,Halloween,9,21,330,30,Easter,0.0,April,19.23724662,Easter,19.23724659,April,19.23724668
+Qwen/Qwen2.5-0.5B,october-to-april,4,1.0,counting_major,number,"Counting the months from January, October is month number",1372,four,ten,9,21,330,30,four,0.0,four,12.89199495,four,12.89199492,four,12.89199484
+Qwen/Qwen2.5-0.5B,october-to-april,4,1.0,counting_major,holiday,The major holiday in October is,374,Easter,Halloween,9,21,330,30,Easter,0.0,April,19.14655196,Cin,19.14655195,April,19.14655194

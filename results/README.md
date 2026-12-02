@@ -12,11 +12,13 @@
 
 | Figure | Rows | What to inspect |
 | --- | --- | --- |
-| 1. October → April | [12 paired answers](table-2-october-april.csv) | Each ring shows the same twelve angles on a different prompt. |
+| 1. October → April | [12 paired answers](table-2-october-april.csv) | Each ring shows the same twelve angles on a different prompt. [Prompt and control rows](protocol-october-april.csv) give the clean and edited answers. |
 | 2. Edit strength | [26 model–strength pairs](figure-2-strengths.csv) | Each count covers twelve directed swaps with the indicated worked examples. |
-| 3. Repair angles | [84 paired answers](figure-3-repair-angles.csv) | Seven settings × twelve angles. Each setting had both answers correct with the last edit omitted and only the number correct at the fitted angle. |
+| 3. Repair angles | [84 paired answers](figure-3-repair-angles.csv) | Seven settings × twelve angles. A white dot identifies the angle carried into Figure 4. Each setting had both answers correct with the last edit omitted and only the number correct at the fitted angle. |
 | 4. Rewording | [21 setting–wording pairs](table-3-wording-transfer.csv) | Match the five settings whose fitted failure repeats under both rewordings. |
 | 5. Four questions | [8 answers](figure-5-four-answers.csv) | Compare the answer and correctness for each question at late strengths 2 and 1.25. |
+
+Protocol 1 and Figures 1A and 4A share the [six Qwen prompt records](protocol-october-april.csv). Each has the final query, final token ID, clean source answer, target answer and the four intervention outputs and norms. The protocol CSV uses the full-gain October → April setting.
 
 The dot diagram beside Table 1 shows two possible assignments consistent with the [Claude totals](table-1-month-counts.csv). Each pair of rows illustrates an endpoint of the bound. The columns stand for unnamed swaps.
 

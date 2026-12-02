@@ -2,10 +2,10 @@
 
 ## Start from the published paper
 
-The links in the paper use release `v0.1.1`. To reproduce that version, clone the tag and run the commands below from its root. Use Python 3.12 for the full CPU replay.
+The links in the paper use release `v0.1.2`. To reproduce that version, clone the tag and run the commands below from its root. Use Python 3.12 for the full CPU replay.
 
 ```sh
-git clone --branch v0.1.1 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.2 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate
@@ -65,7 +65,7 @@ additional months, run SmolLM2 first to freeze the worked examples, then run Qwe
 
 ## Build the paper
 
-Use Tectonic with a standard LaTeX bundle. The table fragments and figure measurements are generated from the checked archive. Tectonic draws the five figures and the overlap diagram in Table 1 with TikZ during the same build.
+Use Tectonic with a standard LaTeX bundle. The table fragments and figure measurements are generated from the checked archive. Tectonic draws the five figures, the model intervention diagram and the overlap diagram in Table 1 with TikZ during the same build.
 
 ```sh
 python scripts/paper_tables.py

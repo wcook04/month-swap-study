@@ -243,6 +243,30 @@ class EvidenceTest(TestCase):
         self.assertEqual(len(settings), 84)
         self.assertEqual(len({key[:-1] for key in settings}), 7)
 
+    def test_prompt_walkthrough_and_chosen_angles_match_the_original_runs(self):
+        with (ROOT / "results/protocol-october-april.csv").open(newline="") as source:
+            rows = list(csv.DictReader(source))
+        self.assertEqual(len(rows), 6)
+        _, studies = load(ROOT / "data")
+        study, = [study for study in studies if study["model"] == "Qwen/Qwen2.5-0.5B"]
+        panel = study["published_month_angle_transfer"]
+        case, = [case for case in panel["cases"] if case["case_id"] == "october-to-april"]
+        for row in rows:
+            clean = panel["clean_baselines"][row["wording"]]["October"][row["question"]]
+            self.assertEqual(row["query"], clean["prompt"].splitlines()[-1])
+            self.assertEqual(row["clean_source"], clean["greedy_text"].strip())
+            wording, = [w for w in case["wordings"] if w["wording"] == row["wording"]]
+            for arm, angle, gain in (("omitted", "omitted", 0), ("fitted", 0, 1),
+                                    ("chosen", case["frozen_angle"], 1), ("mirror", case["mirror_angle"], 1)):
+                point, = [p for p in wording["points"] if p["direction"] == angle and p["gain"] == gain]
+                self.assertEqual(row[arm], point[row["question"]]["greedy_text"].strip())
+                self.assertEqual(float(row[arm + "_norm"]), point[row["question"]]["applied_norm"])
+        with (ROOT / "results/figure-3-repair-angles.csv").open(newline="") as source:
+            plotted = {(r["model"], r["swap"], int(r["background_mask"]), float(r["gain"]), int(r["angle_deg"]))
+                       for r in csv.DictReader(source) if r["angle_carried_to_rewordings"] == "True"}
+        self.assertEqual(plotted, {(r["model"], r["case_id"], r["background_mask"], r["gain"], r["frozen_angle"])
+                                   for r in self.report["open_models"]["wording_settings"]})
+
     def test_reader_csv_preserves_published_and_local_rotation_labels(self):
         with (ROOT / "results/fact-cases.csv").open(newline="") as source:
             rows = list(csv.DictReader(source))
