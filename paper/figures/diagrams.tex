@@ -318,6 +318,118 @@
     \node at (10.85,-3.04) {$\Delta=h_t-h_s$};
   \end{tikzpicture}}
 
+% Adapt the cache split and to-scale displacement cross-section of
+% \branchDiagram, with the direct token readout of \interventionDiagram.
+% Row values are the Qwen October -> July winners in data/shared-prefix.csv.
+\newcommand{\coordinateDiagram}{%
+  \begin{tikzpicture}[figtext,>=stealth]
+    \node[anchor=west] at (0,.14) {Worked examples};
+    \node[anchor=west,font=\small\ttfamily] at (0,-.29)
+      {The month of \underline{October}};
+    \draw[answerink,thick,->] (4.01,-.08) -- (4.60,-.08);
+    \fill[black!6] (4.70,-.60) rectangle (9.88,.44);
+    \node[font=\small\bfseries] at (7.29,.13) {Edit the month at block 9};
+    \node at (7.29,-.31) {Save the prefix cache};
+    \draw[answerink,thick] (9.88,-.08) -- (10.44,-.08);
+    \draw[answerink] (10.44,.34) -- (10.44,-.50);
+    \foreach \y/\task in {.34/Ask for the month number,
+                          -.08/Ask for a US holiday,
+                          -.50/Ask for the next month}{
+      \draw[answerink,->] (10.44,\y) -- (10.97,\y);
+      \node[anchor=west] at (11.06,\y) {\task};
+    }
+    \fill[answerink] (10.44,-.08) circle[radius=1.45pt];
+
+    \draw[black!25] (0,-.90) -- (17.05,-.90);
+    \node[anchor=west,font=\small\bfseries] at (0,-1.30) {Fitted coordinates at block 9};
+    \node[anchor=west,font=\small\bfseries] at (5.95,-1.30) {State at block 9};
+    \node[font=\small\bfseries] at (10.76,-1.30) {Lens match};
+    \node[font=\small\bfseries] at (12.77,-1.30) {Number};
+    \node[font=\small\bfseries] at (14.67,-1.30) {Holiday};
+    \node[font=\small\bfseries] at (16.41,-1.30) {Next};
+    \draw[black!25] (5.95,-1.57) -- (17.05,-1.57);
+
+    % As in \branchDiagram, the vertical direction is the in-plane component
+    % in this cross-section. The horizontal guides join equal fitted coordinates.
+    \pgfmathsetmacro{\targetY}{-2.99+3.85*\prefixPlaneFraction/sqrt(1-\prefixPlaneFraction^2)}
+    \coordinate (source) at (1.39,-2.99);
+    \coordinate (inplane) at (1.39,\targetY);
+    \coordinate (perp) at (5.24,-2.99);
+    \coordinate (donor) at (5.24,\targetY);
+    \node[anchor=east] at (1.22,\targetY) {July};
+    \node[anchor=east] at (1.22,-2.99) {October};
+    \draw[black!35] (1.39,-3.17) -- (1.39,-2.09);
+    \draw[black!50,dashed] (inplane) -- (donor) -- (perp);
+    \draw[black!50] (1.39,-2.83) -- (1.55,-2.83) -- (1.55,-2.99);
+    \draw[answerink,thick,->] (source) -- (donor);
+    \draw[targetink,thick,->] (source) -- (inplane);
+    \draw[rotationink,thick,->] (source) -- (perp);
+    \fill[answerink] (source) circle[radius=1.8pt];
+    \node[anchor=south,text=targetink] at (1.39,\targetY+.06) {$P\Delta$};
+    \node at (3.97,-2.12) {$\Delta=h_t-h_s$};
+    \node[anchor=north,text=rotationink] at (3.37,-3.06) {$(I-P)\Delta$};
+
+    \foreach \y/\armname/\state/\lens/\numtoken/\holtoken/\nexttoken/\ink in {
+      -1.85/Source/{h_s}/October/ten/Halloween/November/answerink,
+      -2.31/Full donor/{h_t}/July/seven/Independence/August/answerink,
+      -2.77/Projection/{h_s+P\Delta}/July/ten/Halloween/November/targetink,
+      -3.23/Remainder/{h_s+(I-P)\Delta}/October/seven/Labor/August/rotationink}{
+      \node[anchor=west,text=\ink] at (5.95,\y) {\armname};
+      \node[anchor=west,text=\ink] at (7.81,\y) {$\state$};
+      \node at (10.76,\y) {\lens};
+      \node[font=\small\ttfamily] at (12.77,\y) {\numtoken};
+      \node[font=\small\ttfamily] at (14.67,\y) {\holtoken};
+      \node[font=\small\ttfamily] at (16.41,\y) {\nexttoken};
+    }
+  \end{tikzpicture}}
+
+% Adapt the two-stage cache and suffix fan-out of \branchDiagram. This example
+% is the cross_format_delta arm in scripts/prefix_transfer.py, with full-name
+% states providing the difference and the abbreviated October cue receiving it.
+\newcommand{\transferBranchDiagram}{%
+  \begin{tikzpicture}[figtext,>=stealth]
+    \node[anchor=west,font=\small\bfseries] at (0,.60) {Full-name prefixes};
+    \node[anchor=west,font=\small\ttfamily] at (0,.08)
+      {The month of \underline{October}};
+    \node[anchor=west,font=\small\ttfamily] at (0,-.37)
+      {The month of \underline{July}};
+    \node at (5.65,.08) {$h_{\mathrm{October}}$};
+    \node at (5.65,-.37) {$h_{\mathrm{July}}$};
+    \draw[answerink] (6.34,.08) -- (6.34,-.37);
+    \draw[answerink,thick,->] (6.34,-.145) -- (6.83,-.145);
+
+    \node[anchor=west,font=\small\bfseries] at (0,-.92) {Abbreviated prefixes};
+    \node[anchor=west,font=\small\ttfamily] at (0,-1.43)
+      {The month abbreviated as \underline{Oct}};
+    \node[anchor=west,font=\small\ttfamily] at (0,-1.89)
+      {The month abbreviated as \underline{Jul}};
+    \node at (5.65,-1.43) {$h_{\mathrm{Oct}}$};
+    \node at (5.65,-1.89) {$h_{\mathrm{Jul}}$};
+    \draw[answerink,thick,->] (6.34,-1.43) -- (6.83,-1.43);
+    \node[anchor=west] at (0,-2.37) {Clean \texttt{Jul} gives the comparison readouts.};
+
+    \fill[black!6] (6.92,.15) rectangle (10.16,-1.72);
+    \node[font=\small\bfseries] at (8.54,-.19) {Add the difference};
+    \node at (8.54,-.64) {$h_{\mathrm{July}}-h_{\mathrm{October}}$};
+    \node at (8.54,-1.04) {to $h_{\mathrm{Oct}}$};
+    \node at (8.54,-1.44) {Save the prefix cache};
+
+    \node[anchor=west,font=\small\bfseries] at (10.75,.60) {Suffix per cache copy};
+    \node[font=\small\bfseries] at (16.49,.60) {Readout};
+    \draw[answerink,thick] (10.16,-.78) -- (10.42,-.78);
+    \draw[answerink] (10.42,-.03) -- (10.42,-1.53);
+    \foreach \y/\suffix/\task in {
+      -.03/{\ is named}/Name,
+      -.53/{\ is month number}/Number,
+      -1.03/{\ has a major US holiday called}/Holiday,
+      -1.53/{\ is followed by}/Next}{
+      \draw[answerink,->] (10.42,\y) -- (10.71,\y);
+      \node[anchor=west,font=\small\ttfamily] at (10.75,\y) {\suffix};
+      \node at (16.49,\y) {\task};
+    }
+    \fill[answerink] (10.42,-.78) circle[radius=1.45pt];
+  \end{tikzpicture}}
+
 % Carry across the per-case marks of \boundDiagram and the paired-answer
 % marks of \transferDiagram. Order the configurations by fitted outcomes.
 % Counts and joint outcomes are from results/final-edit-controls.csv.
@@ -353,6 +465,35 @@
   \node[anchor=west,font=\small\bfseries] at (#1,-3.43) {#2};
   \node[anchor=west] at (#1,-3.85) {#3};
   \node[anchor=west,font=\footnotesize] at (#1,-4.22) {#4};
+}
+
+% Adapt the aligned outcome columns of \transferDiagram and the intervention
+% rows of \stateDiagram. The generated counts partition the same prefixes.
+\newcommand{\pairedOutcomeDiagram}{%
+  \begin{tikzpicture}[figtext,x=1cm,y=.45cm]
+    \node[anchor=west,font=\small\bfseries] at (0,1) {Change to the prefix};
+    \node[font=\small\bfseries] at (6.15,1) {Both};
+    \node[font=\small\bfseries] at (8.61,1) {Name only};
+    \node[font=\small\bfseries] at (11.07,1) {Successor only};
+    \node[font=\small\bfseries] at (13.53,1) {Neither};
+    \draw[black!32] (0,.49) -- (14.30,.49);
+    \pairedOutcomeRows
+  \end{tikzpicture}}
+\newcommand{\pairedOutcomeRow}[5]{%
+  \def\rowfont{\small}%
+  \ifnum#1=3
+    \fill[answerink!9] (0,-#1-.47) rectangle (14.30,-#1+.47);
+    \def\rowfont{\small\bfseries}%
+  \fi
+  \node[anchor=west,font=\rowfont] at (0,-#1) {\ifcase#1
+    Within-format donor\or
+    Lens projection\or
+    Lens complement\or
+    Lens projection at donor length\or
+    Cross-format change\or
+    Other-format PCA projection\fi};
+  \foreach \x/\countvalue in {6.15/#2,8.61/#3,11.07/#4,13.53/#5}
+    \node[font=\rowfont] at (\x,-#1) {\countvalue};
 }
 
 % Use the pipeline and transformed-state distinction in Patchscopes, figure 1.

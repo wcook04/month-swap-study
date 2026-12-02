@@ -18,6 +18,8 @@ REQUIRED = {
     "results/figure-3-repair-angles.csv", "results/figure-5-four-answers.csv", "scripts/figure_data.py", "results/protocol-october-april.csv",
     "scripts/competitor_controls.py", "results/competitor-controls.csv", "tests/test_competitor_controls.py",
     "scripts/gain_predictions.py", "results/gain-predictions.csv", "tests/test_gain_predictions.py",
+    "paper/tables/cue-rows.tex", "data/prefix-transfer.csv", "results/prefix-transfer.csv", "scripts/prefix_transfer.py", "tests/test_prefix_transfer.py",
+    "results/prefix-margins.csv", "scripts/prefix_margins.py", "tests/test_prefix_margins.py",
     "data/shared-prefix.csv", "results/shared-prefix.csv", "scripts/shared_prefix.py", "tests/test_shared_prefix.py",
     "paper/tables/prefix-rows.tex", "scripts/angle_controls.py", "results/final-edit-controls.csv", "results/angle-margin-predictions.csv",
     "tests/test_angle_controls.py", "scripts/check_layout.py", "scripts/paper_tables.py", "tests/test_report.py",

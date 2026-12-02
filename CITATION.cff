@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "Please cite this study and the upstream Jacobian lens paper when using the replay."
-title: "Saying April When the Answer Is Easter"
+title: "Which Month Information Transfers Across Questions?"
 type: software
 repository-code: "https://github.com/wcook04/month-swap-study"
 authors:
   - family-names: Cook
     given-names: Will
-version: 0.1.4
+version: 0.1.5
 license: Apache-2.0
 references:
   - type: article

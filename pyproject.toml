@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "month-swap-study"
-version = "0.1.4"
-description = "Output competition and shared-prefix controls for Jacobian-lens month swaps"
+version = "0.1.5"
+description = "Testing Jacobian-lens month coordinates across questions and cue formats"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"

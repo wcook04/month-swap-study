@@ -11,8 +11,9 @@ measurements. Use `scripts/angle_controls.py`, `scripts/competitor_controls.py`
 and `scripts/gain_predictions.py` for the corresponding control and prediction
 CSVs. These five scripts accept `--check`. Run `python scripts/shared_prefix.py`
 to summarize the released prefix results or add `--check` to verify the saved
-summary. See [REPRODUCE.md](REPRODUCE.md) for
-the full CPU replay command.
+summary. Use `scripts/prefix_margins.py --check` to verify the paired clean-target
+margin analysis and `scripts/prefix_transfer.py --check` for the four-question
+name and abbreviation study. See [REPRODUCE.md](REPRODUCE.md) for the CPU commands.
 
 Before committing, run the report, the unittest suite, the repository layout
 check and the paper table and control checks.

@@ -1,22 +1,22 @@
-# Case tables
+# Evidence by figure and table
 
 ## Figure data
 
-| Figure | Rows | What to inspect |
-| --- | --- | --- |
-| 1. October → April answers | [Prompt and intervention records](protocol-october-april.csv) | The two original Qwen rows show the clean, omission, fitted and rotated outputs. The [full sweep](table-2-october-april.csv) gives all twelve angles. |
-| 2. Preservation across 24 states | [Final-edit controls](final-edit-controls.csv) | One row per gain. Pair the two gains for each model, swap and preceding-block setting to identify the 24 omission states. |
-| 3. Shared-prefix protocol | [Branch code](../scripts/shared_prefix.py) · [864 first-token records](../data/shared-prefix.csv) | The prefix ends in the month token. The same cache for each run supplies all three question branches. |
-| 4. Half-gain predictions | [Measured and predicted margins](gain-predictions.csv) | One row per predicted half-gain margin. The fit uses the four cardinal angles at full gain and the measured omitted-state margin. |
+| Paper item | What to open |
+| --- | --- |
+| Figure 1. What transfers from October to July? | Filter the [three-question archive](../data/shared-prefix.csv) to Qwen, October → July. Compare source, donor, donor_plane and donor_complement. The [one-row-per-question comparison](prefix-margins.csv) gives margins, winners and target ranks. |
+| Figure 2. Transfer between full names and abbreviations | [Prompts and runner](../scripts/prefix_transfer.py) · [Raw outputs and directions](../data/prefix-transfer.csv). Compare the same ordered pair, model, question and cue format across interventions. |
+| Figure 3. Do naming and successor transfer together? | Read the `report_and_successor` cells in the [four-question summary](prefix-transfer.csv), then inspect each prefix in the [raw file](../data/prefix-transfer.csv). |
+| Protocol 1. A late edit on the holiday question | [Exact questions and fitted, rotated and omitted outputs](protocol-october-april.csv) · [Angle sweep](table-2-october-april.csv). |
 
-The [October → April protocol rows](protocol-october-april.csv) contain the exact final queries, token IDs, source and target answers, intervention outputs and edit lengths for the original wording and both rewordings. The linked example uses Qwen, background mask 4 and full gain.
+The transfer summary reports both agreement with an unedited target and correctness against a designated token. `report_and_successor` requires both clean questions to pass in one format; its dedicated columns count prefixes that transfer only one answer. A `paired_clean` column additionally requires the opposite cue format to pass. For two-direction success, count one row per model and fixed recipient format to avoid double counting the same month pair.
 
 ## Paper tables
 
-| Table | Rows | What to inspect |
-| --- | --- | --- |
-| 1. Successor after excluding the target month | [Competitor controls](competitor-controls.csv) | Filter by successor schedule, positive dose and a winning target-month token. Count the new winners by agreement with the target or source successor. The same file includes all fitted holiday losses. |
-| 2. Shared-prefix outcomes | [Eligible counts and target hits](shared-prefix.csv) | Compare the interventions for each model and question. Eligibility requires the clean source and clean target prompts to give their own expected token. [Raw measurements](../data/shared-prefix.csv) |
+| Table | Individual records and reconstruction |
+| --- | --- |
+| 1. Components and length controls | [Counts by model, edit and question](shared-prefix.csv) · [864 saved readouts](../data/shared-prefix.csv). Use the eligible counts for the printed table and the natural-target agreement column for all-pair fidelity. |
+| 2. Naming and functions across cue formats | [Counts by cue format and model](prefix-transfer.csv) · [Every measured winner and margin](../data/prefix-transfer.csv). The all-four row requires one prefix to transfer every designated answer. The paired columns restrict comparisons to the same swaps in both formats. |
 
 ## Shared prefix
 

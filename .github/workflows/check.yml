@@ -24,3 +24,5 @@ jobs:
       - run: python scripts/competitor_controls.py --check
       - run: python scripts/gain_predictions.py --check
       - run: python scripts/shared_prefix.py --check
+      - run: python scripts/prefix_margins.py --check
+      - run: python scripts/prefix_transfer.py --check

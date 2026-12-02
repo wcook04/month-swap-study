@@ -154,6 +154,10 @@ def report(rows):
     print(f"Holiday, {len(losses)}/{len(fitted)} fitted settings lose only the holiday from both.")
     print(f"After masking, {sum(r['masked_rank_one'] is True for r in losses)}/{len(losses)} "
           "lost holiday tokens have no strictly higher vocabulary token.")
+    echoes = [r for r in fitted if r["greedy_is_target_month"]]
+    print(f"All fitted holiday settings: {sum(r['greedy_target_hit'] for r in fitted)}/{len(fitted)} "
+          f"correct before exclusion; among {len(echoes)} month-name wins, "
+          f"{sum(r['masked_rank_one'] is True for r in echoes)} target holidays remain at rank one.")
     for panel in ("final_token_late_dose", "whole_query_uniform"):
         panel_rows = [r for r in rows if r["panel"] == panel]
         for label, subset in (

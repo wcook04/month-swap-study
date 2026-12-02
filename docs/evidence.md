@@ -1,32 +1,5 @@
 # Evidence for the paper
 
-Start with **October → April** in Qwen2.5-0.5B. The earlier edits give **four** and **Easter**. Adding the fitted last correction leaves **four** and changes **Easter** to **April**. Rotating the correction by −30° keeps both expected answers. [Exact prompts and outputs](../results/protocol-october-april.csv) · [All twelve angles](../results/table-2-october-april.csv)
-
-```sh
-month-swap case october-to-april --model qwen05
-month-swap report --json
-```
-
-[Figure and table data](../results/README.md#figure-data) identifies the measurements behind the paper. The standalone commands in the [reproduction guide](../REPRODUCE.md) cover the newer competitor, gain and shared-prefix tables.
-
-## The last correction across 24 states
-
-The discovery panel covers two models, six selected swaps and two settings of the preceding block. The same 24 omission states each supply a half- and full-gain row. Earlier edits get both answers right in ten states. The fitted half-gain correction keeps nine, and the fitted full-gain correction keeps four. Neither fitted gain creates a correct pair when omission misses one or both. The in-plane grid finds 11 correct pairs in 336 angles from those failure states. Those successes occur in six gain rows and four underlying states. The four seeded off-plane edits per gain row succeed in 0/112 on the same failure states. [All 48 gain rows](../results/final-edit-controls.csv)
-
-Earlier component sweeps informed the choice of pairs. The baseline-preservation controls describe the seven gain rows where omission gives both targets and the fitted edit loses only the holiday. Among those rows, 24/84 in-plane angles and 24/28 off-plane directions preserve both answers. Halving the fitted edit preserves both in five of the six losses at full gain. [Seven fitted losses and all twelve angles](../results/figure-3-repair-angles.csv)
-
-## What else was ahead of the expected answer?
-
-In six of the seven fitted holiday losses, the literal target-month token wins and the target holiday ranks second. Excluding the month leaves no token above the holiday. In Qwen's July → October exception, **Independence** wins, **Halloween** ranks second and **October** ranks 311th. [Holiday and successor competitor controls](../results/competitor-controls.csv)
-
-SmolLM2 gives the clean successor for all four months. The target successor wins in zero of 144 positive-strength trials under each of two schedules. After excluding a winning target-month token, the target successor wins in 6/69 trials for the final-token schedule and 23/65 for the whole-query schedule. The source successor wins in 39/69 and 32/65, respectively. The final-token schedule holds blocks 12–24 at strength 2 and varies the last four. The whole-query schedule varies strength uniformly over the block band. Exclusion reads the saved scores with one candidate removed and leaves the forward pass unchanged. [Competitor controls](../results/competitor-controls.csv) · [Archived prompts and top-five results](../data/month-replay.json)
-
-## Predict the margin at half gain
-
-The margin is the target-month logit minus the target-answer logit. Start from the measured margin with the final edit omitted. Fit sine and cosine coefficients using four full-gain angles, halve both coefficients and predict all twelve angles at half gain. Across 576 predictions, the pooled squared error falls by 97.13% against predicting the omitted-state margin alone. All 48 prompt-specific curves improve on omission. The pooled root mean square error is 0.43 logits. The largest absolute error is 2.96 logits on SmolLM2's April → July number prompt at 150°. The fit tests a two-token margin on the same prompt states. A different vocabulary token can outrank both. [Full-gain fit inputs and half-gain predictions](../results/gain-predictions.csv)
-
-The earlier within-gain analysis fits four angles and tests the other eight. Relative to the four-angle mean, pooled squared error falls by 98.4% on number prompts and 98.5% on holiday prompts. [Held-angle measurements and predictions](../results/angle-margin-predictions.csv)
-
 ## Ask three questions of one edited prefix
 
 The prompt ends in a month token before it specifies the question. The runner edits the month position and stores the key-value cache. It copies that cache before appending each of three question endings. The natural target-state patch takes the residual from a clean target-month prefix at the first block in the edit band (9 in Qwen and 12 in SmolLM2) and inserts it at the same block and position of the source run. The related controls add either the projection of the donor displacement onto the two month directions or its orthogonal remainder. These components can have different lengths. The lens-coordinate intervention runs at strength 2, either at that first block or throughout the band. Reported denominators require the clean source and target tokens to win for that question. [Summary by model, intervention and question](../results/shared-prefix.csv) · [Raw measurements](../data/shared-prefix.csv) · [Replay code](../scripts/shared_prefix.py)
@@ -45,6 +18,40 @@ The number and successor questions admit all twelve directed pairs in both model
 Eight model and swap combinations pass the clean checks on all three questions. Across those combinations, the full donor supplies all three designated tokens in 8/8 and the orthogonal remainder supplies them in 7/8. The projected donor and both lens clamps give 0/8. The complement's miss is Qwen's October → July holiday. It produces **Labor**, with **Independence** ranked second. [Raw shared-prefix measurements](../data/shared-prefix.csv)
 
 The month-plane projection has 17–26% of the full donor displacement's length in Qwen and 10–24% in SmolLM2. Stretching it to the full donor length gives 9/56 eligible targets. Shortening the complement to the original projection length gives 1/56. Four donor-length random displacements outside the month plane give 2/224 in total. Neither rescaled donor component nor any sampled random direction gets all three answers on a fully eligible pair. These comparisons show that both length and direction matter at the tested site. [Summary by intervention and question](../results/shared-prefix.csv)
+
+The projection leaves the source's winning token in place in 67/72 readouts but increases the target-minus-source answer margin in 69/72. The reverse ordered pair supplies the clean target's margin for the same two tokens. Across all 72, RMSE against this reference is 0.106 logits for the full donor, 0.760 for the remainder and 11.126 for the projection. The additive estimate from the two measured components gives a 0.496-logit error against the full donor, compared with 0.729 for the remainder alone. [Row-level margins and errors](../results/prefix-margins.csv)
+
+## Change cue format and ask for the name
+
+The four-branch run uses the same four months and both models. Read the `report` row for the full month name, each of the three function rows for its own answer, and `all_four` for joint success on a common edited cache. The `paired_clean` columns restrict comparisons to cases that pass the clean criterion in both formats. `natural_target_matches` compares to the clean recipient target's actual winner and includes benchmark misses. The PCA plane is fitted to the same four identities in the other format; it uses no recipient question outcomes. [Cue transfer summary](../results/prefix-transfer.csv) · [Individual measurements](../data/prefix-transfer.csv)
+
+Of 38 prefixes eligible for both naming and successor, the complete cross-format change got both right on 33 and only the name right on five. At full donor length the lens projection named the target alone on three, produced its successor alone on a different three, and missed both on the remaining 32. The PCA projection got both on 19, only the name on two, and only the successor on two. On the 14 model–swap pairs eligible for both questions in both formats, the cross-format change got both right in both directions on 11. No model–swap pair qualified on all four questions in both formats. Read the `report_and_successor` rows for all four model/format panels. [Paired outcomes](../results/prefix-transfer.csv)
+
+## Inspect the earlier October to April example
+
+Earlier edits in Qwen give **four** and **Easter**. Adding the fitted last correction leaves **four** and changes **Easter** to **April**. Rotating the correction by −30° keeps both expected answers. [Exact prompts and outputs](../results/protocol-october-april.csv) · [All twelve angles](../results/table-2-october-april.csv)
+
+```sh
+month-swap case october-to-april --model qwen05
+```
+
+## The last correction across 24 states
+
+The discovery panel covers two models, six selected swaps and two settings of the preceding block. The same 24 omission states each supply a half- and full-gain row. Earlier edits get both answers right in ten states. The fitted half-gain correction keeps nine, and the fitted full-gain correction keeps four. Neither fitted gain creates a correct pair when omission misses one or both. The in-plane grid finds 11 correct pairs in 336 angles from those failure states. Those successes occur in six gain rows and four underlying states. The four seeded off-plane edits per gain row succeed in 0/112 on the same failure states. [All 48 gain rows](../results/final-edit-controls.csv)
+
+Earlier component sweeps informed the choice of pairs. The baseline-preservation controls describe the seven gain rows where omission gives both targets and the fitted edit loses only the holiday. Among those rows, 24/84 in-plane angles and 24/28 off-plane directions preserve both answers. Halving the fitted edit preserves both in five of the six losses at full gain. [Seven fitted losses and all twelve angles](../results/figure-3-repair-angles.csv)
+
+## What else was ahead of the expected answer?
+
+In six of the seven fitted holiday losses, the literal target-month token wins and the target holiday ranks second. Excluding the month leaves no token above the holiday. In Qwen's July → October exception, **Independence** wins, **Halloween** ranks second and **October** ranks 311th. [Holiday and successor competitor controls](../results/competitor-controls.csv)
+
+SmolLM2 gives the clean successor for all four months. The target successor wins in zero of 144 positive-strength trials under each of two schedules. After excluding a winning target-month token, the target successor wins in 6/69 trials for the final-token schedule and 23/65 for the whole-query schedule. The source successor wins in 39/69 and 32/65, respectively. The final-token schedule holds blocks 12–24 at strength 2 and varies the last four. The whole-query schedule varies strength uniformly over the block band. Exclusion reads the saved scores with one candidate removed and leaves the forward pass unchanged. [Competitor controls](../results/competitor-controls.csv) · [Archived prompts and top-five results](../data/month-replay.json)
+
+## Predict the margin at half gain
+
+The margin is the target-month logit minus the target-answer logit. Start from the measured margin with the final edit omitted. Fit sine and cosine coefficients using four full-gain angles, halve both coefficients and predict all twelve angles at half gain. Across 576 predictions, the pooled squared error falls by 97.13% against predicting the omitted-state margin alone. All 48 prompt-specific curves improve on omission. The pooled root mean square error is 0.43 logits. The largest absolute error is 2.96 logits on SmolLM2's April → July number prompt at 150°. The fit tests a two-token margin on the same prompt states. A different vocabulary token can outrank both. [Full-gain fit inputs and half-gain predictions](../results/gain-predictions.csv)
+
+The earlier within-gain analysis fits four angles and tests the other eight. Relative to the four-angle mean, pooled squared error falls by 98.4% on number prompts and 98.5% on holiday prompts. [Held-angle measurements and predictions](../results/angle-margin-predictions.csv)
 
 ## Published Claude comparison
 

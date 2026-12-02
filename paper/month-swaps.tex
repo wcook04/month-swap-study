@@ -4,11 +4,11 @@
 \DeclareFloatingEnvironment[name=Protocol]{protocol}
 \input{figures/diagrams.tex}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
-\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.4/#1}{#2}}
-\title{Saying April When the Answer Is Easter}
+\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.5/#1}{#2}}
+\title{Which Month Information Transfers Across Questions?}
 \author{Will Cook}
 \date{December 2026}
-\hypersetup{pdftitle={Saying April When the Answer Is Easter},pdfauthor={Will Cook}}
+\hypersetup{pdftitle={Which Month Information Transfers Across Questions?},pdfauthor={Will Cook}}
 \makeatletter
 \renewcommand{\maketitle}{\begin{center}
   {\LARGE\bfseries \@title\par}\vspace{6pt}
@@ -25,388 +25,378 @@
 \maketitle
 
 \begin{abstract}
-If a model uses April in place of October, its number should be four and
-its holiday Easter. In one Qwen run the number changes to four, but the
-holiday answer is the month name, April. How far behind is the holiday? In six of
-seven settings where the final edit displaced a correct holiday, the expected
-holiday ranked second behind the target month. The same explanation covered only
-six of 69 target-month outputs on a next-month task with final-token edits.
-We then edited the month \emph{before} asking which function to compute.
-At a single block, we transplanted the activation elicited by the target
-month into the source prompt. This reproduced the unedited target prompt's
-winning token in all 72 comparisons, including its wrong answers. Among the 56
-comparisons where the model answered both unedited prompts correctly, the
-part of the displacement along the two fitted month directions gave zero target
-answers. Stretching it to the full donor length gave nine. The complementary
-component gave 54 at its original length and one when shortened to the length
-of the projection.
+Can the same change inside a language model make it name a different month
+and use that month to answer a question? In Qwen2.5-0.5B and SmolLM2-360M, we edit
+the activation of a month token before appending any question. We first
+match the natural target's coordinates along two month-name directions
+fitted with the Jacobian lens. This improves the target's score relative
+to the source on 69 of 72 readouts, yet produces none of the 56 eligible
+target answers. Copying the complementary part of the natural change produces
+54. We then ask the model to name the month as well as give its number,
+holiday and successor. A change measured on full names and applied to
+abbreviations, or vice versa, transfers the target name on all 48 prefixes.
+On 38 prefixes where both the name and successor questions pass the clean
+controls, it transfers both answers on 33 and the name alone on five.
+Matching the two fitted coordinates transfers no names. A plane of the same
+dimension learned from natural month activations in the other format
+transfers 27. The two planes capture different amounts of the natural change,
+with different consequences even for naming the month.
 \par\smallskip\noindent
-\textbf{AI disclosure.} OpenAI Codex helped design the experiments, wrote and ran the analysis
-code, checked sources, and drafted the manuscript and figures.
+\textbf{AI disclosure.} OpenAI Codex helped design the experiments, wrote and
+ran the analysis code, checked sources, and drafted the manuscript and figures.
 \end{abstract}
 
-\section{What did the edit make the model say?}
+\section{One month, several questions}
 
-For an October$\to$April swap, Gurnee et al.'s month-number question calls for
-\emph{four}, and their holiday question calls for \emph{Easter}. The premise
-of their flexible-generalization experiment is that different functions should
-receive the same substituted argument~\cite[\S3.4]{gurnee}. This requirement
-differs from RAVEL, where an edit should change one attribute and preserve
-others~\cite{ravel}. We ask when the month name displaces a correct answer
-and whether one upstream edit can supply the month to several questions.
-
-Figure~\ref{fig:example} shows a case in Qwen2.5-0.5B. The first set of edits
-already elicits both April answers. Adding the fitted correction at block 21
-preserves \emph{four} but replaces \emph{Easter} with \emph{April}. The holiday
-falls only one place. We can test this explanation directly. Where does the holiday rank once
-the target month token is excluded? A second
-experiment changes when the model receives the edit. We edit one prefix ending
-in the month and use it for three different questions.
+Consider a model reading a prompt that ends in October.
+If an edit makes it use July when a question arrives, it should give
+\emph{seven} for the month number, \emph{Independence} for the US holiday,
+and \emph{August} for the following month. This is the premise of the
+flexible-generalization experiment of Gurnee et al.~\cite[\S3.4]{gurnee}.
+They fitted directions for vocabulary tokens with the Jacobian lens and
+changed the coordinates of month names while Claude answered several questions.
+We ask what happens when two such coordinates take their natural target
+values \emph{before} the question is available.
 
 \begin{figure}[!htb]\centering
-\promptDiagram
-\caption{Qwen, October$\to$April. Both questions include worked examples.
-The fitted and rotated conditions each add one last edit to the same
-earlier-edits baseline for that question. The words shown are greedy outputs.
-\studyfile{results/protocol-october-april.csv}{Exact queries, outputs and edit lengths}.
-\studyfile{results/table-2-october-april.csv}{All twelve angles}.}
-\label{fig:example}
-\end{figure}
+\coordinateDiagram
+\caption{Qwen2.5-0.5B, October$\to$July. At block 9 we replace the residual
+at the final month token or add one of the two components of that change.
+Each row gives the winning first token on three continuations of the same
+edited prefix. Earlier blocks still carry October in their attention cache.
+\studyfile{data/shared-prefix.csv}{Token-level records}.}
+\label{fig:case}\end{figure}
 
-\paragraph{The original Claude result.}
-In Gurnee et al.'s Claude Sonnet 4.5 study, doubling the swap strength raised
-target-token wins from 76/192 to 101/192. Among the twelve ordered swaps
-of February, April, July and October, number wins rose from 1 to 11 and
-holiday wins fell from 12 to 6. At least ten swaps gained the number and
-exactly six lost the holiday. Their overlap must be between four and six.
-The number of swaps that answered \emph{both} questions correctly also rose,
-from one to five or six. The published double-strength counts do not identify which swaps changed~\cite[Fig.~19 and App.~A.13]{gurnee}. \studyfile{results/table-1-month-counts.csv}{All four Claude functions}.
-In the corresponding whole-query sweeps the two open models' holiday counts
-rose slightly (Qwen $3\to4$, SmolLM2 $7\to8$). \studyfile{results/figure-2-strengths.csv}{Dose curves}.
+Figure~\ref{fig:case} shows why the choice of coordinates matters.
+The complete transplant gives all three July answers. Copying only the two
+July coordinates leaves all three October answers in place. Keeping the
+October coordinates and copying everything perpendicular to them gives
+\emph{seven}, \emph{Labor} and \emph{August}. The unedited source's holiday was \emph{Halloween}. We use
+both the clean target's actual output and its designated benchmark answer as
+references throughout.
 
-\section{What the final correction preserves}
+\section{Matching two coordinates at the month token}
 
-\paragraph{Models and questions.}
-We use the base Qwen2.5-0.5B and SmolLM2-360M models~\cite{qwen,smol}.
-Without demonstrations, Qwen gives the designated answer on one of eight
-number and holiday questions, and SmolLM2 on four. We selected five holiday demonstrations using clean Qwen responses. We
-added four number demonstrations and reordered two of them for SmolLM2.
-Each model then gave all eight designated answers.
-Holiday labels are benchmark conventions. Easter can fall in March.
-We report literal first-token ranks. In the original angle and wording
-experiments, rank-one correctness agrees on all 1,452 readouts with the
-released greedy scorer, which also accepts a small set of aliases.
-We transcribe incomplete tokens such as \emph{Cin} as decoded.
+\paragraph{Models and prompts.}
+We use two public base models, Qwen2.5-0.5B and SmolLM2-360M~\cite{qwen,smol}.
+Every ordered substitution between February, April, July and October
+provides one case, giving twelve cases per model. The text begins with worked
+examples for January, March, November and December. Each demonstration month
+appears once for each question. The query begins with \emph{The month of October},
+or the corresponding source month. We make the edit at its last token and
+save the attention keys and values. Each continuation gets a copy of this
+cache. The intervention ends before any continuation runs.
+The three continuations are \emph{is month number}, \emph{has a major US
+holiday called} and \emph{is followed by}.
+The unedited cached and uninterrupted runs agree on their logits to numerical
+tolerance. \studyfile{scripts/shared_prefix.py}{Prompts, tokenization and cache checks}.
 
-The final-token experiment uses month directions fitted independently
-for each model and block by a Jacobian lens. Their span defines the
-\emph{month plane}. Earlier interventions stay fixed while we vary the
-last correction within that plane. Section~\ref{sec:geometry} specifies
-the coordinates and the edited blocks. In an earlier SmolLM2 run at strength
-3, ending the July$\to$February edit at block 27 gave \emph{two / Valentine}.
-Including block 28 gave \emph{two / February}. A sweep on all twelve
-ordered pairs informed our choice of six pairs and a final component for
-each. With two models and two preceding-block settings, this gives
-24 distinct conditions, each tested at half and full final gain.
 
-\begin{figure}[!htb]\centering
-\stateDiagram
-\caption{A fitted correction at either gain creates no new jointly correct
-answers in these 24 conditions. The bottom comparison follows the seven
-gain rows where a correct holiday is lost. Two of the seven rows share one omission baseline. \studyfile{results/final-edit-controls.csv}{All 48 gain rows}.
-\studyfile{results/figure-3-repair-angles.csv}{All twelve angles for each loss}.}
-\label{fig:states}
-\end{figure}
 
-With the final correction omitted, ten of 24 conditions give both target
-answers. The fitted direction preserves nine at half gain and four at full
-gain (Figure~\ref{fig:states}). We rotate the \emph{added displacement} in an
-orthonormal basis spanning $U$, keeping its length fixed. The angle is
-imposed by the experiment. Engels et al.~\cite{engels} instead examined
-learned circular calendar features. Vu and Nguyen~\cite{angular} rotate a
-state projection. Equal displacement length also leaves the resulting
-state norm free to vary~\cite{apar,park}.
+\paragraph{Where the two directions come from.}
+The Jacobian lens estimates how a residual-stream activation affects output
+token scores on average~\cite{gurnee}. For each model we fit unit directions for
+the month-name tokens on 32 WikiText-2 passages, independently of the question
+prompts~\cite{merity}. The implementation differentiates the final
+pre-normalization residual projected onto each month's output vector and
+accumulates gradients over positions 16--62 of 64-token passages. We patch
+the output of zero-indexed block 9 in Qwen and block 12 in SmolLM2, the first
+blocks in our earlier intervention bands. Only later blocks can write the
+change into the prefix cache. Specifying the site matters for interpreting
+what a patch can accomplish~\cite{patchscopes,zhang}.
 
-Across the seven holiday-loss rows, 24 of 84 tested angles preserve both
-targets. Halving the fitted displacement works in five of the six full-gain
-losses. An equal-length displacement in a random plane orthogonal to $U$
-works in 24 of 28 trials. The four random planes used the same seeds across settings.
-These comparisons test whether the earlier correct answers survive a
-perturbation. A different result emerges in the 14 conditions where they
-were not both correct initially. Across their two gains, 11/336 in-plane
-rotations made both answers correct, distributed over four conditions.
-None of 112 sampled off-plane displacements did so. The grids and random
-controls have different search budgets. Several angles can succeed on one condition.
+\paragraph{Which coordinates does an edit copy?}
+Let $h_s,h_t$ be the clean source and target residuals at this site, and
+$\Delta=h_t-h_s$ their difference. The columns of $U=[u_s,u_t]$ are the two
+fitted directions. They need not be perpendicular. We read the coordinates
+as $c(h)=U^+h$, using the Moore--Penrose pseudoinverse, and let $P=UU^+$
+be the orthogonal projection onto their span. In exact arithmetic,
+\[
+ c(h_s+P\Delta)=c(h_t),\qquad c\bigl(h_s+(I-P)\Delta\bigr)=c(h_s).
+\]
+These identities follow from $U^+P=U^+$. The first patch copies the natural
+target's coordinates, which can differ from interchanging the two source
+coordinates. The second patch changes the residual while leaving those
+coordinates at their source values. The implementation computes both changes
+in float64 and writes the edited state in float32.
+\studyfile{scripts/shared_prefix.py}{Projection and hook implementation}.
+The identities apply at this block and token. Subsequent blocks can change
+either coordinate.
 
-\section{What is left when the month name is excluded?}
+\section{What each component transfers}
 
-We used the saved scores to remove one candidate from the next-token ranking:
-the leading-space, title-case token for the target month. All other scores
-retain their order. This gives a direct test of whether the month token
-alone separates a designated answer from first place~\cite{zhang}.
-In six of the seven fitted holiday losses the target month won and the
-holiday ranked second. Excluding the month left no strictly higher token.
-The exception was Qwen's July$\to$October swap, where \emph{Independence}
-won, \emph{Halloween} ranked second and \emph{October} ranked 311th.
-
-Would the same account explain a failed computation of the \emph{next}
-month? Unedited SmolLM2 gives the correct successor for all four months.
-We examine 144 positive-strength settings per schedule (twelve ordered
-pairs, twelve positive doses). With the final query token edited, early
-blocks use strength 2 and the last four vary. In the whole-query control
-the strength varies uniformly across the band. These schedules differ in
-both position and dose distribution.
-
-\begin{table}[!htb]\centering
-\begin{tabular}{lrrrr}\toprule
-& Target month wins & \multicolumn{3}{c}{Winner after excluding that month}\\
-\cmidrule(lr){3-5}
-Edit schedule & (of 144) & Target successor & Source successor & Other\\
-\midrule
-Final query token & 69 & 6 & 39 & 24\\
-Whole query       & 65 & 23 & 32 & 10\\
-\bottomrule\end{tabular}
-\caption{SmolLM2's next-month answers. The target successor never won before
-exclusion. The last three columns partition only those trials where the
-target month itself won. Successor records retain the top five tokens.
-They suffice to identify the new winner in every row shown.
-\studyfile{results/competitor-controls.csv}{Ranks, eligible trials and controls}.}
-\label{tab:exclude}\end{table}
-
-For the final-token schedule the target successor surfaced in only six of
-69 month-name wins. In 39 the new winner was the successor to the month
-still written in the prompt. The contrast with six of seven holiday losses
-must be interpreted in light of the different tasks, schedules and selection criteria.
-Removing an output candidate exposes the order of the other logits. It
-does not change a hidden state or run the model again.
-
-\section{Apply the edit before revealing the question}
-
-A limitation of the late-edit experiment is timing. The state being edited
-already contains the question, so \emph{four} and \emph{Easter} can change
-through different question-specific pathways. We therefore put the month first and asked the question afterward. All three
-questions branch from the same edited prefix. This tests whether one
-activation can supply the argument to several downstream computations~\cite{geiger}. Related work has used
-activation exchanges to study how models bind entities to attributes in
-context~\cite{feng}.
-
-\begin{figure}[!htb]\centering
-\branchDiagram
-\caption{One edited prefix serves three continuations. We save its attention
-keys and values, then remove the intervention hooks before any question runs.
-The lower panel shows how the change between the two natural activations
-splits into an in-plane and an orthogonal component at the same site.
-For Qwen's October$\to$July swap, the projection is 17\% of the full displacement length.
-\studyfile{scripts/shared_prefix.py}{Full prompts and model runner}.}
-\label{fig:branch}
-\end{figure}
-
-All prompts start with demonstrations for January, March, November and
-December. Each of those months appears once per question. The test prefix
-ends \emph{The month of October} or one of the other three evaluation months.
-Only the month token differs between source and target prefixes. We fixed the template, sites and strengths for the first six arms before
-observing their results.
-We checked that branching from the unedited prefix reproduces the logits
-from reading each complete prompt in one pass.
-
-\paragraph{A natural activation as a comparison.}
-At the first block in the original edit band (9 in Qwen, 12 in SmolLM2),
-let $h_s$ and $h_t$ be the month-token residuals for the clean source and
-target prefixes. We add $\Delta=h_t-h_s$ to the source at that site. The
-model then completes the source forward pass, leaving the earlier blocks'
-cached information intact. At the same site we separately add $P\Delta$ and $(I-P)\Delta$. Here $P=UU^+$
-projects onto the plane spanned by the two fitted directions, the columns of $U$.
-These components need not have equal lengths. We also run the original
-coordinate swap at strength 2, either at that one block or throughout
-the original band. All interventions end before the question. The late-edit and prefix experiments differ in both prompt and site. Within
-the prefix experiment the single-block interventions share a site and prompt.
+\paragraph{Reference answers.}
+We score the first token of the expected answer. A comparison is
+\emph{clean-eligible} when both unedited prefixes produce their own designated
+answers to that question. All 24 number and 24 successor comparisons qualify.
+Only eight holiday comparisons qualify. Qwen answers July and October correctly,
+and SmolLM2 also answers February correctly. Neither model gives \emph{Easter}
+for April in this template. The labels follow the benchmark's US conventions,
+including an April association for a holiday that can fall in March.
+The 56 eligible readouts reuse 24 model--swap prefixes. We report counts on these prompts without treating directions or questions as independent draws.
 
 \begin{table}[!htb]\centering\small
-\begin{tabular}{lccc@{\hskip 15pt}ccc}\toprule
+\begin{tabular}{lccc@{\hskip 14pt}ccc}\toprule
  & \multicolumn{3}{c}{Qwen2.5-0.5B} & \multicolumn{3}{c}{SmolLM2-360M}\\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Prefix intervention & Number & Holiday & Next & Number & Holiday & Next\\
+Change to the common prefix & Number & Holiday & Next & Number & Holiday & Next\\
 \midrule
 \input{tables/prefix-rows.tex}\end{tabular}
-\caption{Target first-token wins among ordered pairs for which the unedited
-source and target prompts each give their own designated answer to that
-question. All twelve ordered pairs were run on each model, including the
-ineligible ones. The last three rows control edit length. The random row
-pools four draws per pair.
-\studyfile{data/shared-prefix.csv}{Every pair, winner and rank}.
-\studyfile{results/shared-prefix.csv}{Counts with and without the clean filter}.}
-\label{tab:prefix}\end{table}
+\caption{Target-answer wins among clean-eligible pairs. The first six rows
+use the original interventions. The length controls below the rule were
+added after those results. The random row pools four seeded directions per
+pair. \studyfile{results/shared-prefix.csv}{Eligible and unconditional counts}.}
+\label{tab:original}\end{table}
 
-Both models answer every clean number and successor question correctly.
-The holiday template is harder. Qwen gives the designated holidays for
-July and October. SmolLM2 gives those two and February. Neither model gives
-Easter for clean April in this format. We therefore have 24 eligible
-number comparisons, 24 successor comparisons and eight holiday comparisons,
-counting each ordered pair once per model and function.
+The complete transplant reproduced the unedited target's winning token in
+72/72 comparisons and gave the designated token in 63/72. On the eight
+model--swap pairs where all three questions qualified, the full donor got
+all three right in eight, the complement in seven, and the projection in
+none. For the complementary patch, the expected token ranked second on both
+eligible misses. In addition to \emph{Labor} in Figure~\ref{fig:case}, Qwen
+answered \emph{eight} instead of \emph{ten} for February$\to$October.
+\studyfile{data/shared-prefix.csv}{Winners and vocabulary ranks}.
 
-The natural donor patch reproduced the unedited target prompt's winning
-token in all 72 comparisons, including its wrong holiday answers. It gave
-the designated answer in all 56 clean-eligible comparisons
-(Table~\ref{tab:prefix}). Its projection in the
-month plane gave none. The complementary component gave 54 of 56.
-For Qwen's October$\to$July swap, the natural donor gave \emph{seven},
-\emph{Independence} and \emph{August}. Its in-plane component gave the
-three original October answers. The remainder gave \emph{seven},
-\emph{Labor} and \emph{August}. Its only other miss was Qwen's
-February$\to$October number, where \emph{eight} outranked \emph{ten}.
-A fitted coordinate swap on the month token
-through the full band produced two eligible target answers, one in each
-model. It never produced the target successor.
+\paragraph{Size and direction.}
+Most of the natural displacement lies outside the fitted plane. Across the
+six unordered month pairs per model, the projection ranges from 10.1\% to
+25.5\% of the donor's length. By orthogonality, the remainder retains
+96.7--99.5\% of the length. Retaining most of the effect in this large
+remainder is therefore compatible with a geometrically small perturbation
+to the donor. Scaling the projection to full donor length gave 9/56 target
+answers, comprising five of eight holidays, three of 24 numbers, and one of 24 successors.
+Shortening the remainder to the original projection length gave 1/56, and
+four donor-length random directions outside the plane gave 2/224.
+The fitted strength-two coordinate swap applied throughout the original band
+also gave 2/56 (Table~\ref{tab:original}). These interventions test specific
+vectors. They do not search for the best possible edit within the plane.
 
-The clean filter admits all three questions for eight model--swap pairs.
-The full donor patch got all three right in all eight. The complementary
-component did so in seven. Neither the in-plane component nor either
-coordinate-swap rule did so in any of the eight.
+\paragraph{Movement below first place.}
+For an ordered pair we take the logit of the target's designated answer minus
+the logit of the source's designated answer. A shift toward the target need
+not change the winner. The projection raised this difference in 69/72
+readouts and left the source prompt's winning token in place in 67/72.
+On all 72 readouts the full donor's margin was within 0.11 logits of the
+actual clean target in root-mean-square error. The error was 0.76 for the
+remainder and 11.13 for the projection. We recover the clean target margin
+from the reverse ordered pair by changing its sign. This compares two
+specific token scores, allowing for a third token to win.
+\studyfile{results/prefix-margins.csv}{Paired natural and intervention margins}.
+The two components' score changes also predict some of the full change. If
+they added exactly, the full margin would be $m_P+m_C-m_s$, where $m_C$ is
+the margin after the complementary patch. Across all 72 comparisons this
+estimate had RMSE 0.50 logits against the measured full donor, versus 0.73
+for $m_C$ alone. This is a retrospective check at the measured displacements.
 
-How much of this difference comes from the sizes of the two components?
-Across the six unordered month pairs in each model, the in-plane component
-was only 17--26\% of the full donor length in Qwen and 10--24\% in SmolLM2.
-We therefore added length controls after examining the original six arms.
-Stretching the in-plane component to the full donor length raised its
-score to 9/56, including five of the eight eligible holiday comparisons.
-Shortening the remainder to the original in-plane length reduced its score
-to 1/56. Four seeded random directions outside the plane, each scaled to
-the full donor length, gave two target answers in 224 trials. The donor
-component outside the plane thus depends on both its direction and its magnitude
-for the transfer seen here.
+\section{Can the same edit name the month and supply its attributes?}
 
-\section{How the size of a late edit changes the scores}
-\label{sec:geometry}
+We added a direct naming continuation, \emph{is named}, to the number,
+holiday and successor continuations. We also ran the experiment on a second
+way of presenting the month. One prefix ends \emph{The month of October},
+the other \emph{The month abbreviated as Oct}. Both ask for the full name
+on the naming branch. The four full names and their abbreviations use distinct
+single cue tokens in both models. In each format all four question types
+appear in the demonstrations. Adding naming examples changes even the
+full-name prefix from the first experiment. We therefore rerun its controls
+on the new prompts. \studyfile{scripts/prefix_transfer.py}{All templates and interventions}.
 
-\paragraph{From fitted coordinates to a displacement.}
-Following Gurnee et al.~\cite[\S2.1]{gurnee}, we fit the directions using
-the gradient of the final pre-normalization residual projected on the
-month token's output vector. We sum gradients over positions 16--62 of
-32 WikiText-2 passages, truncated to 64 tokens, and normalize~\cite{merity}.
-The fit sees neither task's answer labels.
-Let $U=[u_s,u_t]$ contain the source and target directions and
-$c=U^+r$ be the coordinates of the clean state $r$ (the pseudoinverse
-accounts for nonorthogonality). With $d=c_s-c_t$, the requested coordinates are
-\[
- (c_s-ad,\ c_t+bd),\qquad
- \text{requested gap}=(1-a-b)d .
-\]
-Thus $a=b=1$ exchanges the coordinates. Both $2/2$ and $2.25/1.75$ request
-a gap of $-3d$ and differ in the mean of the two coordinates. We correct
-from each block's \emph{live} coordinates toward its clean-derived target.
-These gain settings deliberately exceed an exact interchange.
+\begin{figure}[!htb]\centering
+\transferBranchDiagram
+\caption{One abbreviation prefix supports four questions. A within-format
+transplant uses two abbreviated cues to measure the displacement. The
+cross-format intervention imports the change from two full-name cues at
+the same block. Each run changes the recipient once, before copying the
+cache for the four continuations. The experiment also reverses the formats.
+\studyfile{data/prefix-transfer.csv}{Cue positions, token IDs and output ranks}.}
+\label{fig:transfer}\end{figure}
 
-For the angle experiment, each edit affects only the final question token,
-over blocks 9--21 in Qwen and 12--28 in SmolLM2 (zero-based). All earlier
-blocks in the band use $2/2$ except the penultimate edited block, which
-takes $2/2$ or $2.25/1.75$. For four of the selected pairs, the last block
-receives only the correction to the mean of the two coordinates. The other two pairs receive only the change in their difference. Full gain applies
-the entire selected component. These changes point along $u_s+u_t$ and
-$u_s-u_t$, respectively, which are perpendicular because both directions
-have unit length. We rotate in the orthonormal basis obtained by QR
-factorization of $U$ in source--target order.
+\paragraph{Two ways to use the other format.}
+First, we measure the complete target-minus-source displacement in the other
+format and add it unchanged to the recipient. This requires no target
+activation in the recipient format. Second, we fit a rank-two plane by
+principal component analysis (PCA) of the four centered natural cue states
+in the other format. We project the recipient's natural donor displacement
+into that plane. This test uses the recipient target to construct the edit;
+only the basis comes from the other format. With four centered states their
+rank is at most three. The basis therefore has a clear source of variation,
+month identity in a particular context. The lens and PCA bases use no task
+answer scores for fitting. We include a seed-fixed random rank-two plane.
+These planes have equal dimension; their projected displacements can have
+different lengths.
+
+\begin{table}[!htb]\centering\small
+\begin{tabular}{lccccc}\toprule
+Change to the prefix & Name & Number & Holiday & Next & All four\\
+\midrule
+\input{tables/cue-rows.tex}\end{tabular}
+\caption{Full-name and abbreviation prompts pooled across both models. Each of
+the first four columns counts \emph{questions} for which both unedited endpoints
+are correct. The last counts \emph{prefixes} for which that holds on all four
+questions. A win there requires all four correct answers from the same edit.
+\studyfile{results/prefix-transfer.csv}{Per-model, per-format and matched-pair counts}.}
+\label{tab:cues}\end{table}
+
+\paragraph{Naming and using a month on the same prefix.}
+Both clean formats gave the correct full name for every evaluation month.
+The within-format donor copied the winning name in all 48 cases and gave
+both name and successor on all 38 prefixes eligible for both. The
+cross-format change also gave the name on all 48, but gave both answers on
+only 33 of those 38. In Qwen, measuring the change from \emph{Jul} to
+\emph{Oct} and adding it at the end of \emph{The month of July} made the
+model name \emph{October}. Its other answers were \emph{eight}, \emph{Labor}
+and \emph{September}. The expected \emph{ten}, \emph{Halloween} and
+\emph{November} each ranked second. Both unedited endpoints had given their
+own designated answers on all four questions. Across the 14 prefixes where
+this was true, the within-format donor got all four right on 13, the
+cross-format change on five. The within-format miss was Qwen's July$\to$February
+holiday, answered \emph{Presidents}. Thus even the whole-residual patch need
+not recover the clean target output.
+
+\paragraph{Changing the basis.}
+At its natural length the lens projection produced no eligible target
+answers, including the 48 requests to name the month. We checked the
+coordinates of the actual float32 state written by the hook. Across the
+two native component edits, the maximum absolute discrepancy from the
+intended target or source coordinate was $1.51\times10^{-6}$.
+At full donor length the lens projection got three names and three
+successors right, on six different prefixes in the 38 eligible for both
+(Figure~\ref{fig:paired}). The unscaled complementary change transferred
+the name and successor together on all 38.
+
+\begin{figure}[!htb]\centering
+\pairedOutcomeDiagram
+\caption{Naming and successor on the same 38 edited prefixes. Read across one
+row to see whether the edit changes both answers or just one. At full donor
+length, the lens projection changes the name on three prefixes and the
+successor on three others. \studyfile{results/prefix-transfer.csv}{Paired branch outcomes}.}
+\label{fig:paired}\end{figure}
+
+The rank-two PCA projection produced 27/48 target names, 21/38 eligible
+successors, and both on 19/38. The random rank-two projection produced none.
+Across the 24 model, format and unordered-pair combinations, the median
+fraction of the squared natural displacement retained was 51.2\% for the
+PCA plane, 2.9\% for the fitted lens plane and 0.14\% for the random plane.
+This compares equal-dimensional subspaces at their native projection lengths.
+It leaves the orientation and retained magnitude coupled.
+\studyfile{data/prefix-transfer.csv}{Projection lengths and coordinate checks}.
+
+Holiday eligibility changed substantially with the cue and demonstrations.
+Qwen had six eligible holiday pairs on the new full-name prompt and none
+on abbreviations. SmolLM2 had six and twelve. The pooled holiday result
+therefore gives the two formats different weights. For 14 model--swap pairs, both formats supported naming and successor. The
+cross-format change gave both answers in \emph{both} transfer directions on
+11 of those 14. No model--swap pair met the clean criterion for all four
+questions in both formats.
+\studyfile{results/prefix-transfer.csv}{Format-specific denominators and joint outcomes}.
+
+\section{When the question comes first}
+
+Our earlier experiments edited the final question token after the model had
+read the question. They motivate the distinction between producing a month
+name and supplying it to a computation. They use different demonstrations,
+sites and edit schedules from the shared-prefix experiment. We cannot isolate
+the effect of question timing by comparing their success rates.
+
+\paragraph{A month can outrank its holiday.}
+In Claude Sonnet 4.5, Gurnee et al. found that doubling swap strength raised
+the target-month number score from 1/12 to 11/12 but lowered holidays from
+12/12 to 6/12. These marginal counts imply that four to six directions gained
+the number and lost the holiday. Jointly correct directions also rose, from
+one to five or six~\cite[Fig.~19 and App.~A.13]{gurnee}.
+\studyfile{results/table-1-month-counts.csv}{All four Claude scores}.
+In our Qwen October$\to$April example, editing blocks 9--20 makes the model
+answer \emph{four} and \emph{Easter}. Adding the fitted final correction at
+block 21 preserves \emph{four} but puts \emph{April} ahead of \emph{Easter}.
+\studyfile{results/protocol-october-april.csv}{Exact questions and outputs}.
+
+Across 48 fitted holiday settings (24 conditions at two gains), the designated
+token won in 19. The target month's name won in 16. Excluding that one token
+from the saved ranking left the expected holiday at rank one in 15 of those
+16, including six of the seven cases where adding the last correction had
+lost a previously correct holiday. With final-token edits, SmolLM2 gave the
+target month itself on 69 of 144 positive-dose successor trials. Removing
+it exposed the target's successor in only six of the 69 and the source's
+successor in 39. Rank one permits ties. This analysis changes the set of
+candidate output tokens without rerunning the model.
+\studyfile{results/competitor-controls.csv}{Full ranking analysis and whole-query control}.
 
 \begin{center}
 \begin{minipage}{\linewidth}\centering
 \interventionDiagram
-\captionof{protocol}{Qwen, October$\to$April. State $h$ already contains the
-holiday question. All three arrows have length 16.19 in this prompt. On the
-number prompt, the corresponding arrows have length 10.26. Specifying the
-site and subsequent computation follows Patchscopes~\cite{patchscopes}.
-\studyfile{src/month_swap/replay.py}{Intervention code}.}
+\captionof{protocol}{Late intervention in Qwen. The two questions have separate
+states and separate edits. The three holiday displacements have equal length,
+16.19. Their endpoints can have different norms. Unlike learned circular
+calendar features~\cite{engels}, these angles are imposed. Related steering
+methods rotate a state projection or vary the state's radius~\cite{angular,apar}.
+\studyfile{results/table-2-october-april.csv}{All twelve angles}.}
 \end{minipage}
 \end{center}
 
+In the seven cases that lost the holiday, one or more in-plane rotations
+preserved both earlier correct answers. Four random off-plane directions
+per case also preserved both in 24/28 trials. Across the 14 conditions
+where omission missed a target, the in-plane grid instead gave 11 successes
+in 336 trials, spanning four conditions. The random off-plane edits gave
+none in 112 trials. These grids have different search budgets.
+\studyfile{results/final-edit-controls.csv}{Omission, gains and random controls}.
 
-
-If a logit difference $m$ is locally affine at $h$, what should happen when
-we halve the edit? A rotated displacement is $g(v\cos\theta+w\sin\theta)$
-for perpendicular vectors $v,w$ of equal length and gain $g$. Applying an
-affine readout gives
-\[
- m(g,\theta) = m_{\rm omit} + g(A\cos\theta+B\sin\theta).
-\]
-Here $m$ is the target-month logit minus the designated answer logit
-for one prompt. This is a local prediction about two output scores.
-Hernandez et al.~\cite{hernandez} investigated a related affine approximation
-for relation decoding.
-
-We estimated $A=(m_{1,0}-m_{1,180})/2$ and $B=(m_{1,90}-m_{1,270})/2$
-from four full-gain measurements in degrees. The intercept is the independently
-measured omission score. We then predicted \emph{all twelve} angles at half
-gain without fitting any half-gain scores. Across 576 predictions (24 conditions,
-two prompts, twelve angles), squared error fell from 3,642.47 for the omission
-prediction alone to 104.47, a 97.1\% reduction. The root-mean-square error
-was 0.43 logits. Every one of the 48 prompt-specific curves improved on
-omission. The largest error, 2.96 logits, occurred for SmolLM2's April$\to$July
-number prompt at $150^\circ$. The earlier within-gain interpolation is also
-available. \studyfile{results/angle-margin-predictions.csv}{Within-gain fit and held-out angles}.
-
-\begin{figure}[!htb]\centering
-\gainDiagram
-\caption{Qwen's October$\to$April holiday prompt. Four full-gain scores
-and the omission score predict the curve. The circles are measurements at
-half gain, all held out. Positive values favor \emph{April} over \emph{Easter}.
-Other tokens can beat them both. \studyfile{results/gain-predictions.csv}{All predictions and observations}.}
-\label{fig:gain}\end{figure}
-
-At full gain, \emph{four} wins at all twelve angles in this example, yet
-$\ell(\mathrm{April})-\ell(\mathrm{four})$ ranges from $-25.92$ to $-2.63$.
-On the holiday prompt at $240^\circ$, \emph{Easter} beats \emph{April}
-by 16.88 logits but ranks seventh. The winning token is \emph{Cin}.
-Predicting which token wins requires accounting for those other competitors.
-
-\paragraph{Changing the question.}
-We chose the successful angle nearest the fitted direction on the original
-questions, at the largest tested gain that showed an omission-to-fitted
-holiday loss. We then reused that angle and its mirror at both gains under
-two paraphrases with unchanged demonstrations and final query tokens.
-The chosen angle gave both target answers on \emph{both} paraphrases in
-4/7 original loss rows, compared with 5/7 for omission and 0/7 for the
-mirror. It added one success where omission failed and lost two where
-omission worked. Among the five rows where the original failure recurred
-under both wordings, the chosen angle succeeded in three.
-\studyfile{results/table-3-wording-transfer.csv}{Matched answers and selection wordings}.
+Rotating the edit also changes the relative scores of month and answer tokens.
+If the margin $m$ is locally affine in the displacement, a circular sweep
+at gain $g$ gives $m(g,\theta)=m_{\rm omit}+g(A\cos\theta+B\sin\theta)$.
+Using omission and four full-gain cardinal angles to predict twelve half-gain
+angles reduced squared error by 97.1\% against omission alone (RMSE 0.43
+logits on 576 measurements). This tests a local approximation of two scores
+across gains~\cite{hernandez}. In the worked example, Easter can outrank
+April by 16.88 logits yet finish seventh overall.
+\studyfile{results/gain-predictions.csv}{Predictions and observations}.
+\studyfile{results/table-3-wording-transfer.csv}{Rewording tests}.
+A second SmolLM2 example shows why the individual answers matter. Weakening
+the February$\to$July edit recovered \emph{Independence} and changed
+\emph{summer} to \emph{winter}. Both settings scored two of four.
+\studyfile{results/figure-5-four-answers.csv}{All four answers}.
 
 \section{Discussion}
 
-When a late edit displaces a correct holiday, the expected token usually
-ranks just below the target month. On the successor task, dropping the
-target month more often exposes the original month's successor. A natural
-activation transplant before the question gives a third outcome. The same
-edited prefix supplies the target number, holiday and successor together
-in every pair where both clean prompts support all three questions.
+The October example distinguishes two observable outcomes of a single edit.
+Qwen could supply the target name yet gave three different answers to
+questions about that name. The native two-coordinate lens edit showed a
+different failure. It did not produce even the target name. Matching two
+coordinates at the cue token gives no guarantee that the subsequent computation
+can use them. Gurnee et al.'s workspace claim specifically concerns internal
+representations of \emph{unspoken} concepts. Our test starts at a token that
+explicitly names the entity~\cite{gurnee}.
+Corresponding full-name and abbreviated donor changes already point in
+similar directions (cosines 0.74--0.86). Both cues identify the same four
+familiar English months. The stem, demonstrations and absolute cue position
+change together. Transfer to an unrelated description such as a date rule
+remains an open question.
+A natural residual at the month position could carry a token identity, a
+collection of associated attributes, or information that later layers use
+to retrieve those attributes. Geva et al.~\cite{geva} traced how subject
+positions acquire attributes before relation-specific retrieval, while
+Meng et al.~\cite{meng} localized a causal contribution to factual recall
+at subject tokens. Feng and Steinhardt~\cite{feng} used exchanges between
+contexts to test a mechanism for binding entities and attributes. Our prompts
+repeat the question types in their demonstrations, so the model can prepare
+several answers before seeing which one will be requested.
 
-At full donor length the in-plane component recovered five of eight
-eligible holidays but only one of 24 successors. A single month token
-distinguishes the donor from the source. Its residual can carry lexical
-identity as well as calendar information, and a component outside the
-lens plane at one block can affect that plane downstream. Testing
-different ways of naming the same month would help distinguish these accounts.
-
-A score for several questions can still conceal a change in which questions
-the model answers. Weakening the late February$\to$July edit in SmolLM2
-preserved \emph{seven}, recovered \emph{Independence}, and changed the
-season from \emph{summer} to \emph{winter}. Both settings scored two of
-four. On new months, only November$\leftrightarrow$December passed both
-models' original clean checks. Neither of two fixed-strength comparisons
-reproduced a shared split there. Those tests used different strengths and
-prompt formats from the new prefix experiment.
-\studyfile{results/figure-5-four-answers.csv}{Four-function case}.
-\studyfile{docs/evidence.md}{New-month tests and scope}.
-
-Our tests cover two small base models, four months and a few English questions.
-A successful patch can recruit a pathway the model rarely uses~\cite{makelov}.
-Tang found that swaps in other models can act through answer-token
-Jacobian-lens directions~\cite{tang}. Excluding an output token in our
-analysis leaves those directions intact.
+The causal question here is whether one intervention supports several
+continuations~\cite{geiger}. RAVEL evaluates whether changing a chosen
+attribute preserves other recipient attributes~\cite{ravel}. Both objectives
+reward predictable interventions, but their success criteria differ.
+A successful subspace patch can recruit pathways the model rarely uses
+in ordinary inference~\cite{makelov}. Tang found that Jacobian-lens swaps can
+also act through answer-token directions in other models~\cite{tang}.
+Our results locate a limitation of the two fitted coordinates at a
+single tested site. At that site, writing the target coordinates was
+insufficient even to name the target. Importing a natural change from a
+different cue often transferred both name and attributes. The examples
+where the name transferred alone give a way to tell those outcomes apart.
 
 \paragraph{Data and reproduction.}
-The \studyfile{results/month-angles.csv}{726 paired angle and wording records}
-and \studyfile{REPRODUCE.md}{CPU and archive commands} accompany
-\href{https://github.com/wcook04/month-swap-study/releases/tag/v0.1.4}{release v0.1.4}.
-Each result above links to the rows used to compute it.
-
+The \studyfile{results/README.md}{figure and table index} links each result
+to individual measurements. The \studyfile{REPRODUCE.md}{reproduction guide}
+gives the archive checks and the CPU commands for both models.
 \begingroup\small
 \input{references.tex}
 \endgroup

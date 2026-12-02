@@ -2,10 +2,10 @@
 
 ## Start from the published paper
 
-Clone release `v0.1.4` and run the commands from its root. Use Python 3.12 for the full CPU replay.
+Clone release `v0.1.5` and run the commands from its root. Use Python 3.12 for the full CPU replay.
 
 ```sh
-git clone --branch v0.1.4 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.5 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate
@@ -24,6 +24,8 @@ python scripts/competitor_controls.py --check
 python scripts/gain_predictions.py --check
 python scripts/shared_prefix.py
 python scripts/shared_prefix.py --check
+python scripts/prefix_margins.py --check
+python scripts/prefix_transfer.py --check
 ```
 
 The competitor check reconstructs the effect of dropping one token from the archived ranking. It reports six of seven fitted holiday losses with no higher-ranked token after exclusion, then breaks down the successor results by schedule and dose. The gain check predicts the half-gain margin from the omitted state and four full-gain measurements. It reports 576 held-out margins and a pooled error of about 0.43 logits. The shared-prefix report reads the [864 raw records](data/shared-prefix.csv) and counts target-token wins where both the clean source and clean target prompts pass. The check verifies the [saved summary](results/shared-prefix.csv).
@@ -58,7 +60,16 @@ python -m pip install '.[replay]'
 month-swap fetch-models --scratch-dir .cache/models
 ```
 
-### Edit the shared prefix
+### Compare full month names and abbreviations
+
+```sh
+python scripts/prefix_transfer.py --run --fetch --scratch-dir .cache/models --cache-dir .cache/evidence --output build/transfer.csv
+python scripts/prefix_transfer.py --compare build/transfer.csv
+```
+
+The runner fits the full-name lens directions, runs all 12 ordered pairs in both formats on each model, and branches each edited prefix into four questions. It records the actual post-cast coordinate error for the in-plane and complementary patches, clean winner IDs, token ranks, direction lengths and margins. Within-format and cross-format transplants use the same recipient. The PCA basis uses the four natural month states from the other format. Compare the saved raw CSV byte for byte with `cmp build/transfer.csv data/prefix-transfer.csv` on the matching CPU stack. [Measurements](data/prefix-transfer.csv) · [Summary](results/prefix-transfer.csv)
+
+### Reproduce the original three-question prefix
 
 ```sh
 python scripts/shared_prefix.py --run --scratch-dir .cache/models --cache-dir .cache/evidence --fetch \
