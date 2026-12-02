@@ -6,6 +6,7 @@ import json
 from math import cos, isclose, radians, sin
 from pathlib import Path
 
+from .circuit_diff import audit_circuit_diff
 from .fact_control import audit_fact_control
 from .published import rebuild
 from .reproduce import reproduce
@@ -404,6 +405,8 @@ def main():
     run.add_argument("--model", choices=("all", "qwen05", "smol360"), default="all")
     run.add_argument("--fetch", action="store_true")
     run.add_argument("--refit-angles", action="store_true", help="Also remeasure the discovery sweep before rewording.")
+    circuit = commands.add_parser("circuit-diff", help="Recheck both answer ratios in the published dose table.")
+    circuit.add_argument("--data-dir", type=Path, default=Path("data"))
     facts = commands.add_parser("fact-control", help="Audit archived factual-swap vectors and outcomes.")
     facts.add_argument("--case", dest="fact_case")
     facts.add_argument("--data-dir", type=Path, default=Path("data"))
@@ -422,6 +425,8 @@ def main():
                 print(f"Verified {args.check}")
             else:
                 atomic_write(args.output, raw)
+        elif args.command == "circuit-diff":
+            print(json.dumps(audit_circuit_diff(args.data_dir), indent=2))
         elif args.command == "fact-control":
             print(json.dumps(audit_fact_control(args.data_dir, args.fact_case), indent=2))
         elif args.command == "case":

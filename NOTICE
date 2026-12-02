@@ -40,3 +40,34 @@ vectors and readouts are from our Qwen to SmolLM2 CPU experiments.
   https://rome.baulab.info/
 The first-order control is motivated by Angela Tang's answer-direction analysis.
   https://www.lesswrong.com/posts/t5XkmebFK5jibQyek/the-j-lens-intermediate-swap-acts-partly-through-the-answer
+
+data/circuit-diff-doses.csv is an unmodified copy of bands_pooled.csv from the
+Circuit-Diff paper data by Edward G. Friedman and Xiangchen Song, licensed
+under Creative Commons Attribution 4.0 International. The selection and paired
+counts in paper/circuit-diff.md are Will Cook's reanalysis.
+  Paper: https://arxiv.org/abs/2609.23892v1
+  Data: https://huggingface.co/datasets/edwardF8/Circuit-Diff-paper-data/blob/a204fe9bd9b7a927c94ca0b4fd49163fb4ac1637/tables/score-ablation/bands_pooled.csv
+  License: https://creativecommons.org/licenses/by/4.0/
+
+Parfenov software notice:
+MIT License
+
+Copyright (c) 2026 Sergei Parfenov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

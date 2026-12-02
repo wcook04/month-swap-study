@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
+from month_swap.circuit_diff import audit_circuit_diff
 from month_swap.fact_control import audit_fact_control
 from month_swap.report import inspect_case, load, summarize, validate_norm
 from month_swap.reproduce import TRANSFER, compare_panel
@@ -170,6 +171,16 @@ class EvidenceTest(TestCase):
         points = self.report["open_models"]["october_to_april"][0]["points"]
         with self.assertRaisesRegex(ValueError, "Recorded|Measured"):
             validate_norm(points[3], points[0], 0)
+
+    def test_circuit_diff_paired_doses_and_exception(self):
+        result = audit_circuit_diff(ROOT / "data")
+        self.assertEqual((result["rows"], result["edits"]), (6216, 12))
+        self.assertEqual((result["top_configurations"], result["qualifying_top_configurations"]), (432, 64))
+        for arm, expected in ((1, 62), (2, 10), (3, 43)):
+            self.assertEqual(result["top_doses_by_arm"][arm],
+                             {"primary_recovered": expected, "other_opposed": expected})
+        witness, = result["joint_recoveries_all_kinds"]
+        self.assertEqual((witness["csv_line"], witness["edit_id"], witness["kind"]), (3262, "cf3492", "random"))
 
     def test_layout_detects_missing_routes_and_misplaced_weights(self):
         spec = importlib.util.spec_from_file_location("check_layout", ROOT / "scripts/check_layout.py")

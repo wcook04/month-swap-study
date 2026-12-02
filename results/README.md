@@ -1,0 +1,17 @@
+# Case tables
+
+## Month angles
+
+[month-angles.csv](month-angles.csv) contains one row per pair of prompts. The 600 discovery rows cover 24 model/swap/background combinations, each with one omission and 12 angles at two gains. The 126 wording rows include the original wording anchors and the two paraphrases tested at the selected angles.
+
+To reproduce Table 2 visually, select `discovery`, `Qwen/Qwen2.5-0.5B`, `october-to-april`, background mask 4 and gain 1. The twelve rows give the complete sweep. The two output columns give the greedy readouts. Target rank 1 means the expected first token won. Each norm measures the injected displacement for that question.
+
+Mask 0 uses source and target strengths 2 / 2 in the preceding block. Mask 4 uses 2.25 / 1.75 there. Earlier blocks are held fixed within a sweep. Angle 0 is the fitted edit. The `omitted` row sets final gain to zero. In the transfer panel, `starting_main` and `counting_major` label the two paraphrases. The [matched-settings table](../EVIDENCE.md#match-the-same-settings-across-rewordings) identifies the frozen angles. Exact prompts and token scores are available with `month-swap case october-to-april --model qwen05`.
+
+## Factual swaps
+
+[fact-cases.csv](fact-cases.csv) contains one row for each of Parfenov’s 206 directed Qwen → SmolLM2 cases. Each intervention has two columns. A donor hit of 1 means the greedy prefix matches the full donor answer. The first-token column gives the decoded token using Python string notation so that whitespace remains visible. For a multi-token answer, the hit flag tests more than the first token.
+
+Filter `full_donor_hit` to 1 to get the 59 successful full swaps. Of these, 24 have `answer_orthogonal_donor_hit` equal to 1. The corresponding random column is zero throughout. The [companion](../paper/fact-control.md) explains how the four edits were constructed. Case IDs also index the [released vectors and outcome records](../data/fact-control.json).
+
+Both tables are generated from the SHA-256-checked archives. Run `python scripts/reader_tables.py --check` to compare the CSVs byte for byte.

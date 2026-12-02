@@ -18,6 +18,10 @@ For the separate [factual-swap control](paper/fact-control.md), run
 <code>month-swap fact-control</code>. This checks every saved vector decomposition,
 first-order prediction and case total without loading a checkpoint.
 
+For the [Circuit-Diff comparison](paper/circuit-diff.md), run `month-swap circuit-diff`. It verifies the unmodified source table against its upstream SHA-256 digest and recomputes the per-arm results. Both companion commands use saved measurements.
+
+The [reader tables](results/README.md) can be regenerated with `python scripts/reader_tables.py`. Use `--check` for a byte comparison. Run `python -m unittest discover -s tests` and `python scripts/check_layout.py` to check the release.
+
 ## Run the model intervention on CPU
 
 Python 3.12 and the recorded Torch 2.15.0, Transformers 5.24.1 and NumPy 2.5.5 versions define the replay environment. Checkpoint weights and calibration text are fetched separately. Use a local directory with space for both model weights and the environment. The runner loads float32 weights on CPU and uses four Torch threads. It checks recorded anchors. Exact logits may vary with platform and kernel.
@@ -32,7 +36,14 @@ month-swap reproduce --scratch-dir .cache/models --cache-dir .cache/evidence --f
 This verifies the answers, ranks, logit margins and applied norms for the archived wording-transfer
 conditions. It writes a new output only after both models pass. Use <code>--model qwen05</code> or
 <code>--model smol360</code> to run one model. Use <code>--refit-angles</code> to rerun the
-discovery sweep first, then select the frozen angles again and test the two paraphrases.
+discovery sweep first, then select the frozen angles again and test the two paraphrases. To run that full comparison:
+
+```sh
+month-swap reproduce --scratch-dir .cache/models --cache-dir .cache/evidence --fetch \
+  --refit-angles --output build/discovery-and-wording.json
+```
+
+Expect 300 discovery and 63 wording pairs per model, including their omission controls. The output path must be new.
 
 For other controls, <code>replay-months --help</code> lists the base run and extensions.
 Write experiments to a disposable copy of <code>data/month-replay.json</code>. An empty
@@ -45,6 +56,7 @@ Use Tectonic with a standard LaTeX bundle. The table fragments are generated dir
 
 ```sh
 python scripts/paper_tables.py
+mkdir -p build
 tectonic --outdir build paper/month-swaps.tex
 ```
 

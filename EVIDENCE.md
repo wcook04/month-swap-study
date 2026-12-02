@@ -11,6 +11,13 @@ month-swap case october-to-april --model qwen05
 month-swap report --json
 ```
 
+For a spreadsheet view, open the [paired angle rows](results/month-angles.csv).
+[Reading the columns](results/README.md#month-angles) gives the exact filters
+for this example. To check the three tables in paper order, use the [four
+published count pairs](paper/published-rows.tex) for Table 1, the twelve
+Qwen rows above for Table 2 and the [matched settings](#match-the-same-settings-across-rewordings)
+for Table 3.
+
 ## Results in order
 
 | Question | Best case or result | Where to check it |

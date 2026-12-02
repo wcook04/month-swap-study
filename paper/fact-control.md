@@ -52,6 +52,11 @@ test open.
 
 ## Recheck the archive
 
+Open the [case table](../results/fact-cases.csv) and search for
+`qwen05_to_smol360:76` to see the first token and the full-answer hit flag
+under each of the four interventions. The [column guide](../results/README.md#factual-swaps)
+shows how to recover the 24/59 comparison in a spreadsheet.
+
 ```sh
 month-swap fact-control
 month-swap fact-control --case qwen05_to_smol360:76

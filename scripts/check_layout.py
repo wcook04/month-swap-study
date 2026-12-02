@@ -9,6 +9,8 @@ REQUIRED = {
     "README.md", "REPRODUCE.md", "EVIDENCE.md", "RESEARCH-NOTES.md", "AGENTS.md", "NOTICE", "LICENSE", "CITATION.cff",
     "pyproject.toml", ".gitignore", ".gitleaks.toml", ".github/workflows/check.yml", "data/checksums.json",
     "data/published-counts.json", "data/month-replay.json", "data/fact-control.json",
+    "data/circuit-diff-doses.csv", "paper/circuit-diff.md", "src/month_swap/circuit_diff.py",
+    "results/README.md", "results/month-angles.csv", "results/fact-cases.csv", "scripts/reader_tables.py",
     "data/fact-control.f32.gz", "paper/fact-control.md", "paper/month-swaps.tex", "paper/month-swaps.pdf",
     "paper/references.tex", "paper/published-rows.tex", "paper/angle-rows.tex", "paper/transfer-rows.tex",
     "scripts/check_layout.py", "scripts/paper_tables.py", "tests/test_report.py",

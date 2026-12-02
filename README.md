@@ -1,49 +1,56 @@
 # When Month Swaps Keep the Number and Lose the Holiday
 
-A short research paper and CPU replay of the month-swap experiment in Anthropic’s *Verbalizable Representations Form a Global Workspace in Language Models*. In one Qwen experiment, twelve directions of the same-size edit all returned **four** for April’s month number, while the holiday answer changed from **April** to **Halloween**, **Cin**, and **Easter**.
+[Four-page paper (PDF)](paper/month-swaps.pdf) · [Evidence by claim](EVIDENCE.md) · [Reproduction guide](REPRODUCE.md)
 
-**[Read the paper](paper/month-swaps.pdf)** · [Inspect the evidence](EVIDENCE.md) · [Reproduce the results](REPRODUCE.md) · [Sources and credit](NOTICE) · [Research context](RESEARCH-NOTES.md)
+If a language model treats October as April, does it change **both** the month number and the holiday? Gurnee et al. introduced the Jacobian lens and tested month swaps in Claude. We use their published counts to bound how often the two answers diverged. We then change the direction of the final edit in Qwen2.5-0.5B and SmolLM2-360M and record what each model actually says. [Original experiment, Figure 19](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary)
+
+## One swap, two questions
+
+In Qwen’s October → April swap, the target answers are **four** and **Easter**. Earlier edits stay fixed. Within each question, the last edit has the same length at every angle. These are all twelve angles tested at full gain with the preceding block set to 2.25 / 1.75.
+
+| Angle of the last edit | Month-number output | Holiday output |
+| --- | --- | --- |
+| 0°, 30°, 60°, 90°, 120° | four | April |
+| 150°, 180°, 210° | four | Halloween |
+| 240°, 270°, 300° | four | Cin |
+| 330° | four | Easter |
+
+“Cin” is the model’s recorded output. The [726 paired measurements](results/month-angles.csv) include incorrect answers, target ranks and edit lengths for each prompt. [Column definitions](results/README.md#month-angles)
 
 ## What the evidence shows
 
-| Evidence | Result |
-| --- | --- |
-| Anthropic’s published Claude counts | Doubling strength raised correct month numbers from 1/12 to 11/12 and lowered correct holidays from 12/12 to 6/12. Between four and six of the same directions must have changed in both ways. |
-| Qwen2.5-0.5B and SmolLM2-360M | All seven selected settings that lost the holiday under the fitted edit had a fixed-size rotation that restored both answers. The six swap directions were selected using earlier component tests. |
-| Two revised wordings | A recovery angle chosen using only the original wording repaired 4/5 reproduced failures in each wording. The same five settings repeated the failure on both wordings. Three recovered in both, versus zero with the mirror. |
-| Four additional months | November and December gave the two directions with correct unedited answers in both models. Neither preselected fixed-contrast comparison showed a shared split on those directions. |
+| Whose experiment? | What we found | Inspect |
+| --- | --- | --- |
+| Gurnee et al.’s Claude experiment | Doubling strength raised correct numbers from 1/12 to 11/12 and lowered correct holidays from 12/12 to 6/12. At least four and at most six directions gained the number and lost the holiday. The double-strength totals leave their identities open. | [Figure 19 counts](paper/published-rows.tex) · [Derivation in §2](paper/month-swaps.pdf) |
+| Our interventions on the two open models | The fitted edit lost the holiday in seven settings selected from 48 sweeps. All seven had a recovery angle. Rotation also broke six of the 13 sweeps where both answers were correct with the final edit omitted and at the fitted angle. | [Case guide](EVIDENCE.md) · [All angle measurements](results/month-angles.csv) |
+| Our transfer tests | The same five failures repeated under both paraphrases. An angle chosen on the original wording repaired three under both. The mirror repaired zero under both. A separate test of fixed strengths found no shared split on the two eligible additional-month directions. | [Matched settings and misses](EVIDENCE.md#match-the-same-settings-across-rewordings) |
 
-The first row comes from Claude’s published results. The remaining interventions ran on small open models with worked examples. See [Anthropic’s original experiment](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary) and the [archived CPU measurements](data/month-replay.json).
+## Companion factual-swap analysis
+
+- **Cross-model factual swaps.** Cheng et al. introduced the alignment method, and Parfenov released the small-model replication on CounterFact. Our control asks which successful swaps survive after removing the component along the two clean answer gradients. The remainder kept 24/59 donor answers. An equal-length random control kept 0/59. [Worked case and method](paper/fact-control.md) · [All 206 cases](results/fact-cases.csv)
+- **Circuit-Diff dose reanalysis.** Friedman and Song released both answer scores for each feature intervention. We checked the two scores on the same row. At nonzero strength and KL ≤ 1 nat, 115 top-ranked doses reached the primary recovery target. In all 115, the other answer moved away from its own target. One random group recovered both. [Filter, exception and source rows](paper/circuit-diff.md)
+
+The [research notes](RESEARCH-NOTES.md) place these studies alongside the earlier experiments, including failed transfers and analyses available only in the original authors’ releases.
 
 ## Verify in a fresh clone
 
-Run from the repository root with Python 3.12 or later.
+Run at the repository root with Python 3.12 or later.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
 month-swap report
-python -m unittest discover -s tests
-python scripts/check_layout.py
+month-swap fact-control --case qwen05_to_smol360:76
+month-swap circuit-diff
 ```
 
-The report prints the Claude bounds, the discovery and rewording counts, and the additional-month results. Use <code>month-swap case october-to-april</code> for the 12-angle witness with exact prompts, readouts and measured norms. The report uses the checked-in data and an ordinary Python installation. Model downloads and CPU replay are covered in [REPRODUCE.md](REPRODUCE.md).
-
-## Companion factual-swap analysis
-
-A [separate 206-case analysis](paper/fact-control.md) checks whether a
-cross-model swap still works after removing its first-order effect on the
-clean donor and original answer tokens. The release includes the measured
-vectors and a standard-library audit. Run <code>month-swap fact-control</code>.
+The first command after installation prints `Both paraphrases: frozen 3/5, mirror 0/5 among the same repeated failures.` All three checks run on the included measurements. The [reproduction guide](REPRODUCE.md) also covers downloading the original figure data, running new month interventions on CPU and rebuilding the paper.
 
 ## Repository map
 
-| Path | Content |
-| --- | --- |
-| [paper/](paper/) | Paper, bibliography and generated tables. |
-| [data/](data/) | SHA-256-pinned CPU measurements and derived published Claude counts. |
-| [src/month_swap/](src/month_swap/) | Published-data analysis, report CLI, pinned inputs and CPU replay. |
-| [tests/](tests/) | Checks for the count bound, selected angles, same-size controls and failed transfer. |
+[paper/](paper/) contains the manuscript, its generated tables and the two companion analyses. [results/](results/README.md) holds browsable case tables derived from the [measurement archive](data/). [src/month_swap/](src/month_swap/) implements the analyses and replay. [scripts/](scripts/) builds the tables and checks the layout. [tests/](tests/) checks the reported outcomes.
 
-If you reuse the replay, cite this study via [CITATION.cff](CITATION.cff) and credit [Gurnee et al.](https://arxiv.org/abs/2607.15495) for the method, protocol and published Claude experiment. Code and original contributions use the [Apache 2.0 license](LICENSE). [NOTICE](NOTICE) lists the upstream sources and terms.
+## Citation and data credit
+
+Cite Will Cook’s *When Month Swaps Keep the Number and Lose the Holiday* for the paired analyses and open-model controls. Credit Gurnee et al. for the Jacobian lens, prompts and Claude measurements. The companion notes identify the authors of each experiment and dataset. Original code is Apache-2.0. The Circuit-Diff table is CC BY 4.0. [Citation metadata](CITATION.cff) · [Source credits and terms](NOTICE) · [Code license](LICENSE)

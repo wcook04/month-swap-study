@@ -13,5 +13,53 @@ references:
     authors:
       - family-names: Gurnee
         given-names: Wes
+      - family-names: Sofroniew
+        given-names: Nicholas
+      - family-names: Pearce
+        given-names: Adam
+      - family-names: Piotrowski
+        given-names: Mateusz
+      - family-names: Kauvar
+        given-names: Isaac
+      - family-names: Chen
+        given-names: Runjin
+      - family-names: Soligo
+        given-names: Anna
+      - family-names: Bogdan
+        given-names: Paul
+      - family-names: Ong
+        given-names: Euan
+      - family-names: Wang
+        given-names: Rowan
+      - family-names: Thompson
+        given-names: Ben
+      - family-names: Abrahams
+        given-names: David
+      - family-names: Kantamneni
+        given-names: Subhash
+      - family-names: Ameisen
+        given-names: Emmanuel
+      - family-names: Batson
+        given-names: Joshua
+      - family-names: Lindsey
+        given-names: Jack
     year: 2026
     url: "https://arxiv.org/abs/2607.15495"
+  - type: software
+    title: "Key transplant between small LLMs"
+    authors:
+      - family-names: Parfenov
+        given-names: Sergei
+    commit: "57933a007843be1be7a9745f22bd484b21ff262b"
+    repository-code: "https://github.com/P0rt/platos-key-small-models"
+    year: 2026
+  - type: data
+    title: "Circuit-Diff paper data"
+    authors:
+      - family-names: Friedman
+        given-names: Edward G.
+      - family-names: Song
+        given-names: Xiangchen
+    license: CC-BY-4.0
+    url: "https://huggingface.co/datasets/edwardF8/Circuit-Diff-paper-data/tree/a204fe9bd9b7a927c94ca0b4fd49163fb4ac1637"
+    year: 2026

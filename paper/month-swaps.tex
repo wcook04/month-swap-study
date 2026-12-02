@@ -232,7 +232,10 @@ by subsequent computation. We therefore report which answer wins, alongside
 token ranks and logit margins, following Zhang and Nanda's observation that
 patching results depend on the metric \cite{zhang}.
 
-Prior geometric work rotates hidden states or varies their radial scale
+Engels et al.~\cite{engels} intervened on circular calendar features in modular
+arithmetic tasks. Our two directions come from the source and target month
+tokens' Jacobian-lens estimates. We measure the number and holiday after
+rotating an edit in their plane. Prior geometric work rotates hidden states or varies their radial scale
 \cite{angular,apar}. Our manipulation fixes the length of the injected
 displacement while varying its direction. The resulting hidden-state norm
 remains free. Plato's Key \cite{plato} aligns representations between
@@ -264,10 +267,11 @@ Our month interventions preserve those pathways. They establish which
 outputs change under the edit and leave the downstream mechanism open.
 
 \paragraph{Availability.}
-The companion repository archives exact prompts, outputs, token ranks,
-displacement measurements, and source hashes. Its report recomputes the
-headline results without loading models. A separate command reruns the
-interventions on CPU.
+The two published figure files supply Table~\ref{tab:published}.
+For Tables~\ref{tab:angle} and~\ref{tab:transfer}, the repository includes
+a CSV of every paired output, rank and edit norm. Its reproduction guide
+gives the commands to check the saved measurements and rerun the angle
+search and wording tests on CPU.
 
 \begingroup
 \small

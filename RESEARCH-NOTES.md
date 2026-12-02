@@ -21,6 +21,7 @@ answer wins. [Anthropic’s factual-recall study](https://alignment.anthropic.co
   language changes to Chinese and Beijing rises in rank. The unedited capital
   prompt already misses Paris at rank one, which illustrates why the month
   replay checks clean success before counting a lost answer. [NNsight's published walkthrough](https://nnsight.net/tutorials/mini-papers/jacobian-lens/#3-swapping-concepts-in-lens-coordinates)
+- **Calendar geometry.** Engels, Michaud, Liao, Gurnee and Tegmark used circular probes and interventions to test month arithmetic. Their work establishes a direct precedent for intervening on month representations. Here the plane comes from two fitted token directions, and success is judged on number and holiday prompts. [ICLR paper](https://proceedings.iclr.cc/paper_files/paper/2025/file/d3221cdb27e49d9c1cd35ad254feccfe-Paper-Conference.pdf) · [Month intervention commands](https://github.com/JoshEngels/MultiDimensionalFeatures/tree/ff8c7eee8f13d78805f590ced6f3fc2227dd1daa)
 - **Geometry and controls.** Angular steering and angle–norm decomposition
   motivate measuring direction and size separately. Our paired readout tests
   rotate a fixed-length displacement. Tang’s J-lens control points to the
@@ -71,11 +72,25 @@ has different scopes, so they support separate analyses.
 | Study | Result worth keeping | Evidence scope |
 | --- | --- | --- |
 | Cross-model factual swaps | The answer-gradient-orthogonal remainder kept 24 of the 59 successful replies in the 206-case CPU replay. The equal-length random control kept zero. | The gradient constraint is local to the clean state. It allows finite changes to affect the answer. [Parfenov’s pinned cases](https://github.com/P0rt/platos-key-small-models/tree/57933a007843be1be7a9745f22bd484b21ff262b) · [Tang’s motivation](https://www.lesswrong.com/posts/t5XkmebFK5jibQyek/the-j-lens-intermediate-swap-acts-partly-through-the-answer) |
-| Circuit-Diff | Every one of 115 released doses with full primary recovery and KL at most one nat moved the other answer away from its clean target. | Reanalysis of the authors’ score-ablation release. [Circuit-Diff evidence](https://huggingface.co/datasets/edwardF8/Circuit-Diff-paper-data) |
+| Circuit-Diff | Every one of 115 released doses with full primary recovery and KL at most one nat moved the other answer away from its clean target. | Reanalysis of the authors’ score-ablation release. [Included audit and exception](paper/circuit-diff.md) |
 | Workspace arithmetic | 37/185 expressions with a correct final-layer readout had a top-ranked product and answer somewhere in the released trace, but never a top-ranked first sum. The count was 7/185 at top ten. | Rank coverage at posted layer indices. [Figure 17](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-ooo-abcd) |
+| Workspace dual-task probes | The two-concept “afterthought” condition had 29.95% simultaneous readouts against 40.51% under shuffling, a 10.56 percentage-point gap. | This condition is one of four in the authors’ [Figure 73 data](https://transformer-circuits.pub/2026/workspace/data/dual-task-simple/data.json). It measures co-occurrence of lens readouts. |
+| Neuron steering | Selected neurons and trained vectors scored 143 and 144 successes out of 672, respectively. On the instruction to switch languages, the counts were 19/48 and 47/48. | The authors provide behavior totals. These bound the number of disagreeing prompt totals but do not identify the individual responses. [Figure 3 and protocol](https://alignment.anthropic.com/2026/neuron-basis-applications/#neuron-output-vectors-as-steering-vectors) |
 | CHIVE | All three tools repeated 483 of the 720 errors made by the transcript-only baseline in the filtered sample. | The runs share the same predicting model. [CHIVE](https://alignment.anthropic.com/2026/chive/) |
 
 The month-swap paper comes first because it combines a direct inference from
 the authors’ data with new, paired intervention controls and a limited
 transfer test. The other rows describe work from the broader research
-archive. The month runner and the [factual-swap audit](paper/fact-control.md) are included here.
+archive. This repository packages the month runner, the [factual-swap audit](paper/fact-control.md) and the [Circuit-Diff reanalysis](paper/circuit-diff.md). The remaining rows link to the original researchers’ releases. Their readouts support our comparisons of rank coverage, co-occurrence, behavior totals and shared errors.
+
+## Comparable research repositories
+
+These releases informed how the evidence is presented here. The links point to the versions inspected.
+
+| Public release | Convention used here |
+| --- | --- |
+| [Anthropic’s Jacobian lens](https://github.com/anthropics/jacobian-lens/blob/581d398613e5602a5af361e1c34d3a92ea82ba8e/README.md) | The reader can go directly from the reference method to a worked intervention. Here the paper and the October → April case share the opening. |
+| [Huang et al.’s RAVEL](https://github.com/explanare/ravel/blob/e421fc9e132b3613b1d0020f856d539217fb30ca/README.md) | Their data-format section says what each label tests. Our columns identify both prompts, their outputs and target ranks. |
+| [Parfenov’s small-model replication](https://github.com/P0rt/platos-key-small-models/blob/57933a007843be1be7a9745f22bd484b21ff262b/README.md) | Results appear with denominators, filters and links to saved runs. Both companion analyses follow that convention. |
+| [Meng et al.’s ROME](https://github.com/kmeng01/rome/blob/0874014cd9837e4365f3e6f3c71400ef11509e04/README.md) | A single-case demonstration and the full evaluation have separate entry points. Here readers can inspect a case before installing the CPU replay. |
+| [Engels et al.’s calendar interventions](https://github.com/JoshEngels/MultiDimensionalFeatures/blob/ff8c7eee8f13d78805f590ced6f3fc2227dd1daa/README.md) | The README identifies which commands produce specific figures. Our evidence guide maps each paper table to its measurements. |

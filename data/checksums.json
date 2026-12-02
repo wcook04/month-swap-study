@@ -2,5 +2,6 @@
   "month-replay.json": "ff4c6def5a764a979bf3a19178202a99dda6e7a5cceda24cfbca6b7b455f56ad",
   "published-counts.json": "0543c5740df54a4fe424ab048d8640821fd50143ea3b50ad8b43747b28460ff8",
   "fact-control.json": "12435e8026e38b8474cc7a4531646e7dbd47edfd0e9cd279416e5dbb166701e4",
-  "fact-control.f32.gz": "a65e3437940abfe751250e3622250587bed8b9f7467b31f684ca42bd4b731ad4"
+  "fact-control.f32.gz": "a65e3437940abfe751250e3622250587bed8b9f7467b31f684ca42bd4b731ad4",
+  "circuit-diff-doses.csv": "172bcfac53d340f87bf8f62f083a72a874034d2c4df832016005f6f2acc2b0a6"
 }
