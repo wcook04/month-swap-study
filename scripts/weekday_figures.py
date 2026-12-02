@@ -116,8 +116,40 @@ def cache_figure(cache):
     return source_errors, lines
 
 
+def cache_readouts(cache):
+    """Compare the same continuation before and after switching the early cue entries."""
+    key_fields = ("model", "context", "source", "target", "question")
+    by_readout = defaultdict(dict)
+    for row in cache:
+        key = tuple(row[k] for k in key_fields)
+        by_readout[key][row["arm"]] = row
+
+    records = []
+    for key, arms in sorted(by_readout.items()):
+        before = arms["imported_context"]
+        after = arms["target_early_imported_late"]
+        target = arms["clean_target"]
+        margin = "target_minus_strongest_other_logit"
+        record = dict(zip(key_fields, key, strict=True))
+        record.update(
+            clean_eligible=clean_eligible(before), target_answer=target["target_answer"],
+            natural_target_token=target["winner"].strip(), imported_token=before["winner"].strip(),
+            repaired_token=after["winner"].strip(), natural_target_margin=target[margin],
+            imported_margin=before[margin], repaired_margin=after[margin],
+            change_in_margin=float(after[margin]) - float(before[margin]),
+            matches_natural_before=before["winner_id"] == target["winner_id"],
+            matches_natural_after=after["winner_id"] == target["winner_id"],
+            both_source_correct=designated_hit(arms["no_edit"]),
+            target_early_only_correct=designated_hit(arms["target_early_source_late"]),
+            target_late_only_correct=designated_hit(arms["source_early_target_late"]),
+            both_target_correct=designated_hit(target),
+        )
+        records.append(record)
+    return records
+
+
 def evidence(conflicts, fixed, orders, cache):
     diagnostic, order_tex = reordered_figure(orders)
     failures, cache_tex = cache_figure(cache)
     return {"month-conflict-groups.csv": month_groups(conflicts), "weekday-row-predictions.csv": diagnostic,
-            "weekday-source-errors.csv": failures}, "\n".join([*first_example(fixed), *order_tex, *cache_tex, ""])
+            "weekday-source-errors.csv": failures, "weekday-cache-readouts.csv": cache_readouts(cache)}, "\n".join([*first_example(fixed), *order_tex, *cache_tex, ""])

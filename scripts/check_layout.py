@@ -21,7 +21,7 @@ REQUIRED = {
     "scripts/row_order.py", "tests/test_row_order.py", "data/row-order.csv", "results/row-order.csv",
     "scripts/cue_cache.py", "tests/test_cue_cache.py", "data/cue-cache.csv", "results/cue-cache.csv",
     "scripts/weekday_figures.py", "results/weekday-source-errors.csv", "results/weekday-row-predictions.csv",
-    "results/month-conflict-groups.csv",
+    "results/month-conflict-groups.csv", "results/weekday-cache-readouts.csv",
     "scripts/context_audit.py", "tests/test_context_audit.py", "results/context-audit.csv", "results/context-conflicts.csv",
     "scripts/context_codes.py", "tests/test_context_codes.py", "data/context-codes.csv", "results/context-codes.csv",
     "scripts/alternative_doses.py", "tests/test_alternative_doses.py", "data/alternative-doses.csv", "results/alternative-doses.csv",

@@ -4,7 +4,7 @@
 \DeclareFloatingEnvironment[name=Protocol]{protocol}
 \input{figures/diagrams.tex}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
-\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.8/#1}{#2}}
+\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.9/#1}{#2}}
 \title{Month-Swap Controls and Earlier Late Edits}
 \author{Will Cook}
 \date{Supplement to the month-swap study, December 2026}
@@ -25,8 +25,11 @@
 \maketitle
 
 \noindent These analyses accompany
-\href{https://github.com/wcook04/month-swap-study/releases/download/v0.1.8/month-swaps.pdf}{\emph{Naming Monday, Looking Up Thursday}}.
-The first sections cover the cue-token controls. The last section covers the original Claude figure data and the question-conditioned open-model experiments.
+\href{https://github.com/wcook04/month-swap-study/releases/download/v0.1.9/month-swaps.pdf}{\emph{Naming Monday, Looking Up Thursday}}.
+We first test how the edit depends on the spelling of a month name,
+its direction and its strength. We then revisit the month experiment
+of Gurnee et al.\ at Anthropic using their published figure data and our
+separate open-model interventions.
 \par\smallskip\noindent\textbf{AI disclosure.} OpenAI Codex helped design and run these experiments and drafted the text and figures.
 \section*{Month substitutions at an explicit cue}
 These controls use Qwen2.5-0.5B and SmolLM2-360M at the same blocks as
@@ -35,7 +38,9 @@ full-name and abbreviation templates with worked examples. Each of the
 twelve ordered swaps is tested in both directions of format transfer.
 The recipient uses format $F$ and the donor format $G$. For source $s$ and
 target $t$, write $\Delta_F=h_t^F-h_s^F$ and define $\Delta_G$ analogously.
-We add one of these vectors to the source cue before asking for the month
+Dumas et al.\ used activation patches across translation prompts to
+distinguish the concept from its output language~\cite{dumas}. Here both
+cues are English names for the same month. We add one of the two displacement vectors to the source cue before asking for the month
 name, number, holiday or successor. Eligibility requires that both
 unedited recipient endpoints give their expected token on that question.
 \studyfile{scripts/prefix_transfer.py}{Prompts, endpoints and sites}.
@@ -173,6 +178,10 @@ answer \emph{four} and \emph{Easter}. Adding the fitted final correction at
 block 21 preserves \emph{four} but puts \emph{April} ahead of \emph{Easter}.
 \studyfile{results/protocol-october-april.csv}{Exact questions and outputs}.
 
+Shone and Dunlap examined which output tokens individual neurons promote
+during factual recall~\cite{shone}. Their distinction between an input
+that excites a neuron and the output it favors motivated our inspection
+of the token that wins a missed holiday question.
 Across 48 fitted holiday settings (24 conditions at two gains), the designated
 token won in 19. The target month's name won in 16. Excluding that one token
 from the saved ranking left the expected holiday at rank one in 15 of those
@@ -248,5 +257,10 @@ activation steering through angle-norm decomposition.
 Martin Wattenberg, Jacob Andreas, Yonatan Belinkov, and David Bau.
 Linearity of relation decoding in transformer language models.
 \href{https://proceedings.iclr.cc/paper_files/paper/2024/file/2b6d7285306fe896fca9b2e9a02ff6ec-Paper-Conference.pdf}{ICLR}, 2024.
+\bibitem{dumas} Clément Dumas, Chris Wendler, Veniamin Veselovsky, Giovanni Monea, and Robert West.
+Separating tongue from thought: Activation patching reveals language-agnostic concept representations in transformers.
+\href{https://aclanthology.org/2025.acl-long.1536/}{ACL}, 2025.
+\bibitem{shone} Jasmine Shone and Lisa Dunlap. Returning to the neuron basis for interpretability, part 1: Answering three objections.
+\href{https://alignment.anthropic.com/2026/neuron-basis-theory/}{Anthropic, Alignment Science Blog}, 2026.
 \end{thebibliography}
 \end{document}

@@ -34,3 +34,16 @@ class WeekdayFigureTest(TestCase):
             predictions = {row[role + "_color"]: role for role in ("target", "source", "recipient_row", "donor_row")}
             self.assertEqual(len(predictions), 4)
             self.assertEqual(row["answer_matches"], predictions.get(row["color"], "other"))
+
+    def test_cache_agreement_includes_natural_errors_and_both_directions(self):
+        paired = read_table("weekday-cache-readouts.csv")
+        self.assertEqual(len(paired), 192)
+        late = [r for r in paired if r["question"] in ("post_c", "post_d")]
+        self.assertEqual(len(late), 96)
+        self.assertEqual(sum(r["matches_natural_before"] == "True" for r in late), 87)
+        self.assertTrue(all(r["matches_natural_after"] == "True" for r in late))
+        self.assertEqual(sum(r["repaired_token"] == r["target_answer"] for r in late), 60)
+        eligible = [r for r in late if r["clean_eligible"] == "True"]
+        patterns = Counter((r["target_early_only_correct"], r["target_late_only_correct"]) for r in eligible)
+        self.assertEqual(patterns, {("False", "True"): 30, ("True", "True"): 5, ("False", "False"): 5})
+        self.assertTrue(all(float(r["change_in_margin"]) > 0 for r in eligible))

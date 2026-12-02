@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from shutil import which
+import re
 import subprocess
 import unittest
 from xml.etree import ElementTree
@@ -12,11 +13,23 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(which("pdftotext") and which("pdfinfo"), "Poppler is required to measure PDF text")
 class PaperLayoutTest(unittest.TestCase):
+    def test_both_manuscripts_resolve_all_citations(self):
+        for name in ("month-swaps", "late-edits"):
+            with self.subTest(manuscript=name):
+                body = (ROOT / "paper" / (name + ".tex")).read_text()
+                bibliography = (ROOT / "paper/references.tex").read_text() if name == "month-swaps" else body
+                entries = re.findall(r"\\bibitem\{([^}]+)\}", bibliography)
+                citations = re.findall(r"\\cite(?:\[[^\]]*\])?\{([^}]+)\}", body)
+                self.assertEqual(len(entries), len(set(entries)))
+                self.assertEqual(set(entries), {key for group in citations for key in group.split(",")})
+                rendered = subprocess.check_output(["pdftotext", ROOT / "paper" / (name + ".pdf"), "-"], text=True)
+                self.assertNotIn("[?]", rendered)
+
     def test_public_papers_link_reader_tables_and_label_the_geometry(self):
         pdf = ROOT / "paper/month-swaps.pdf"
         urls = subprocess.check_output(["pdfinfo", "-url", pdf], text=True)
         for filename in ("results/weekday-row-predictions.csv", "results/weekday-source-errors.csv",
-                         "results/cue-cache.csv", "results/month-conflict-groups.csv", "REPRODUCE.md"):
+                         "results/cue-cache.csv", "results/weekday-cache-readouts.csv", "results/month-conflict-groups.csv", "REPRODUCE.md"):
             self.assertIn(filename, urls)
         supplement = ROOT / "paper/late-edits.pdf"
         supplement_urls = subprocess.check_output(["pdfinfo", "-url", supplement], text=True)

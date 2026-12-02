@@ -1,6 +1,6 @@
 # Naming Monday, Looking Up Thursday
 
-[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.8/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Month-swap supplement](paper/late-edits.pdf)
+[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.9/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Month-swap supplement](paper/late-edits.pdf)
 
 Qwen can name the day **Monday** and still give **Thursday’s color** from a chart it sees afterward. In one edited prompt, the chart assigns black to Monday and pink to Thursday. The model gives pink, with black in second place. Across the two checkpoints, every one of the five eligible fixed-order lookup failures returned the source day’s color. [See all five cases](results/weekday-source-errors.csv)
 
@@ -11,12 +11,16 @@ We test two explanations using the same weekday and color assignments.
 
 For 17 of 52 edited prefix–chart pairs with at least two clean-eligible orders, moving the rows changed whether the lookup was correct. Only eight clean lookups distinguished all four rules. Six gave the same first-listed color, pink, so those cases cannot tell us which row rule the model used. On the original charts, replacing the early cue entries corrected all five source-color misses and preserved the other 35 correct answers.
 
-The project began with Gurnee et al.’s flexible-generalization study in Claude. Our month experiments contribute the open-model comparisons between actual donor and recipient answers, naming-matched controls and equal-length projections. Eight distinct natural disagreements give 48 repeated readouts. [Eight cases](results/month-conflict-groups.csv) · [Month supplement](paper/late-edits.pdf) · [Original study](https://transformer-circuits.pub/2026/workspace/)
+The project began with the month experiment of Gurnee and colleagues at Anthropic. The paper compares the weekday edit with earlier interventions on entity representations, attention keys and values, and stored prompt caches. [Primary sources and the comparisons they support](docs/related-work.md#primary-sources-for-the-weekday-experiment)
+
+Across all 96 fixed-order lookups, replacing the early cue entries reproduced the unedited target’s answer every time. That includes 36 natural answers that missed the assigned color. [Inspect all four continuations of each prefix](results/weekday-cache-readouts.csv)
+
+Our month experiments contribute the open-model comparisons between actual donor and recipient answers, naming-matched controls and equal-length projections. Eight distinct natural disagreements give 48 repeated readouts. [Eight cases](results/month-conflict-groups.csv) · [Month supplement](paper/late-edits.pdf) · [Original study](https://transformer-circuits.pub/2026/workspace/)
 
 ## Verify the released measurements
 
 ```sh
-git clone --branch v0.1.8 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.9 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate

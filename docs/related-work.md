@@ -2,6 +2,17 @@
 
 Shone and Dunlap’s factual-recall traces prompted a question about internal edits. When the expected answer loses, what takes its place? In the month study, the final correction can make the model say the injected month name to a question about that month. We inspect the competing tokens and ask three questions of one edited month prefix. [Anthropic’s factual-recall study](https://alignment.anthropic.com/2026/neuron-basis-theory/) · [Evidence by claim](evidence.md)
 
+## Primary sources for the weekday experiment
+
+| What the paper draws on | Where to check it |
+| --- | --- |
+| Gurnee and colleagues at Anthropic applied a common Jacobian-lens swap across functions of the same argument in Claude. Our weekday runs edit one cue before a newly supplied chart. | [§3.4, Figs. 18–19 and Appendix A.13](https://arxiv.org/abs/2607.15495v1) · [Interactive results](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary) · [Public month counts](../results/table-1-month-counts.csv) |
+| Lindsey and colleagues intervened on the inferred state in a Dallas-to-capital prompt. Kamath and colleagues later changed the answer to a multiple-choice question by steering features on the key side of attention. | [Lindsey et al., “Swapping Alternative Features”](https://transformer-circuits.pub/2025/attribution-graphs/biology.html) · [Kamath et al., “Multiple Choice”](https://transformer-circuits.pub/2025/attention-qk/index.html) |
+| Gao and Gao change keys and values separately at demonstration-label tokens. Our intervention replaces both at the cue and tests one group of layers with the others held fixed. | [§3, Fig. 4 and Appendix D](https://arxiv.org/html/2611.05344v1#S3) |
+| Li changes a previously processed field and compares refreshing only that field with recomputing subsequent positions. Our later chart is still absent when we construct the cache. | [§3, Fig. 3](https://arxiv.org/html/2606.17107v1#S3) |
+| Loos and Eberle patch caches in both directions between base and fine-tuned models. Their gradual patch varies source ownership by token position. | [§§2.1 and 3.2](https://arxiv.org/html/2610.41480v1#S2.SS1) |
+| Wu and Shomali transplant an operation's cache and vary operand name, line position and stored value. Our chart test separates the two old row numbers from the source and target weekday labels. | [Appendix E, Tables 7–8](https://arxiv.org/html/2609.24635v1#A5) |
+
 ## Row position and lexical retrieval
 
 Gur-Arieh, Geva and Geiger distinguish positional, lexical and reflexive routes in bound-entity retrieval. This motivates moving weekday labels to different rows while keeping the assignment fixed. The two row-index predictions tested here are narrower than their mechanistic taxonomy. The separate cache experiment intervenes on a whole layer group at the cue and makes no head-specific claim. [Gur-Arieh et al., ICLR 2026](https://proceedings.iclr.cc/paper_files/paper/2026/hash/2eeff35664016c7f0f8aa704f0d9a83e-Abstract-Conference.html) · [Order experiment](../scripts/row_order.py) · [Cache experiment](../scripts/cue_cache.py)
@@ -60,9 +71,9 @@ Geva et al. found that a subject's last token acquires information relevant to s
 
 ## How to read the intervention figures
 
-Gurnee et al. put a function prompt beside its completion in Figure 18, then compare top-token success across functions in Figure 19. Figure 1 follows Qwen from July to October across four continuations. In the separate October → April late-edit example the designated targets are *four* and *Easter*. The complete grid includes third outputs such as *Halloween* and *Cin*. [Gurnee et al., flexible generalization](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary) · [Full angle sweep](../results/table-2-october-april.csv)
+Gurnee et al. put a function prompt beside its completion in Figure 18, then compare top-token success across functions in Figure 19. Figure 1 of the weekday paper follows the Thursday → Monday edit across a naming question and two color questions. In the separate October → April late-edit example the designated targets are *four* and *Easter*. The complete grid includes third outputs such as *Halloween* and *Cin*. [Gurnee et al., flexible generalization](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary) · [Full angle sweep](../results/table-2-october-april.csv)
 
-Patchscopes identifies the intervention site, transformation and continuation. The late-edit supplement specifies those choices for the last correction. Figure 1 shows the four-branch experiment, where we edit the last cue token before giving the question. The natural target-state patch tests whether that site can affect all three downstream queries. [Ghandeharioun et al., Figure 1](https://proceedings.mlr.press/v235/ghandeharioun24a.html) · [Branch code](../scripts/shared_prefix.py)
+Patchscopes identifies the intervention site, transformation and continuation. The late-edit supplement specifies those choices for the last correction. The paper fixes the edit at the last cue token before adding the question. Figure 2 shows exactly which cached entries differ in the paired lookup. [Ghandeharioun et al., Figure 1](https://proceedings.mlr.press/v235/ghandeharioun24a.html) · [Branch code](../scripts/shared_prefix.py)
 
 Hernandez et al. tested affine approximations to relation decoding. Our gain test starts with a single observed token margin in the omitted state and uses four full-gain measurements to predict the half-gain curve for that margin. The earlier within-gain fits estimate other angles on the same curve. Makelov et al. show why a successful subspace patch can leave the pathway used by the unedited model unresolved. [Hernandez et al., ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/file/2b6d7285306fe896fca9b2e9a02ff6ec-Paper-Conference.pdf) · [Makelov et al., ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/file/70b8505ac79e3e131756f793cd80eb8d-Paper-Conference.pdf) · [Gain prediction rows](../results/gain-predictions.csv)
 
@@ -114,7 +125,7 @@ These releases informed how the evidence is presented here. The links point to t
 
 | Public release | Convention used here |
 | --- | --- |
-| [Anthropic’s Jacobian lens](https://github.com/anthropics/jacobian-lens/blob/581d398613e5602a5af361e1c34d3a92ea82ba8e/README.md) | The reader can go directly from the reference method to a worked intervention. Here the paper and README open with a worked July → October prefix experiment. |
+| [Anthropic’s Jacobian lens](https://github.com/anthropics/jacobian-lens/blob/581d398613e5602a5af361e1c34d3a92ea82ba8e/README.md) | The reader can go directly from the reference method to a worked intervention. Here the paper and README open with a worked Thursday → Monday prefix experiment. |
 | [Huang et al.’s RAVEL](https://github.com/explanare/ravel/blob/e421fc9e132b3613b1d0020f856d539217fb30ca/README.md) | Their data-format section says what each label tests. Our columns identify both prompts, their outputs and target ranks. |
 | [Parfenov’s small-model replication](https://github.com/P0rt/platos-key-small-models/blob/57933a007843be1be7a9745f22bd484b21ff262b/README.md) | Results appear with denominators, filters and links to saved runs. Both companion analyses follow that convention. |
 | [Meng et al.’s ROME](https://github.com/kmeng01/rome/blob/0874014cd9837e4365f3e6f3c71400ef11509e04/README.md) | A single-case demonstration and the full evaluation have separate entry points. Here readers can inspect a case before installing the CPU replay. |
