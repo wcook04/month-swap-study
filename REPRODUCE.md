@@ -2,10 +2,10 @@
 
 ## Start from the published paper
 
-The links in the paper use release `v0.1.0`. To reproduce that version, clone the tag and run the commands below from its root. Use Python 3.12 for the full CPU replay.
+The links in the paper use release `v0.1.1`. To reproduce that version, clone the tag and run the commands below from its root. Use Python 3.12 for the full CPU replay.
 
 ```sh
-git clone --branch v0.1.0 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.1 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate
@@ -14,7 +14,7 @@ python -m pip install .
 
 ## Audit the archived measurements
 
-Read the [three paper tables and their column definitions](results/README.md#paper-tables), then run these commands to recompute them.
+Read the [figure data, paper tables and column definitions](results/README.md#paper-tables), then run these commands to recompute them.
 
 ```sh
 month-swap report
@@ -65,7 +65,7 @@ additional months, run SmolLM2 first to freeze the worked examples, then run Qwe
 
 ## Build the paper
 
-Use Tectonic with a standard LaTeX bundle. The table fragments are generated directly from the checked measurements.
+Use Tectonic with a standard LaTeX bundle. The table fragments and figure measurements are generated from the checked archive. Tectonic draws the five figures and the overlap diagram in Table 1 with TikZ during the same build.
 
 ```sh
 python scripts/paper_tables.py
@@ -73,4 +73,4 @@ mkdir -p build
 tectonic --outdir build paper/month-swaps.tex
 ```
 
-The tracked PDF is the reader copy. The generated table fragments are checked by <code>python scripts/paper_tables.py --check</code>. Model fits and model downloads are independent of building the paper.
+The tracked PDF is the reader copy. The generated table fragments, figure inputs and linked CSVs are checked by <code>python scripts/paper_tables.py --check</code>. Model fits and model downloads are independent of building the paper.

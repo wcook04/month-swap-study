@@ -15,7 +15,7 @@ For a spreadsheet view, open the [paired angle rows](../results/month-angles.csv
 [Reading the columns](../results/README.md#month-angles) gives the exact filters
 for this example. To check the three tables in paper order, use the [four
 published count pairs](../results/table-1-month-counts.csv) for Table 1, the [twelve Qwen angle measurements](../results/table-2-october-april.csv) for Table 2 and the [settings under each wording](../results/table-3-wording-transfer.csv)
-for Table 3.
+for Table 3. The [figure data index](../results/README.md#figure-data) maps all five figures to their rows, including the thirteen strengths per model and the seven discovery settings in the angle grid.
 
 ## Results in order
 

@@ -5,7 +5,8 @@ import csv
 from io import StringIO
 from pathlib import Path
 
-from month_swap.report import summarize
+from month_swap.report import load, summarize
+from figure_data import figure_outputs
 
 
 def october_april_curve(replay):
@@ -93,7 +94,12 @@ def main():
             "% Generated from the verified archive by scripts/paper_tables.py.\n"
             + "\n".join(rows) + "\n\\bottomrule\n"
         )
-    for name, rows in paper_csvs(report).items():
+    csvs = paper_csvs(report)
+    _, studies = load(root / "data")
+    figure_csvs, measurements = figure_outputs(report, studies, csvs["table-2-october-april.csv"])
+    csvs.update(figure_csvs)
+    outputs[root / "paper/figures/measurements.tex"] = measurements
+    for name, rows in csvs.items():
         buf = StringIO(newline="")
         writer = csv.DictWriter(buf, fieldnames=rows[0].keys(), lineterminator="\n")
         writer.writeheader()
@@ -102,7 +108,7 @@ def main():
     for path, rendered in outputs.items():
         if args.check:
             if path.read_text() != rendered:
-                parser.exit(1, f"Stale paper table: {path.name}\n")
+                parser.exit(1, f"Stale paper output: {path.name}\n")
         else:
             path.write_text(rendered)
 

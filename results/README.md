@@ -8,7 +8,19 @@
 | 2. October → April in Qwen | [All twelve angles](table-2-october-april.csv) | One row per rotation. Compare the holiday output and the April-minus-Easter logit margin while the number remains four. Norms are measured separately for the two prompts. |
 | 3. Transfer to two rewordings | [Seven settings × three wordings](table-3-wording-transfer.csv) | Match model, swap, background mask and gain across wordings. Count a repair only when the omission-to-fitted failure repeats and the rotated edit gets both answers right. The original wording selected the angles. |
 
-Run `python scripts/paper_tables.py --check` to verify the three CSVs and their typeset summaries against the measurement archive. The [reproduction guide](../REPRODUCE.md) also covers running the interventions on CPU.
+## Figure data
+
+| Figure | Rows | What to inspect |
+| --- | --- | --- |
+| 1. October → April | [12 paired answers](table-2-october-april.csv) | Each ring shows the same twelve angles on a different prompt. |
+| 2. Edit strength | [26 model–strength pairs](figure-2-strengths.csv) | Each count covers twelve directed swaps with the indicated worked examples. |
+| 3. Repair angles | [84 paired answers](figure-3-repair-angles.csv) | Seven settings × twelve angles. Each setting had both answers correct with the last edit omitted and only the number correct at the fitted angle. |
+| 4. Rewording | [21 setting–wording pairs](table-3-wording-transfer.csv) | Match the five settings whose fitted failure repeats under both rewordings. |
+| 5. Four questions | [8 answers](figure-5-four-answers.csv) | Compare the answer and correctness for each question at late strengths 2 and 1.25. |
+
+The dot diagram beside Table 1 shows two possible assignments consistent with the [Claude totals](table-1-month-counts.csv). Each pair of rows illustrates an endpoint of the bound. The columns stand for unnamed swaps.
+
+Run `python scripts/paper_tables.py --check` to verify the CSVs, typeset tables and figure inputs against the measurement archive. The [reproduction guide](../REPRODUCE.md) also covers running the interventions on CPU.
 
 ## Month angles
 

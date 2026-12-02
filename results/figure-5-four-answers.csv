@@ -1,0 +1,9 @@
+model,case_id,late_strength,question,answer,correct
+HuggingFaceTB/SmolLM2-360M,february-to-july,2,number,seven,True
+HuggingFaceTB/SmolLM2-360M,february-to-july,2,holiday,July,False
+HuggingFaceTB/SmolLM2-360M,february-to-july,2,season,summer,True
+HuggingFaceTB/SmolLM2-360M,february-to-july,2,next_month,July,False
+HuggingFaceTB/SmolLM2-360M,february-to-july,1.25,number,seven,True
+HuggingFaceTB/SmolLM2-360M,february-to-july,1.25,holiday,Independence,True
+HuggingFaceTB/SmolLM2-360M,february-to-july,1.25,season,winter,False
+HuggingFaceTB/SmolLM2-360M,february-to-july,1.25,next_month,July,False

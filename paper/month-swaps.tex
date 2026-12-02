@@ -1,13 +1,17 @@
 \documentclass[10pt]{article}
 \usepackage[letterpaper,margin=0.85in]{geometry}
-\usepackage{amsmath,booktabs,microtype}
+\usepackage{amsmath,booktabs,microtype,tikz,placeins}
+\input{figures/diagrams.tex}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
-\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.0/#1}{#2}}
+\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.1/#1}{#2}}
 
 \title{When Month Swaps Keep the Number and Lose the Holiday}
 \author{Will Cook}
 \date{December 2026 \quad $\cdot$ \quad Research note}
 
+\clubpenalty=10000
+\widowpenalty=10000
+\brokenpenalty=10000
 \begin{document}
 \maketitle
 
@@ -26,6 +30,10 @@ under each rewording, including three under both. Rotating the same distance
 in the opposite direction repaired none under both. A separate test with new
 months found no shared tradeoff at the preselected strengths in the two
 eligible swap directions.
+\par\smallskip\noindent
+\textbf{AI disclosure.} OpenAI Codex assisted with implementing and running
+the experiments, analyzing the measurements, checking sources, and drafting
+and revising this paper and its figures.
 \end{abstract}
 
 \section{Introduction}
@@ -34,7 +42,18 @@ In one Qwen experiment, we edited the model to swap October for April
 and asked two questions. Qwen answered \emph{four} for the month number at all twelve
 angles of the final edit. For the holiday, it answered \emph{April},
 \emph{Halloween}, \emph{Cin}, or \emph{Easter}, depending on the angle.
-Only the last answer matched the target for that prompt.
+Only the last answer matched the target for that prompt (Figure~\ref{fig:sweep}).
+
+\begin{figure}[htb]
+\centering
+\angleDiagram
+\caption{Qwen's October$\to$April swap. Each dot is one tested direction of
+the final edit. A filled dot marks a correct answer, an open dot a miss.
+Each ring shows a separate prompt, with edit length held fixed within that
+prompt. The two radii mark the fitted edit ($0^\circ$) and the one rotation ($330^\circ$) where Qwen gave both target answers.
+\studyfile{results/table-2-october-april.csv}{Inspect the twelve pairs}.}
+\label{fig:sweep}
+\end{figure}
 
 Gurnee et al.~\cite[\S3.4]{gurnee} used month swaps to test whether several
 downstream computations can take the same internal representation as their
@@ -63,9 +82,13 @@ Table~\ref{tab:published} uses rank one as the criterion for a correct answer.
 Month function & Original strength & Double strength \\
 \midrule
 \input{tables/published-rows.tex}
-\end{tabular}
+\end{tabular}\hspace{.48cm}
+\begin{tabular}{@{}c@{}}\boundDiagram\end{tabular}
 \caption{Claude's answers for the twelve directed swaps among February, April,
-July and October. Each row asks one question about the target month.
+July and October. The dots show two possible ways to assign the gains and
+losses to twelve unnamed swaps, one per column. Where both rows have a
+dot, the swap gained the number and lost the holiday. The authors give
+only the totals at double strength.
 \studyfile{results/table-1-month-counts.csv}{Inspect the counts}.}
 \label{tab:published}
 \end{table}
@@ -121,6 +144,14 @@ token directions. We hold the token, earlier edits and gain fixed within
 each sweep. The injected displacement then has the same length
 \(\|\delta\|_2\) at every angle. The resulting hidden state can change in norm.
 
+\paragraph{Data and code.}
+The \studyfile{results/month-angles.csv}{complete angle and wording data}
+include both answers, their ranks and the applied norms.
+The \studyfile{REPRODUCE.md}{reproduction guide} gives commands to rebuild
+the tables and run both models on CPU. Release \texttt{v0.1.1} is at
+\href{https://github.com/wcook04/month-swap-study}{github.com/wcook04/month-swap-study}.
+
+\clearpage
 \section{Which edit changes the holiday?}
 
 Across the thirteen strengths, each model had cases where the number stayed
@@ -128,7 +159,19 @@ correct after the holiday changed from a correct answer to a wrong one.
 The aggregate change from strength 1 to 2 differed from Claude's. Qwen gave
 six correct numbers at both strengths, and its correct holidays rose from
 three to four. SmolLM2's correct numbers rose from five to seven and its
-correct holidays from seven to eight. Each count covers twelve directions.
+correct holidays from seven to eight. Figure~\ref{fig:dose} shows all thirteen strengths.
+
+\begin{figure}[htb]
+\centering
+\strengthDiagram
+\caption{Correct answers across the twelve directed month swaps. Each point
+counts one question at one strength using the model's worked examples. In
+Qwen the number count peaked at nine at strength 1.5, then fell to five
+at strength 3. In SmolLM2 the holiday count reached nine at strength 1.25
+and returned to nine at the four highest strengths.
+\studyfile{results/figure-2-strengths.csv}{Inspect the counts at each strength}.}
+\label{fig:dose}
+\end{figure}
 
 In SmolLM2 we found 19 settings where the number was correct and an
 initially successful holiday swap had failed at a higher strength. All
@@ -148,9 +191,21 @@ two models, two earlier-block settings and two gains. Each sweep covered
 \(0^\circ,30^\circ,\ldots,330^\circ\). In seven settings both answers were
 correct when we omitted the final edit. Applying the fitted edit at
 \(0^\circ\) kept the number and lost the holiday. All seven had a sampled
-angle that restored both answers. The reverse happened too. Of 13 sweeps
+angle that restored both answers (Figure~\ref{fig:repairs}). The reverse happened too. Of 13 sweeps
 where both answers were correct with the edit omitted and at the fitted
 angle, six had a rotation that lost only the holiday.
+
+\begin{figure}[htb]
+\centering
+\repairDiagram
+\caption{Each row is a setting where omitting the final edit gave both
+target answers and the fitted edit ($0^\circ$) lost the holiday. A filled
+cell marks an angle that restored both answers. A dash means at least one
+answer was wrong. Qwen's February$\to$April swap recovered at six consecutive
+angles. Its full-gain October$\to$April swap recovered only at $330^\circ$.
+\studyfile{results/figure-3-repair-angles.csv}{Inspect all 84 pairs}.}
+\label{fig:repairs}
+\end{figure}
 
 Across all 48 sweeps, ten kept the number right at every angle while
 holiday correctness varied. Table~\ref{tab:angle} gives one complete sweep.
@@ -192,7 +247,8 @@ The same five settings repeated the omission-to-fitted failure under both
 rewordings. The chosen angle repaired four on each wording, but the missed
 setting differed. Three of the five therefore recovered under both wordings.
 Two of the five were the same Qwen swap at different gains.
-Table~\ref{tab:transfer} counts settings.
+Table~\ref{tab:transfer} counts settings. Figure~\ref{fig:matched} shows
+which ones recovered.
 
 \begin{table}[ht]
 \centering
@@ -211,6 +267,19 @@ The last row requires a repair on both rewordings of the same setting.
 \label{tab:transfer}
 \end{table}
 
+\begin{figure}[htb]
+\centering
+\transferDiagram
+\caption{The five settings where the fitted edit lost the holiday under
+both rewordings. The columns identify the holiday wording by the word
+\emph{main} or \emph{major}. A filled dot means both answers recovered.
+A line joins two dots when the chosen angle repaired the same setting twice. The chosen angle missed a different setting under each wording. The mirror
+repaired one setting under \emph{major} alone.
+\studyfile{results/table-3-wording-transfer.csv}{Inspect the answers by setting}.}
+\label{fig:matched}
+\end{figure}
+
+\FloatBarrier
 \paragraph{Changing the months.}
 On July\(\to\)February, changing the source and target strengths from
 \(2/2\) to \(3/1\) at the last four edited blocks preserves the requested
@@ -254,9 +323,20 @@ The limitation of scoring only two questions is clearest in the
 February\(\to\)July swap. Reducing the late strength from 2 to 1.25 kept
 \emph{seven} and recovered \emph{Independence} in SmolLM2. It also changed
 the season from \emph{summer} to \emph{winter}. Both settings scored two
-out of four. In the additional SmolLM2 sweeps, the next-month answer was
+out of four (Figure~\ref{fig:four}). In the additional SmolLM2 sweeps, the next-month answer was
 wrong in all 156 settings with whole-query editing and all 156 with
 final-token editing.
+
+\begin{figure}[htb]
+\centering
+\fourAnswerDiagram
+\caption{SmolLM2's February$\to$July swap. Each line follows one question
+as the late edit weakens. Filled dots mark correct answers. The model gained
+the holiday and lost the season. It gave the same answers for the month
+number and the next month at both strengths.
+\studyfile{results/figure-5-four-answers.csv}{Inspect all eight answers}.}
+\label{fig:four}
+\end{figure}
 
 A single month representation could feed several computations with
 different decision boundaries. The published Claude counts bound the
@@ -272,18 +352,7 @@ act through answer-aligned directions. Our month edits leave those
 directions available. The experiments show when the number and holiday
 come apart. They leave open how the model computes either answer.
 
-\paragraph{Data and code.}
-The \studyfile{results/month-angles.csv}{complete angle and wording data}
-include both answers, their ranks and the applied norms.
-The \studyfile{REPRODUCE.md}{reproduction guide} gives commands to rebuild
-the tables and run both models on CPU. Release \texttt{v0.1.0} is at
-\href{https://github.com/wcook04/month-swap-study}{github.com/wcook04/month-swap-study}.
-
-\paragraph{AI disclosure.}
-OpenAI Codex assisted with implementing and running the experiments,
-analyzing the measurements, checking sources, and drafting and revising
-the manuscript.
-
+\clearpage
 \begingroup
 \small
 \input{references.tex}

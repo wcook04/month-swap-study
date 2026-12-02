@@ -157,10 +157,14 @@ def cell(panel, case_id, source_strength, target_strength):
     return next(point for point in row["cells"] if point["alpha"] == target_strength)
 
 
+def worked_condition_name(study):
+    return "worked_examples" if "qwen_coordinate_grid" in study else "reordered_examples"
+
+
 def dose_protocol_checks(studies):
     result = {}
     for study in studies:
-        name = "worked_examples" if "qwen_coordinate_grid" in study else "reordered_examples"
+        name = worked_condition_name(study)
         bare, worked = (study["conditions"][key] for key in ("published", name))
         checks = {
             "clean_counts": {

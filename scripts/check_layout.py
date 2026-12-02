@@ -14,6 +14,8 @@ REQUIRED = {
     "results/README.md", "results/month-angles.csv", "results/fact-cases.csv", "scripts/reader_tables.py",
     "data/fact-control.f32.gz", "case-studies/fact-control.md", "paper/month-swaps.tex", "paper/month-swaps.pdf",
     "paper/references.tex", "paper/tables/published-rows.tex", "paper/tables/angle-rows.tex", "paper/tables/transfer-rows.tex",
+    "paper/figures/diagrams.tex", "paper/figures/measurements.tex", "results/figure-2-strengths.csv",
+    "results/figure-3-repair-angles.csv", "results/figure-5-four-answers.csv", "scripts/figure_data.py",
     "scripts/check_layout.py", "scripts/paper_tables.py", "tests/test_report.py",
     "src/month_swap/__init__.py", "src/month_swap/report.py", "src/month_swap/reproduce.py", "src/month_swap/replay.py",
     "src/month_swap/published.py", "src/month_swap/sources.py", "src/month_swap/fact_control.py",

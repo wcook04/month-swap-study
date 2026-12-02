@@ -195,6 +195,54 @@ class EvidenceTest(TestCase):
                       for variant in ("starting_main", "counting_major")]
             self.assertEqual(len(paired[0] & paired[1]), count)
 
+    def test_four_answer_figure_shows_which_questions_switch(self):
+        name = "figure-5-four-answers.csv"
+        manuscript = (ROOT / "paper/month-swaps.tex").read_text()
+        self.assertIn(f"\\studyfile{{results/{name}}}", manuscript)
+        with (ROOT / "results" / name).open(newline="") as source:
+            rows = list(csv.DictReader(source))
+        witness = self.report["four_function_witness"]
+        self.assertEqual(len(rows), 8)
+        for row in rows:
+            self.assertEqual((row["model"], row["case_id"]), (witness["model"], witness["id"]))
+            result = witness["late_strengths"][float(row["late_strength"])][row["question"]]
+            self.assertEqual((row["answer"], row["correct"]), (result["answer"], str(result["hit"])))
+        hits = {strength: {row["question"] for row in rows
+                           if row["late_strength"] == strength and row["correct"] == "True"}
+                for strength in ("2", "1.25")}
+        self.assertEqual(hits, {"2": {"number", "season"}, "1.25": {"number", "holiday"}})
+
+    def test_figure_strengths_and_repair_angles_match_the_archive(self):
+        with (ROOT / "results/figure-2-strengths.csv").open(newline="") as source:
+            curves = list(csv.DictReader(source))
+        self.assertEqual(len(curves), 26)
+        _, studies = load(ROOT / "data")
+        for study in studies:
+            condition = "reordered_examples" if "reordered_examples" in study["conditions"] else "worked_examples"
+            expected = study["conditions"][condition]["strength_summary"]
+            points = [row for row in curves if row["model"] == study["model"]]
+            self.assertEqual([(float(r["strength"]), int(r["number_hits"]), int(r["holiday_hits"])) for r in points],
+                             [(r["alpha"], r["number_hits"], r["holiday_hits"]) for r in expected])
+            self.assertEqual({int(r["directions"]) for r in points}, {12})
+
+        with (ROOT / "results/month-angles.csv").open(newline="") as source:
+            full = {(r["model"], r["swap"], int(r["background_mask"]), float(r["gain"]), r["angle_deg"]): r
+                    for r in csv.DictReader(source) if r["panel"] == "discovery"}
+        with (ROOT / "results/figure-3-repair-angles.csv").open(newline="") as source:
+            rows = list(csv.DictReader(source))
+        self.assertEqual(len(rows), 84)
+        settings = set()
+        for row in rows:
+            key = (row["model"], row["swap"], int(row["background_mask"]), float(row["gain"]))
+            angle = row["angle_deg"]
+            raw = full[(*key, angle)]
+            self.assertEqual((row["number"], row["holiday"]), (raw["number_output"], raw["holiday_output"]))
+            self.assertEqual(row["both_correct"] == "True",
+                             raw["number_target_rank"] == raw["holiday_target_rank"] == "1")
+            settings.add((*key, angle))
+        self.assertEqual(len(settings), 84)
+        self.assertEqual(len({key[:-1] for key in settings}), 7)
+
     def test_reader_csv_preserves_published_and_local_rotation_labels(self):
         with (ROOT / "results/fact-cases.csv").open(newline="") as source:
             rows = list(csv.DictReader(source))

@@ -1,6 +1,6 @@
 # When Month Swaps Keep the Number and Lose the Holiday
 
-[Read the paper (PDF)](https://raw.githubusercontent.com/wcook04/month-swap-study/v0.1.0/paper/month-swaps.pdf) · [Evidence by claim](docs/evidence.md) · [Reproduction guide](REPRODUCE.md)
+[Read the paper (PDF)](https://raw.githubusercontent.com/wcook04/month-swap-study/v0.1.1/paper/month-swaps.pdf) · [Figure data](results/README.md#figure-data) · [Evidence by claim](docs/evidence.md) · [Reproduction guide](REPRODUCE.md)
 
 If a language model treats October as April, does it change **both** the month number and the holiday? Gurnee et al. introduced the Jacobian lens and tested month swaps in Claude. We use their published counts to bound how often the two answers diverged. We then change the direction of the final edit in Qwen2.5-0.5B and SmolLM2-360M and record what each model actually says. [Original experiment, Figure 19](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary)
 
@@ -51,8 +51,8 @@ The first command after installation prints `Both paraphrases: frozen 3/5, mirro
 
 | Directory | What to open there |
 | --- | --- |
-| [paper/](paper/) | The PDF, LaTeX manuscript, references and generated table fragments. |
-| [results/](results/README.md) | The rows behind each paper table and the full month and factual-swap CSVs. |
+| [paper/](paper/) | The PDF, LaTeX manuscript, references, editable vector figures in [figures/](paper/figures/) and generated tables. |
+| [results/](results/README.md) | The rows behind the paper’s figures and tables, plus the full month and factual-swap CSVs. |
 | [data/](data/) | Archived measurements, upstream tables and their SHA-256 checksums. |
 | [case-studies/](case-studies/) | The factual-swap control and the Circuit-Diff reanalysis, each with its own command. |
 | [docs/](docs/) | A claim-by-claim evidence guide and notes on prior work. |
