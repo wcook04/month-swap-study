@@ -49,6 +49,11 @@ counts in paper/circuit-diff.md are Will Cook's reanalysis.
   Data: https://huggingface.co/datasets/edwardF8/Circuit-Diff-paper-data/blob/a204fe9bd9b7a927c94ca0b4fd49163fb4ac1637/tables/score-ablation/bands_pooled.csv
   License: https://creativecommons.org/licenses/by/4.0/
 
+data/parfenov-qwen05-to-smol360.json is Parfenov's unmodified result file.
+results/fact-cases.csv joins his subject names and rotation flags to our measured
+control outcomes by case index. These upstream fields retain the MIT notice.
+  https://github.com/P0rt/platos-key-small-models/blob/57933a007843be1be7a9745f22bd484b21ff262b/results/qwen05_to_smol360.json
+
 Parfenov software notice:
 MIT License
 

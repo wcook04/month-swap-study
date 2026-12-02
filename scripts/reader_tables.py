@@ -2,11 +2,13 @@
 
 import argparse
 import csv
+import json
 from io import StringIO
 from pathlib import Path
 
 from month_swap.fact_control import ARMS, load_fact_control
 from month_swap.report import load
+from month_swap.sources import digest, require
 
 
 def month_rows(studies):
@@ -34,10 +36,21 @@ def month_rows(studies):
                         }
 
 
-def fact_rows(cases):
-    for case in cases:
-        row = {"case": case["id"], "donor_answer": case["donor_answer"],
-               "recipient_answer": case["recipient_answer"]}
+def fact_rows(cases, data_dir):
+    name = "parfenov-qwen05-to-smol360.json"
+    raw = (data_dir / name).read_bytes()
+    expected = json.loads((data_dir / "checksums.json").read_bytes())[name]
+    require(digest(raw) == expected, f"Unexpected bytes: {name}")
+    original = json.loads(raw)
+    matched = zip(cases, original["test_swaps_list"], original["raw_hits"]["rotation"], strict=True)
+    for index, (case, swap, hit) in enumerate(matched):
+        relation, donor, donor_answer, recipient, recipient_answer = swap
+        require(case["id"] == f"qwen05_to_smol360:{index}" and
+                (case["relation_id"], case["donor_answer"], case["recipient_answer"]) ==
+                (relation, donor_answer, recipient_answer), "Parfenov case order differs")
+        row = {"case": case["id"], "donor_subject": donor, "donor_answer": donor_answer,
+               "recipient_subject": recipient, "recipient_answer": recipient_answer,
+               "published_rotation_donor_hit": hit}
         for arm in ARMS:
             run = case["runs"][arm]
             row[f"{arm}_donor_hit"] = int(run["donor_hit"])
@@ -64,7 +77,7 @@ def main():
     data = root / "data"
     _, studies = load(data)
     facts, _ = load_fact_control(data)
-    for name, rows in (("month-angles.csv", month_rows(studies)), ("fact-cases.csv", fact_rows(facts["cases"]))):
+    for name, rows in (("month-angles.csv", month_rows(studies)), ("fact-cases.csv", fact_rows(facts["cases"], data))):
         path = root / "results" / name
         content = render(rows)
         if args.check:

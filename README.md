@@ -27,7 +27,7 @@ In Qwen’s October → April swap, the target answers are **four** and **Easter
 
 ## Companion factual-swap analysis
 
-- **Cross-model factual swaps.** Cheng et al. introduced the alignment method, and Parfenov released the small-model replication on CounterFact. Our control asks which successful swaps survive after removing the component along the two clean answer gradients. The remainder kept 24/59 donor answers. An equal-length random control kept 0/59. [Worked case and method](paper/fact-control.md) · [All 206 cases](results/fact-cases.csv)
+- **Cross-model factual swaps.** Cheng et al. introduced the alignment method, and Parfenov released the small-model replication on CounterFact. Parfenov’s rotation yielded 66/206 donor answers, and our CPU replay yielded 59/206. Our control asks which of our successful swaps survive after removing the component along the two clean answer gradients. The remainder kept 24/59 donor answers. An equal-length random control kept 0/59. [Worked case and method](paper/fact-control.md) · [All 206 cases](results/fact-cases.csv)
 - **Circuit-Diff dose reanalysis.** Friedman and Song released both answer scores for each feature intervention. We checked the two scores on the same row. At nonzero strength and KL ≤ 1 nat, 115 top-ranked doses reached the primary recovery target. In all 115, the other answer moved away from its own target. One random group recovered both. [Filter, exception and source rows](paper/circuit-diff.md)
 
 The [research notes](RESEARCH-NOTES.md) place these studies alongside the earlier experiments, including failed transfers and analyses available only in the original authors’ releases.

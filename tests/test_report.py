@@ -1,3 +1,4 @@
+import csv
 import importlib.util
 from copy import deepcopy
 from itertools import combinations
@@ -171,6 +172,14 @@ class EvidenceTest(TestCase):
         points = self.report["open_models"]["october_to_april"][0]["points"]
         with self.assertRaisesRegex(ValueError, "Recorded|Measured"):
             validate_norm(points[3], points[0], 0)
+
+    def test_reader_csv_preserves_published_and_local_rotation_labels(self):
+        with (ROOT / "results/fact-cases.csv").open(newline="") as source:
+            rows = list(csv.DictReader(source))
+        outcomes = [(row["published_rotation_donor_hit"], row["full_donor_hit"]) for row in rows]
+        self.assertEqual(len(rows), 206)
+        self.assertEqual([outcomes.count(pair) for pair in (("1", "1"), ("1", "0"), ("0", "1"), ("0", "0"))],
+                         [57, 9, 2, 138])
 
     def test_circuit_diff_paired_doses_and_exception(self):
         result = audit_circuit_diff(ROOT / "data")

@@ -8,6 +8,13 @@ removing the part of the edit along the clean answer gradients. Angela Tang’s
 Jacobian-lens analysis motivates the answer-direction comparison.
 [Pinned Parfenov results](https://github.com/P0rt/platos-key-small-models/blob/57933a007843be1be7a9745f22bd484b21ff262b/results/qwen05_to_smol360.json) · [Plato’s Key](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) · [CounterFact](https://rome.baulab.info/) · [Tang’s analysis](https://www.lesswrong.com/posts/t5XkmebFK5jibQyek/the-j-lens-intermediate-swap-acts-partly-through-the-answer)
 
+Parfenov’s published rotation produced the donor answer on 66/206 swaps.
+Our fitted rotation produced it on 59/206. The two runs agreed on 57 hits
+and 138 misses. Nine swaps succeeded only in the original and two only in our
+replay. The controls below use the 59 successes from our own full edit as
+their baseline. The cause of the eleven label differences is unresolved.
+[Original results](../data/parfenov-qwen05-to-smol360.json) · [Cases side by side](../results/fact-cases.csv)
+
 ## Intervention
 
 At the clean recipient subject token, we differentiate the log probabilities
