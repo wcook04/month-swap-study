@@ -6,7 +6,7 @@
 
 To reproduce Table 2 visually, select `discovery`, `Qwen/Qwen2.5-0.5B`, `october-to-april`, background mask 4 and gain 1. The twelve rows give the complete sweep. The two output columns give the greedy readouts. Target rank 1 means the expected first token won. Each norm measures the injected displacement for that question.
 
-Mask 0 uses source and target strengths 2 / 2 in the preceding block. Mask 4 uses 2.25 / 1.75 there. Earlier blocks are held fixed within a sweep. Angle 0 is the fitted edit. The `omitted` row sets final gain to zero. In the transfer panel, `starting_main` and `counting_major` label the two paraphrases. The [matched-settings table](../EVIDENCE.md#match-the-same-settings-across-rewordings) identifies the frozen angles. Exact prompts and token scores are available with `month-swap case october-to-april --model qwen05`.
+Mask 0 uses source and target strengths 2 / 2 in the preceding block. Mask 4 uses 2.25 / 1.75 there. Earlier blocks are held fixed within a sweep. Angle 0 is the fitted edit. The `omitted` row sets final gain to zero. In the transfer panel the `edit` column marks the angle selected on the original prompt (`frozen`) and the equal-size rotation in the opposite direction (`mirror`). In the transfer panel, `starting_main` and `counting_major` label the two paraphrases. The [matched-settings table](../EVIDENCE.md#match-the-same-settings-across-rewordings) identifies the frozen angles. Exact prompts and token scores are available with `month-swap case october-to-april --model qwen05`.
 
 ## Factual swaps
 
