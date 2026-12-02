@@ -1,5 +1,11 @@
 # Evidence for the paper
 
+## Weekday identity, row position and source color
+
+The two new comparisons use the same weekday names and color assignments. In the order experiment, one edited cache receives multiple row orders of an otherwise identical late chart. The [diagnostic trials](../results/weekday-row-predictions.csv) show the four competing colors, the model’s name and lookup predictions, and whether the unedited endpoints passed. The [full summary](../results/row-order.csv) includes trials on which two predictions coincide.
+
+The [cache comparison](../results/cue-cache.csv) uses the original fixed orders. Sources and targets have an identical stem up to the final weekday token. The runner interchanges keys and values at that token only, and the suffix executes after the cache is assembled. The [five-error table](../results/weekday-source-errors.csv) reports the margins for cases selected using the original imported edit. Table 1 uses all 40 eligible later-chart readouts. Replacing the early cue entries corrected the five misses and kept the other 35 lookups correct. Holding the actual imported later entries fixed gives the same winning colors as holding the within-context later entries fixed.
+
 ## Which context predicted the edited answer?
 
 Across 192 month readouts the two unedited target cues gave different answers on 48. On those cases the imported edit gave 22 donor answers, 22 recipient answers, and four other answers. Restricting to the 17 clean-eligible benchmark errors makes the donor look more predictive (12/17). The reader table shows the natural predictions and clean eligibility beside every conflict. [All conflicts](../results/context-conflicts.csv) · [Grouped audit](../results/context-audit.csv)

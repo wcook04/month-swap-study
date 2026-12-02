@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "month-swap-study"
-version = "0.1.7"
-description = "Compare activation edits at matched naming margins and lengths on month questions"
+version = "0.1.8"
+description = "Test weekday lookup after cue and attention-cache interventions"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"

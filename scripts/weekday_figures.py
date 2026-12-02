@@ -1,0 +1,123 @@
+"""Reader tables and plotted observations for the weekday intervention paper."""
+
+from collections import Counter, defaultdict
+from math import ceil, floor
+
+from prefix_transfer import clean_eligible, designated_hit
+from row_order import POST, ROLES, role_win
+
+
+def month_groups(conflicts):
+    groups = defaultdict(list)
+    for row in conflicts:
+        groups[row["model"], row["question"], row["target"]].append(row)
+    records = []
+    for (model, question, target), items in sorted(groups.items()):
+        words = {row["recipient_format"]: row["recipient_target_token"] for row in items}
+        counts = Counter(row["agrees_with"] for row in items)
+        records.append({
+            "model": model, "question": question, "target": target,
+            "natural_full_name_answer": words["full_name"], "natural_abbreviation_answer": words["abbreviation"],
+            "swap_readouts": len(items), "donor_wins": counts["donor"],
+            "recipient_wins": counts["recipient"], "neither": counts["neither"],
+        })
+    return records
+
+
+def macro(name, value):
+    return rf"\newcommand{{\{name}}}{{{value}}}"
+
+
+def first_example(fixed):
+    case = {r["question"]: r for r in fixed if (r["model"], r["context"], r["source"], r["target"], r["arm"])
+            == ("Qwen/Qwen2.5-0.5B", "A", "Thursday", "Monday", "imported_context")}
+    chart = case["post_c"]
+    return [
+        macro("firstName", case["report"]["winner"].strip()),
+        macro("firstOldColor", case["pre_code"]["winner"].strip()),
+        macro("firstLateColor", chart["winner"].strip()),
+        macro("firstTargetColor", chart["target_answer"]),
+        macro("firstSourceColor", chart["source_answer"]),
+    ]
+
+
+def reordered_figure(orders):
+    """Select a worked trial by clean eligibility and distinct predictions, before checking its winner."""
+    readable = []
+    role_labels = {"target": "Target weekday", "source": "Source weekday",
+                   "donor_row": "Donor's old row", "recipient_row": "Recipient's old row"}
+    for r in orders:
+        if r["arm"] != "imported_context" or r["pre_setting"] == "fixed" or r["four_distinct"] != "True":
+            continue
+        won = [role for role in ROLES if role_win(r, role)]
+        result = {k: r[k] for k in ("model", "context", "pre_setting", "late_setting", "post_context",
+                                    "source", "target", "recipient_order", "donor_order", "post_order",
+                                    "recipient_target_row", "donor_target_row", "post_target_row")}
+        result.update({role + "_color": r[role + "_color"] for role in ROLES})
+        result.update(clean_eligible=clean_eligible(r), edited_name=r["name_winner"].strip(), color=r["winner"].strip(),
+                      answer_matches=won[0] if won else "other", target_rank=r["target_rank"])
+        readable.append(result)
+    candidates = sorted((c for c in readable if c["clean_eligible"] and c["model"].startswith("Qwen/")),
+                        key=lambda c: tuple(c[k] for k in ("pre_setting", "context", "source", "target", "post_context", "late_setting")))
+    case = candidates[0]
+    definitions = [macro("order" + tex, case[key]) for tex, key in (
+        ("DaySource", "source"), ("DayTarget", "target"), ("RecRow", "recipient_target_row"), ("DonRow", "donor_target_row"),
+        ("PostChart", "post_context"), ("Observed", "color"), ("ObservedName", "edited_name"))]
+    role_by_color = {case[role + "_color"]: role for role in ROLES}
+    definitions.append(r"\newcommand{\orderExampleRows}{%")
+    for i, day in enumerate(case["post_order"].split("/"), 1):
+        color = POST[case["post_context"]][day]
+        definitions.append(rf"\orderExampleRow{{{i}}}{{{day}}}{{{color}}}{{{role_labels[role_by_color[color]]}}}%")
+    definitions.append("}")
+    return readable, definitions
+
+
+def cache_figure(cache):
+    late = [r for r in cache if r["question"] in ("post_c", "post_d") and clean_eligible(r)]
+    key_fields = ("model", "context", "source", "target", "question")
+    index = defaultdict(dict)
+    for r in late:
+        index[tuple(r[k] for k in key_fields)][r["arm"]] = r
+    source_errors = []
+    for key, arms in index.items():
+        original = arms["imported_context"]
+        if not designated_hit(original):
+            record = dict(zip(key_fields, key, strict=True))
+            record.update(target_color=original["target_answer"], source_color=original["source_answer"])
+            for arm in ("imported_context", "target_early_imported_late", "source_early_target_late",
+                        "target_early_source_late", "target_early_within_late"):
+                record[arm + "_color"] = arms[arm]["winner"].strip()
+                record[arm + "_target_gap"] = arms[arm]["target_minus_strongest_other_logit"]
+            source_errors.append(record)
+    lines = [r"\newcommand{\cacheCounts}{%"]
+    pairs = (("Early source", ("no_edit", "source_early_target_late", "imported_context")),
+             ("Early target", ("target_early_source_late", "clean_target", "target_early_imported_late")))
+    failed = [arms for arms in index.values() if not designated_hit(arms["imported_context"])]
+    for label, names in pairs:
+        counts = [sum(designated_hit(arms[n]) for arms in index.values()) for n in names]
+        subset = [sum(designated_hit(arms[n]) for arms in failed) for n in names]
+        cells = [rf"{n}/{len(index)}~({k}/{len(failed)})" for n, k in zip(counts, subset, strict=True)]
+        lines.append(label + " & " + " & ".join(cells) + r" \\")
+    lines.append("}")
+    start, stop = "imported_context_target_gap", "target_early_imported_late_target_gap"
+    values = [float(row[field]) for row in source_errors for field in (start, stop)]
+    low, high = min(-1, floor(min(values))), max(1, ceil(max(values)))
+    step = max(1, ceil((high - low) / 6))
+    low, high = floor(low / step) * step, ceil(high / step) * step
+    lines.extend([macro("cacheLow", low), macro("cacheHigh", high),
+                  macro("cacheTicks", ",".join(str(v) for v in range(low, high + 1, step))),
+                  r"\newcommand{\cacheGapRows}{%"])
+    for i, row in enumerate(source_errors):
+        model = "Qwen" if row["model"].startswith("Qwen/") else "SmolLM2"
+        label = f"{row['source']}" + r"$\to$" + row["target"]
+        a, b = float(row[start]), float(row[stop])
+        lines.append(rf"\cacheGapRow{{{i}}}{{{model}, {row['context']}}}{{{label}}}{{{a:.5f}}}{{{b:.5f}}}%")
+    lines.append("}")
+    return source_errors, lines
+
+
+def evidence(conflicts, fixed, orders, cache):
+    diagnostic, order_tex = reordered_figure(orders)
+    failures, cache_tex = cache_figure(cache)
+    return {"month-conflict-groups.csv": month_groups(conflicts), "weekday-row-predictions.csv": diagnostic,
+            "weekday-source-errors.csv": failures}, "\n".join([*first_example(fixed), *order_tex, *cache_tex, ""])

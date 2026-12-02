@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "Please cite this study and the upstream Jacobian lens paper when using the replay."
-title: "Whose Answer Does a Month Swap Transfer?"
+title: "Naming Monday, Looking Up Thursday"
 type: software
 repository-code: "https://github.com/wcook04/month-swap-study"
 authors:
   - family-names: Cook
     given-names: Will
-version: 0.1.7
+version: 0.1.8
 license: Apache-2.0
 references:
   - type: article

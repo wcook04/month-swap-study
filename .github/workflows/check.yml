@@ -31,3 +31,5 @@ jobs:
       - run: python scripts/context_audit.py --check
       - run: python scripts/alternative_doses.py --check
       - run: python scripts/context_codes.py --check
+      - run: python scripts/row_order.py --check
+      - run: python scripts/cue_cache.py --check

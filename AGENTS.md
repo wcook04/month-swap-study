@@ -19,6 +19,8 @@ Use `scripts/transfer_failures.py --check` for the per-prefix outcomes and
 `scripts/prefix_matching.py --check` for matched-length and matched-name comparisons.
 Run `scripts/context_audit.py --check`, `scripts/alternative_doses.py --check` and
 `scripts/context_codes.py --check` for the context comparisons.
+Run `scripts/row_order.py --check` and `scripts/cue_cache.py --check` for the revised weekday paper.
+`scripts/weekday_figures.py` supplies the reader tables and figure inputs through `scripts/paper_tables.py`.
 Build both `paper/month-swaps.tex` and `paper/late-edits.tex` when the source changes.
 
 Before committing, run the report, the unittest suite, the repository layout

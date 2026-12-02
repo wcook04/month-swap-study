@@ -1,0 +1,9 @@
+model,question,target,natural_full_name_answer,natural_abbreviation_answer,swap_readouts,donor_wins,recipient_wins,neither
+HuggingFaceTB/SmolLM2-360M,holiday,April,Independence,Easter,6,0,6,0
+HuggingFaceTB/SmolLM2-360M,number,October,ten,eight,6,6,0,0
+HuggingFaceTB/SmolLM2-360M,successor,July,August,July,6,0,6,0
+HuggingFaceTB/SmolLM2-360M,successor,October,November,October,6,2,4,0
+Qwen/Qwen2.5-0.5B,holiday,April,Labor,Earth,6,3,2,1
+Qwen/Qwen2.5-0.5B,holiday,February,Valentine,Presidents,6,3,1,2
+Qwen/Qwen2.5-0.5B,holiday,July,Independence,Labor,6,3,3,0
+Qwen/Qwen2.5-0.5B,number,October,ten,eight,6,5,0,1

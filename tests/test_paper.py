@@ -12,13 +12,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(which("pdftotext") and which("pdfinfo"), "Poppler is required to measure PDF text")
 class PaperLayoutTest(unittest.TestCase):
-    def test_public_paper_links_the_contexts_lookup_and_all_doses(self):
+    def test_public_papers_link_reader_tables_and_label_the_geometry(self):
         pdf = ROOT / "paper/month-swaps.pdf"
         urls = subprocess.check_output(["pdfinfo", "-url", pdf], text=True)
-        for filename in ("results/context-conflicts.csv", "data/context-codes.csv", "results/context-codes.csv",
-                         "data/alternative-doses.csv", "results/alternative-doses.csv", "REPRODUCE.md"):
+        for filename in ("results/weekday-row-predictions.csv", "results/weekday-source-errors.csv",
+                         "results/cue-cache.csv", "results/month-conflict-groups.csv", "REPRODUCE.md"):
             self.assertIn(filename, urls)
-        tree = ElementTree.fromstring(subprocess.check_output(["pdftotext", "-bbox-layout", pdf, "-"]))
+        supplement = ROOT / "paper/late-edits.pdf"
+        supplement_urls = subprocess.check_output(["pdfinfo", "-url", supplement], text=True)
+        self.assertIn("data/alternative-doses.csv", supplement_urls)
+        tree = ElementTree.fromstring(subprocess.check_output(["pdftotext", "-bbox-layout", supplement, "-"]))
         for page in tree.findall(".//{*}page"):
             lines = page.findall(".//{*}line")
             label = lambda line: " ".join(w.text or "" for w in line.findall("{*}word"))

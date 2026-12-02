@@ -4,12 +4,16 @@
 
 | Main paper | Records to inspect |
 | --- | --- |
-| Figure 1. Which natural answer the edit reproduces | The [48 disagreeing readouts](context-conflicts.csv) give the donor target, recipient target and actual edited tokens. The [audit](context-audit.csv) also counts all 192 readouts and the 146 eligible for benchmark scoring. |
-| Figure 2. Colors assigned before or after the edit | The [weekday measurements](../data/context-codes.csv) contain all four branches on both checkpoints, including every clean failure. The [summary](context-codes.csv) separates eligible, ineligible and ambiguous comparisons. |
-| Figure 3. Multiple gains match the same name | Filter the [dose search](../data/prefix-matching.csv) and [re-evaluated matches](../data/alternative-doses.csv) to SmolLM2, full names, February → October. The [per-prefix sensitivity table](alternative-doses.csv) covers every sampled crossing. |
-| Figure 4. Equal edit length, different distance to October | The [original geometry](../data/prefix-transfer.csv) gives the within-format displacement and the two projection lengths for Qwen February → October. Each panel normalizes by the same natural displacement. |\n| Table 1. Equal-length directions | The [matching summary](prefix-matching.csv) gives wins for all three directions at each length. The [context audit](context-audit.csv) compares margins and distances from the natural target. |
+| Figure 1. Naming Monday and answering with Thursday’s color | In the [fixed-order measurements](../data/context-codes.csv), select Qwen, first chart A, Thursday → Monday, imported edit. Compare the naming, first-chart and late chart C rows. |
+| Figure 2. Four predictions for a reordered chart | The [compact reader table](weekday-row-predictions.csv) gives every imported lookup with four distinct candidates, including clean failures. The [raw archive](../data/row-order.csv) covers all arms and orders. |
+| Figure 3. Changing the early cue entries | The [five original errors](weekday-source-errors.csv) show the tokens and margins before and after replacement. The [raw cache experiment](../data/cue-cache.csv) includes all four branches from each mixed cache. |
+| Table 1. Crossing early and later cue entries | The [96 paired lookup records](cue-cache.csv) identify the 40 clean-eligible continuations and record the output of every cache condition. |
 
-For the first naming match, the [48-row successor table](matched-successors.csv) puts the imported and within-format outputs on the same row. For the original month task, [all four answers per prefix](transfer-failures.csv) include unedited predictions and ranks. The [late-edit supplement](../paper/late-edits.pdf) links its [ranking analysis](competitor-controls.csv) and [held-gain predictions](gain-predictions.csv).
+The [reordered-chart summary](row-order.csv) reports coverage, competing predictions and comparisons across different row orders on the same edited cache. The [eight month-format disagreements](month-conflict-groups.csv) group the [48 repeated readouts](context-conflicts.csv) by model, target month and question.
+
+## Month-swap supplement
+
+The [supplement](../paper/late-edits.pdf) covers three earlier experiments. The [original matching records](../data/prefix-matching.csv) and [alternative doses](alternative-doses.csv) show how a matched name can give different successors. The [matching summary](prefix-matching.csv) and [context audit](context-audit.csv) give the equal-length comparisons. The [competitor controls](competitor-controls.csv) and [held-gain predictions](gain-predictions.csv) provide the late-edit figure data.
 
 ## Shared prefix
 

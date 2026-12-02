@@ -2,10 +2,10 @@
 
 ## Start from the published paper
 
-Clone release `v0.1.7` and run the commands from its root. Use Python 3.12 for the full CPU replay.
+Clone release `v0.1.8` and run the commands from its root. Use Python 3.12 for the full CPU replay.
 
 ```sh
-git clone --branch v0.1.7 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.8 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate
@@ -31,6 +31,8 @@ python scripts/prefix_matching.py --check
 python scripts/context_audit.py --check
 python scripts/alternative_doses.py --check
 python scripts/context_codes.py --check
+python scripts/row_order.py --check
+python scripts/cue_cache.py --check
 ```
 
 The competitor check reconstructs the effect of dropping one token from the archived ranking. It reports six of seven fitted holiday losses with no higher-ranked token after exclusion, then breaks down the successor results by schedule and dose. The gain check predicts the half-gain margin from the omitted state and four full-gain measurements. It reports 576 held-out margins and a pooled error of about 0.43 logits. The shared-prefix report reads the [864 raw records](data/shared-prefix.csv) and counts target-token wins where both the clean source and clean target prompts pass. The check verifies the [saved summary](results/shared-prefix.csv).
@@ -64,6 +66,19 @@ The replay uses Python 3.12, Torch 2.15.0, Transformers 5.24.1 and NumPy 2.5.5. 
 python -m pip install '.[replay]'
 month-swap fetch-models --scratch-dir .cache/models
 ```
+
+### Reorder the weekday charts and replace the cue cache
+
+Use the installed replay environment and downloaded checkpoints from the two commands above. Run the experiments sequentially. The row-order runner checks its new forward passes against clean controls and includes the fixed-order rows from the previous archive. The cache runner manipulates only the final cue position, through the specified block or after it, and checks all four original conditions against the released measurements.
+
+```sh
+python scripts/row_order.py --run --scratch-dir .cache/models --output build/row-order.csv
+python scripts/row_order.py --compare build/row-order.csv
+python scripts/cue_cache.py --run --scratch-dir .cache/models --output build/cue-cache.csv
+python scripts/cue_cache.py --compare build/cue-cache.csv
+```
+
+The [evidence index](results/README.md) links the compact reader tables and full per-trial records. `python scripts/paper_tables.py --check` verifies the evidence tables and figure inputs.
 
 ### Re-evaluate all sampled naming matches and run the weekday experiment
 

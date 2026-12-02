@@ -1,0 +1,6 @@
+model,context,source,target,question,target_color,source_color,imported_context_color,imported_context_target_gap,target_early_imported_late_color,target_early_imported_late_target_gap,source_early_target_late_color,source_early_target_late_target_gap,target_early_source_late_color,target_early_source_late_target_gap,target_early_within_late_color,target_early_within_late_target_gap
+Qwen/Qwen2.5-0.5B,A,Thursday,Monday,post_c,black,pink,pink,-0.35494232177734375,black,0.6983699798583984,pink,-0.3306903839111328,pink,-2.8266372680664062,black,0.7272739410400391
+Qwen/Qwen2.5-0.5B,A,Thursday,Friday,post_c,purple,pink,pink,-0.16010284423828125,purple,1.537832260131836,pink,-0.15477943420410156,pink,-0.42003631591796875,purple,1.5553436279296875
+Qwen/Qwen2.5-0.5B,B,Thursday,Friday,post_c,purple,pink,pink,-0.22464942932128906,purple,1.4167633056640625,pink,-0.23296546936035156,pink,-0.5724163055419922,purple,1.3986797332763672
+HuggingFaceTB/SmolLM2-360M,A,Monday,Thursday,post_c,pink,black,black,-0.06815147399902344,pink,0.4237804412841797,black,-0.08154106140136719,black,-1.2147235870361328,pink,0.4099140167236328
+HuggingFaceTB/SmolLM2-360M,B,Monday,Thursday,post_c,pink,black,black,-0.4169788360595703,pink,0.1313152313232422,black,-0.40571022033691406,black,-1.5217456817626953,pink,0.14281463623046875

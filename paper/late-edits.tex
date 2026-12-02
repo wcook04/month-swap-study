@@ -4,11 +4,11 @@
 \DeclareFloatingEnvironment[name=Protocol]{protocol}
 \input{figures/diagrams.tex}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
-\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.7/#1}{#2}}
-\title{Earlier Month-Swap Experiments}
+\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.8/#1}{#2}}
+\title{Month-Swap Controls and Earlier Late Edits}
 \author{Will Cook}
 \date{Supplement to the month-swap study, December 2026}
-\hypersetup{pdftitle={Earlier Month-Swap Experiments},pdfauthor={Will Cook}}
+\hypersetup{pdftitle={Month-Swap Controls and Earlier Late Edits},pdfauthor={Will Cook}}
 \makeatletter
 \renewcommand{\maketitle}{\begin{center}
   {\LARGE\bfseries \@title\par}\vspace{6pt}
@@ -25,14 +25,140 @@
 \maketitle
 
 \noindent These analyses accompany
-\href{https://github.com/wcook04/month-swap-study/releases/download/v0.1.7/month-swaps.pdf}{\emph{Whose Answer Does a Month Swap Transfer?}}.
-They use the original Claude figure data and the archived open-model angle and wording experiments.
+\href{https://github.com/wcook04/month-swap-study/releases/download/v0.1.8/month-swaps.pdf}{\emph{Naming Monday, Looking Up Thursday}}.
+The first sections cover the cue-token controls. The last section covers the original Claude figure data and the question-conditioned open-model experiments.
 \par\smallskip\noindent\textbf{AI disclosure.} OpenAI Codex helped design and run these experiments and drafted the text and figures.
+\section*{Month substitutions at an explicit cue}
+These controls use Qwen2.5-0.5B and SmolLM2-360M at the same blocks as
+the weekday experiments. February, April, July and October appear in
+full-name and abbreviation templates with worked examples. Each of the
+twelve ordered swaps is tested in both directions of format transfer.
+The recipient uses format $F$ and the donor format $G$. For source $s$ and
+target $t$, write $\Delta_F=h_t^F-h_s^F$ and define $\Delta_G$ analogously.
+We add one of these vectors to the source cue before asking for the month
+name, number, holiday or successor. Eligibility requires that both
+unedited recipient endpoints give their expected token on that question.
+\studyfile{scripts/prefix_transfer.py}{Prompts, endpoints and sites}.
+
+\section{Match the name, then ask for the successor}
+
+Perhaps the imported change is simply a weaker transplant. We scale the
+within-format change to reproduce how strongly the imported change makes
+the target name win. For name token $t$, let
+\(M_t=\ell(t)-\max_{v\ne t}\ell(v)\), where $\ell$ is the next-token logit.
+We choose $g$ using only the name continuation of $h_s^F+g\Delta_F$.
+A positive margin within 0.03 logits of the imported margin qualifies.
+This matches a scalar. The runner-up naming token differed on 30 of the
+36 matched prefixes. For all three successor disagreements below, the
+imported naming runner-up was \emph{August}, while the within-format
+runner-up was the source month.
+
+We evaluated eight gains from 0 to 2 and refined the first sampled crossing
+by bisection. The search matched 36/48 prefixes, with a median absolute
+naming discrepancy of 0.015 logits. On the remaining twelve the imported
+margin exceeded every sampled value. Eleven of the twelve had abbreviated
+recipient cues. Twenty-six matched prefixes had more than one crossing
+interval on the grid. We also evaluated the other sampled crossings to
+assess the dependence on gain selection.
+\studyfile{scripts/prefix_matching.py}{Dose search} and
+\studyfile{data/prefix-matching.csv}{raw measurements and naming probes}.
+
+\begin{figure}[!htb]\centering
+\doseSelectionDiagram
+\caption{SmolLM2, February$\to$October in a full-name prefix. Circles show
+measured naming margins as the within-format gain changes. The line joins the grid and refinement probes in gain order. The horizontal line is the
+imported edit's naming margin. Filled markers identify the re-evaluated
+gains that meet it within tolerance. \studyfile{data/alternative-doses.csv}{Actual gains and all four outcomes}.}
+\label{fig:doses}\end{figure}
+
+At the first match, both edits gave the correct successor on 28 of 32
+eligible prefixes, the within-format edit alone on three, and neither on
+one. All three disagreements targeted October. For Qwen's February$\to$October
+swap the edits gave \emph{October} naming margins of 3.914 (imported)
+and 3.897 (within-format). On the successor question, \emph{November}
+lost to \emph{September} by 0.205 logits after the import and led by
+1.798 after the scaled within-format edit. On July$\to$October, the same
+matching procedure made both edits say \emph{September}. Equal aggregate
+scores can also hide differences. Each edit got all four answers right on
+five of 13 jointly eligible matches, with only three successes in common.
+\studyfile{results/matched-successors.csv}{All 48 prefixes and the 32 paired comparisons}.
+
+The 36 matched prefixes yielded 64 verified gains (ten prefixes with one,
+25 with two and one with four). Of the 28 additional gains, 15 changed at
+least one functional output token relative to the first gain. Five changed
+whether a clean-eligible answer was correct. The three first-match October
+disagreements persisted at all four sampled matches across those prefixes.
+Only SmolLM2's February$\to$October case had a second sampled match. There the within-format change gave \emph{November} at both gains, although its
+lead fell from 1.86 to 0.67 logits (Figure~\ref{fig:doses}).
+A finite grid can miss additional crossings.
+\studyfile{results/alternative-doses.csv}{Sensitivity by prefix}.
+
+For successor questions the mean paired difference (imported minus
+within-format) was $-0.089$ logits in target-versus-nearest-rival margin,
+but $+1.858$ in target-versus-source margin. The imported change pushed
+the intended successor further ahead of the old source's successor on
+29/32 prefixes. It could still lose to a third token. The same metric
+choice changes the interpretation of name, number and holiday scores.
+\studyfile{results/context-audit.csv}{Paired score differences}.
+
+\section{What matching the length controls}
+
+The Jacobian lens supplies two unit directions $U=[u_s,u_t]$ fitted on
+32 WikiText-2 passages using the output vectors for the source and target
+names~\cite{gurnee,merity}. For its orthogonal projector $P=UU^+$, where
+$U^+$ is the Moore--Penrose pseudoinverse, $P\Delta_F$ writes the target's
+fitted coordinates at the cue. For comparison we project the same recipient
+change into a rank-two PCA plane fitted to the four centered month states
+in the donor format, and into a seeded random plane. The PCA fit includes
+all four identities and uses no recipient answers. Gurnee et al.'s
+equal-magnitude verbal-report test used a sparse fit with sixteen lens
+directions and top-five naming~\cite[\S3.1]{gurnee}. We compare directions
+for a specific source--target difference at two lengths on each prefix.
+
+For each projector $P_j$ write $e_j=P_j\Delta_F/\|P_j\Delta_F\|$.
+We add $r e_j$ to the same $h_s^F$, where $r$ is first the native lens
+projection length and then the native PCA projection length. This fixes
+the distance moved. The distance left to the natural target is
+\[
+ \|r e_j-\Delta_F\|^2=r^2+\|\Delta_F\|^2-2r\|P_j\Delta_F\|.
+\]
+Thus the direction with the longer native projection points more closely
+towards the natural target at either common length. The median cosines
+with $\Delta_F$ are 0.715 for PCA and 0.171 for the lens. PCA ends closer
+on all 48 prefixes. Its four-identity fit therefore tests alignment with
+these particular displacements (Figure~\ref{fig:geometry}).
+
+\begin{figure}[!htb]\centering
+\targetGeometryDiagram
+\caption{Equal-length edits in Qwen's full-name February$\to$October swap.
+The horizontal displacement to the natural target has length one. Both
+edits have radius \geometryRadius. The dashed segment is the distance
+remaining to that target. Each panel is drawn in the plane of its own
+edit and the natural displacement. \studyfile{data/prefix-transfer.csv}{Measured displacement lengths}.}
+\label{fig:geometry}\end{figure}
+
+\begin{table}[!htb]\centering\small
+\begin{tabular}{llccccr}\toprule
+Length from & Direction & Name & Number & Holiday & Successor & Median name margin\\
+\midrule
+\input{tables/matched-lengths.tex}\end{tabular}
+\caption{Wins among clean-eligible readouts at equal lengths on each prefix.
+The final column uses all 48 naming margins (logits).
+\studyfile{results/prefix-matching.csv}{Counts by model, format and condition}.}
+\label{tab:length}\end{table}
+
+At the shorter lens length, none of the directions gave a target win on
+any eligible question. Even there, PCA gave a higher naming margin than
+the lens on 45/48 prefixes (mean difference $+0.746$ logits).
+At the larger PCA length, the PCA direction gave 27/48 target names and
+21/38 successors. The lens and random directions gave zero on either
+question. Length alone cannot account for this difference. The comparison
+does not distinguish target alignment from a special property of PCA.
+
 \section{When the question comes first}
 
 These experiments edit the final question token after the model had
-read the question. The earlier blocks are held fixed while the final correction changes. The main
-paper instead edits the month token before appending the question. Those
+read the question. The earlier blocks are held fixed while the final correction changes. The cue experiments above edit the month token before appending the question. Those
 experiments use different prompts, sites and schedules.
 
 \paragraph{A month can outrank its holiday.}
@@ -99,7 +225,10 @@ the February$\to$July edit recovered \emph{Independence} and changed
 half-gain margins for the Qwen October$\to$April holiday prompt.
 \studyfile{results/gain-predictions.csv}{Data for every curve}.}
 \end{figure}
+\FloatBarrier
 \begin{thebibliography}{9}
+\bibitem{merity} Stephen Merity, Caiming Xiong, James Bradbury, and Richard Socher.
+Pointer sentinel mixture models. \href{https://arxiv.org/abs/1609.07843}{ICLR}, 2017.
 \bibitem{gurnee} Wes Gurnee, Nicholas Sofroniew, Adam Pearce, Mateusz Piotrowski,
 Isaac Kauvar, Runjin Chen, Anna Soligo, Paul Bogdan, Euan Ong, Rowan Wang,
 Ben Thompson, David Abrahams, Subhash Kantamneni, Emmanuel Ameisen, Joshua

@@ -18,7 +18,7 @@ model licenses apply to their respective releases.
 
 The shared-prefix prompts, activation interventions, and resulting first-token
 measurements in data/shared-prefix.csv, data/prefix-transfer.csv, data/prefix-matching.csv, data/alternative-doses.csv,
-and data/context-codes.csv
+data/context-codes.csv, data/row-order.csv, and data/cue-cache.csv
 are part of this study. The CPU runner
 uses the two open checkpoints and the calibration source credited below.
 

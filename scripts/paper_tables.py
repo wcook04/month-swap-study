@@ -10,6 +10,8 @@ from pathlib import Path
 
 from month_swap.report import load, summarize
 from figure_data import figure_outputs
+from weekday_figures import evidence as weekday_evidence
+from row_order import archive_rows as order_archive
 from transfer_failures import transfer_rows
 from shared_prefix import PRIMARY_ARMS, QUESTIONS, RANDOM_ARMS, read_archive, summary_rows
 from month_swap.sources import MODELS, file_digest, require
@@ -378,10 +380,18 @@ def main():
     matching = matching_archive()
     conflicts_tex, csvs["context-conflicts.csv"] = conflict_figure(cue_raw)
     measurements += conflicts_tex
-    measurements += weekday_figure(weekday_archive())
+    fixed = weekday_archive()
+    measurements += weekday_figure(fixed)
+    cache_path = root / "data/cue-cache.csv"
+    hashes = json.loads((root / "data/checksums.json").read_bytes())
+    require(file_digest(cache_path) == hashes[cache_path.name], "Unexpected cue cache archive")
+    with cache_path.open(newline="") as stream:
+        weekday_csvs, weekday_tex = weekday_evidence(csvs["context-conflicts.csv"], fixed, order_archive(),
+                                                    list(csv.DictReader(stream)))
+    csvs.update(weekday_csvs)
+    measurements += weekday_tex
     measurements += geometry_figure(cue_raw)
     alternate_path = root / "data/alternative-doses.csv"
-    hashes = json.loads((root / "data/checksums.json").read_bytes())
     require(file_digest(alternate_path) == hashes[alternate_path.name], "Alternative dose archive hash mismatch")
     with alternate_path.open(newline="") as stream:
         measurements += dose_figure(matching, list(csv.DictReader(stream)))

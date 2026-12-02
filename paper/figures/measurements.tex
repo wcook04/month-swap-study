@@ -141,6 +141,38 @@ Easter%
 \weekdayExampleRow{2}{Append chart C (Tuesday = white)}{white}%
 \weekdayExampleRow{3}{Append chart D (Tuesday = purple)}{purple}%
 }
+\newcommand{\firstName}{Monday}
+\newcommand{\firstOldColor}{red}
+\newcommand{\firstLateColor}{pink}
+\newcommand{\firstTargetColor}{black}
+\newcommand{\firstSourceColor}{pink}
+\newcommand{\orderDaySource}{Friday}
+\newcommand{\orderDayTarget}{Monday}
+\newcommand{\orderRecRow}{1}
+\newcommand{\orderDonRow}{4}
+\newcommand{\orderPostChart}{C}
+\newcommand{\orderObserved}{pink}
+\newcommand{\orderObservedName}{Monday}
+\newcommand{\orderExampleRows}{%
+\orderExampleRow{1}{Thursday}{pink}{Recipient's old row}%
+\orderExampleRow{2}{Friday}{purple}{Source weekday}%
+\orderExampleRow{3}{Monday}{black}{Target weekday}%
+\orderExampleRow{4}{Tuesday}{white}{Donor's old row}%
+}
+\newcommand{\cacheCounts}{%
+Early source & 0/40~(0/5) & 35/40~(0/5) & 35/40~(0/5) \\
+Early target & 5/40~(0/5) & 40/40~(5/5) & 40/40~(5/5) \\
+}
+\newcommand{\cacheLow}{-1}
+\newcommand{\cacheHigh}{2}
+\newcommand{\cacheTicks}{-1,0,1,2}
+\newcommand{\cacheGapRows}{%
+\cacheGapRow{0}{Qwen, A}{Thursday$\to$Monday}{-0.35494}{0.69837}%
+\cacheGapRow{1}{Qwen, A}{Thursday$\to$Friday}{-0.16010}{1.53783}%
+\cacheGapRow{2}{Qwen, B}{Thursday$\to$Friday}{-0.22465}{1.41676}%
+\cacheGapRow{3}{SmolLM2, A}{Monday$\to$Thursday}{-0.06815}{0.42378}%
+\cacheGapRow{4}{SmolLM2, B}{Monday$\to$Thursday}{-0.41698}{0.13132}%
+}
 \newcommand{\geometryRadius}{0.780}
 \newcommand{\geometryPanels}{%
 \geometryPanel{0}{Lens}{0.1552857}{0.7642296}{1.139}%

@@ -1,34 +1,28 @@
-# Whose Answer Does a Month Swap Transfer?
+# Naming Monday, Looking Up Thursday
 
-[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.7/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Earlier late-edit experiments](paper/late-edits.pdf)
+[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.8/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Month-swap supplement](paper/late-edits.pdf)
 
-Both models in this study answer **ten** for the number of *October* and **eight** for *Oct*. When a change measured between abbreviated month cues is applied to a full-name cue, both models can give the donor’s **eight** in the recipient’s sentence.
+Qwen can name the day **Monday** and still give **Thursday’s color** from a chart it sees afterward. In one edited prompt, the chart assigns black to Monday and pink to Thursday. The model gives pink, with black in second place. Across the two checkpoints, every one of the five eligible fixed-order lookup failures returned the source day’s color. [See all five cases](results/weekday-source-errors.csv)
 
-| Question | Donor answer | Recipient answer | A third answer |
-| --- | ---: | ---: | ---: |
-| Number | 11 | 0 | 1 |
-| Holiday | 9 | 12 | 3 |
-| Next month | 2 | 10 | 0 |
+We test two explanations using the same weekday and color assignments.
 
-The table includes every readout where the unedited donor and recipient targets gave different answers. Across the 48 disagreements each context accounted for 22 edited answers. The model named the intended month on all 48 prefixes. [Inspect the 48 cases](results/context-conflicts.csv) · [Check the denominators](results/context-audit.csv)
+- **Does the edit preserve a row number?** We change the order of the late chart while holding the edited prefix, question and weekday–color mapping fixed. The reader table shows the cases where the target weekday, original source and two earlier row positions each predict a different color. [Four competing predictions per lookup](results/weekday-row-predictions.csv) · [Coverage by model and order](results/row-order.csv)
+- **Can the model still read the original cue?** We replace the cue’s early attention keys and values while holding the later entries of its edited cache fixed. The source and natural target caches supply the two controls. [Every paired lookup](results/cue-cache.csv)
 
-We also tested whether another activation edit that names the month equally strongly gives the same successor, including the effect of choosing a different dose that matches the name. A separate weekday experiment changes which color a day denotes and lets a new assignment arrive after the edit. [Alternative naming matches](results/alternative-doses.csv) · [Weekday chart results](results/context-codes.csv)
+For 17 of 52 edited prefix–chart pairs with at least two clean-eligible orders, moving the rows changed whether the lookup was correct. Only eight clean lookups distinguished all four rules. Six gave the same first-listed color, pink, so those cases cannot tell us which row rule the model used. On the original charts, replacing the early cue entries corrected all five source-color misses and preserved the other 35 correct answers.
 
-On Qwen, a Monday → Tuesday edit answered **Tuesday** when asked the day, **blue** from the original chart, **white** under one later chart, and **purple** under another. Across both models the imported and within-context edits succeeded on the same 35/40 eligible later-chart questions. Twelve prefixes passed the clean checks for both later charts, all in Qwen. [Weekday measurements](data/context-codes.csv)
-
-Gurnee et al. introduced the Jacobian lens and the original Claude flexible-generalization task. This repository supplies the open-model cue interventions, paired controls and weekday follow-up. [Original study](https://transformer-circuits.pub/2026/workspace/) · [Related work](docs/related-work.md)
+The project began with Gurnee et al.’s flexible-generalization study in Claude. Our month experiments contribute the open-model comparisons between actual donor and recipient answers, naming-matched controls and equal-length projections. Eight distinct natural disagreements give 48 repeated readouts. [Eight cases](results/month-conflict-groups.csv) · [Month supplement](paper/late-edits.pdf) · [Original study](https://transformer-circuits.pub/2026/workspace/)
 
 ## Verify the released measurements
 
 ```sh
-git clone --branch v0.1.7 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.8 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-python scripts/context_audit.py --check
-python scripts/alternative_doses.py --check
-python scripts/context_codes.py --check
+python scripts/row_order.py --check
+python scripts/cue_cache.py --check
 ```
 
 The [reproduction guide](REPRODUCE.md) also runs the models and rebuilds the paper and its supplement. The [evidence guide](docs/evidence.md) traces the earlier three-question, four-question and late-edit studies to their original files.
@@ -58,4 +52,4 @@ OpenAI Codex assisted with implementing and running the experiments, analyzing t
 
 ## Citation and data credit
 
-Cite Will Cook’s *Whose Answer Does a Month Swap Transfer?* for the paired analyses and open-model controls. Credit Gurnee et al. for the Jacobian lens, prompts and Claude measurements. The companion notes identify the authors of each experiment and dataset. Original code is Apache-2.0. The Circuit-Diff table is CC BY 4.0. [Citation metadata](CITATION.cff) · [Source credits and terms](NOTICE) · [Code license](LICENSE)
+Cite Will Cook’s *Naming Monday, Looking Up Thursday* for the weekday and month experiments. Credit Gurnee et al. for the Jacobian lens, prompts and Claude measurements. The companion notes identify the authors of each experiment and dataset. Original code is Apache-2.0. The Circuit-Diff table is CC BY 4.0. [Citation metadata](CITATION.cff) · [Source credits and terms](NOTICE) · [Code license](LICENSE)
