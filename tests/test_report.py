@@ -29,6 +29,9 @@ class EvidenceTest(TestCase):
             for number_hits in combinations(directions, 11) for holiday_hits in combinations(directions, 6)
         }
         self.assertEqual(possible, {4, 5, 6})
+        self.assertEqual(counts["joint_number_holiday"], {
+            "original_strength": 1, "double_strength_bounds": [5, 6],
+        })
         self.assertEqual(counts["number_gain_and_holiday_loss"], [min(possible), max(possible)])
 
     def test_angle_witness_preserves_number_and_varies_holiday(self):
@@ -57,7 +60,8 @@ class EvidenceTest(TestCase):
         self.assertEqual(qwen["dose_counts"], [{"number": 6, "holiday": 3}, {"number": 6, "holiday": 4}])
         self.assertEqual(smol["dose_counts"], [{"number": 5, "holiday": 7}, {"number": 7, "holiday": 8}])
         self.assertEqual(smol["next_month"], {
-            "final_token": {"hits": 0, "settings": 156}, "whole_query": {"hits": 0, "settings": 156},
+            "final_token": {"hits": 0, "settings": 156, "source_successor": 70, "target_month_itself": 74},
+            "whole_query": {"hits": 0, "settings": 156, "source_successor": 85, "target_month_itself": 65},
         })
 
     def test_shared_fixed_contrast_example(self):

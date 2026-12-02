@@ -1,8 +1,6 @@
 # When Month Swaps Keep the Number and Lose the Holiday
 
-[Read the paper (PDF)](https://raw.githubusercontent.com/wcook04/month-swap-study/v0.1.2/paper/month-swaps.pdf) · [Figure data](results/README.md#figure-data) · [Evidence by claim](docs/evidence.md) · [Reproduction guide](REPRODUCE.md)
-
-Figure 1 starts with the two October prompts and their answers. Protocol 1 shows where the edit enters the model. The white dots in Figure 3 identify the angles tested under new wording in Figure 4. [Worked prompts and controls](results/protocol-october-april.csv)
+[Read the paper (PDF)](https://raw.githubusercontent.com/wcook04/month-swap-study/v0.1.3/paper/month-swaps.pdf) · [Figure data](results/README.md#figure-data) · [Evidence by claim](docs/evidence.md) · [Reproduction guide](REPRODUCE.md)
 
 If a language model treats October as April, does it change **both** the month number and the holiday? Gurnee et al. introduced the Jacobian lens and tested month swaps in Claude. We use their published counts to bound how often the two answers diverged. We then change the direction of the final edit in Qwen2.5-0.5B and SmolLM2-360M and record what each model actually says. [Original experiment, Figure 19](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary)
 
@@ -23,8 +21,9 @@ In Qwen’s October → April swap, the target answers are **four** and **Easter
 
 | Whose experiment? | What we found | Inspect |
 | --- | --- | --- |
-| Gurnee et al.’s Claude experiment | Doubling strength raised correct numbers from 1/12 to 11/12 and lowered correct holidays from 12/12 to 6/12. At least four and at most six directions gained the number and lost the holiday. The double-strength totals leave their identities open. | [Figure 19 counts](results/table-1-month-counts.csv) · [Derivation in §2](paper/month-swaps.pdf) |
-| Our interventions on the two open models | The fitted edit lost the holiday in seven settings selected from 48 sweeps. All seven had a recovery angle. Rotation also broke six of the 13 sweeps where both answers were correct with the final edit omitted and at the fitted angle. | [Case guide](docs/evidence.md) · [All angle measurements](results/month-angles.csv) |
+| Gurnee et al.’s Claude experiment | Doubling strength raised correct numbers from 1/12 to 11/12 and lowered correct holidays from 12/12 to 6/12. At least four and at most six directions gained the number and lost the holiday. Yet the count getting both answers right rose from one to five or six of the twelve. | [Figure 19 counts](results/table-1-month-counts.csv) · [Derivation in §2](paper/month-swaps.pdf) |
+| Our interventions on the two open models | Omitting the last edit gave both answers in 20 of 48 settings. Adding the fitted edit lost the holiday in seven. Halving the edit preserved both answers in 5/6 eligible cases, and equal-length directions outside the fitted plane preserved both in 24/28 trials. | [Matched controls](results/final-edit-controls.csv) · [Angle measurements](results/month-angles.csv) |
+| Our fit to the token scores | For each question in each sweep, four angles estimated a sinusoidal curve. On the eight held-out angles it reduced squared error relative to a constant by 98.4% for number prompts and 98.5% for holidays. The outcome is a two-token score difference. | [Measurements, fit and held-out predictions](results/angle-margin-predictions.csv) |
 | Our transfer tests | The same five failures repeated under both paraphrases. An angle chosen on the original wording repaired three under both. The mirror repaired zero under both. A separate test of fixed strengths found no shared split on the two eligible additional-month directions. | [Matched settings and misses](docs/evidence.md#match-the-same-settings-across-rewordings) |
 
 ## Companion factual-swap analysis
@@ -43,11 +42,12 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
 month-swap report
+python scripts/angle_controls.py --check
 month-swap fact-control --case qwen05_to_smol360:76
 month-swap circuit-diff
 ```
 
-The first command after installation prints `Both paraphrases: frozen 3/5, mirror 0/5 among the same repeated failures.` All three checks run on the included measurements. The [reproduction guide](REPRODUCE.md) also covers downloading the original figure data, running new month interventions on CPU and rebuilding the paper.
+The first command after installation prints `Both paraphrases: frozen 3/5, mirror 0/5 among the same repeated failures.` All four checks run on the included measurements. The [reproduction guide](REPRODUCE.md) also covers downloading the original figure data, running new month interventions on CPU and rebuilding the paper.
 
 ## Repository map
 

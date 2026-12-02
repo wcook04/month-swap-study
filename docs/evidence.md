@@ -13,21 +13,21 @@ month-swap report --json
 
 For a spreadsheet view, open the [paired angle rows](../results/month-angles.csv).
 [Reading the columns](../results/README.md#month-angles) gives the exact filters
-for this example. To check the three tables in paper order, use the [four
-published count pairs](../results/table-1-month-counts.csv) for Table 1, the [twelve Qwen angle measurements](../results/table-2-october-april.csv) for Table 2 and the [settings under each wording](../results/table-3-wording-transfer.csv)
-for Table 3. The [figure data index](../results/README.md#figure-data) maps all five figures to their rows, including the thirteen strengths per model and the seven discovery settings in the angle grid.
+for this example. Table 1 uses the [published count pairs](../results/table-1-month-counts.csv). Table 2 joins the [twelve Qwen outputs](../results/table-2-october-april.csv) to the [four-angle fit](../results/angle-margin-predictions.csv). Figure 4 follows the [same settings across wordings](../results/table-3-wording-transfer.csv). The [figure data index](../results/README.md#figure-data) maps each figure to its measurements.
 
 ## Results in order
 
 | Question | Best case or result | Where to check it |
 | --- | --- | --- |
-| Does doubling strength improve all functions together? | Anthropic’s month counts force 4–6 directions that gained the number and lost the holiday. | [Published counts](../data/published-counts.json) and [Figure 19](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary). The figure gives totals at double strength. |
+| Does doubling strength improve all functions together? | The Claude totals imply 4–6 directions gained the number and lost the holiday. Joint successes increased from one to five or six. | [Published counts](../data/published-counts.json) and [Figure 19](https://transformer-circuits.pub/2026/workspace/index.html#fig-fig-flex-gen-summary). The figure gives totals at double strength. |
 | Where can the holiday change? | SmolLM2 July → February at strength 3 gives **two / Valentine** through block 27 and **two / February** including block 28. | <code>month-swap case july-to-february --model smol360</code>, under the dose curves. |
-| Does the length of the edit account for the loss? | In the selected fitted failures, 8/14 in-plane and 3/28 off-plane rotations of the same size kept the number and lost the holiday. Off-plane rotations kept the number in 27/28. | <code>same_size_controls</code> in the JSON report. Counts reuse settings across directions. |
+| Does the length of the edit account for the loss? | In the seven fitted failures, halving the edit worked in 5/6 eligible settings. Perpendicular in-plane edits preserved both answers in 5/14 trials. Equal-length off-plane controls preserved both in 24/28. | [All 48 settings and comparison arms](../results/final-edit-controls.csv). Counts reuse settings across directions. |
 | Can direction restore the holiday? | On the selected panel, 7/7 fitted losses had a recovery angle. Across all 48 sweeps, ten varied holiday correctness while keeping the number correct at every angle. | <code>month-swap case october-to-april</code> returns the discovery and rewording panels. |
 | Does an angle carry to altered wording? | The angle fixed on the original wording repairs 4/5 on either paraphrase and 3/5 under both. Mirrored angles repair 0/5 under both. | <code>open_models.wordings</code> in the report and <code>month-swap reproduce</code> for a fresh CPU check. |
 | What happens when we add another function? | SmolLM2 February → July at late strength 2 → 1.25 keeps **seven**, recovers **Independence**, and loses **summer** to **winter**. Both settings score 2/4. | <code>four_function_witness</code> in the report and <code>month-swap case february-to-july --model smol360</code>. |
 | Does the same setting carry to new months? | July → February showed the same fixed-contrast split in both models. Across the additional months, two directions passed the unedited checks in both models and neither showed a shared split at the preselected settings. | <code>month-swap case december-to-november</code> shows the full strength grids and final-block tests. |
+
+Across all 48 sweeps, a sine and cosine fitted on four angles closely predict the target-month minus target-answer logit difference on the eight other angles. Pooling squared errors over 384 held angles per question gives a 98.4% reduction for number prompts and 98.5% for holidays relative to predicting the four-angle mean. [Fit and test rows](../results/angle-margin-predictions.csv)
 
 ## Match the same settings across rewordings
 

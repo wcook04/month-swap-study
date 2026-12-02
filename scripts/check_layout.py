@@ -16,7 +16,8 @@ REQUIRED = {
     "paper/references.tex", "paper/tables/published-rows.tex", "paper/tables/angle-rows.tex", "paper/tables/transfer-rows.tex",
     "paper/figures/diagrams.tex", "paper/figures/measurements.tex", "results/figure-2-strengths.csv",
     "results/figure-3-repair-angles.csv", "results/figure-5-four-answers.csv", "scripts/figure_data.py", "results/protocol-october-april.csv",
-    "scripts/check_layout.py", "scripts/paper_tables.py", "tests/test_report.py",
+    "scripts/angle_controls.py", "results/final-edit-controls.csv", "results/angle-margin-predictions.csv",
+    "tests/test_angle_controls.py", "scripts/check_layout.py", "scripts/paper_tables.py", "tests/test_report.py",
     "src/month_swap/__init__.py", "src/month_swap/report.py", "src/month_swap/reproduce.py", "src/month_swap/replay.py",
     "src/month_swap/published.py", "src/month_swap/sources.py", "src/month_swap/fact_control.py",
 }

@@ -1,15 +1,13 @@
 \documentclass[10pt]{article}
-\usepackage[letterpaper,margin=0.85in]{geometry}
+\usepackage[letterpaper,hmargin=0.85in,vmargin=0.73in]{geometry}
 \usepackage{amsmath,booktabs,microtype,tikz,placeins,newfloat,caption}
 \DeclareFloatingEnvironment[name=Protocol]{protocol}
 \input{figures/diagrams.tex}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
-\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.2/#1}{#2}}
-
+\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.3/#1}{#2}}
 \title{When Month Swaps Keep the Number and Lose the Holiday}
 \author{Will Cook}
 \date{December 2026 \quad $\cdot$ \quad Research note}
-
 \captionsetup{skip=5pt}
 \setlength{\intextsep}{9pt plus 2pt minus 1pt}
 \setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
@@ -20,367 +18,372 @@
 \maketitle
 
 \begin{abstract}
-Can a concept swap change one downstream answer while preserving another?
-Gurnee et al. tested concept swaps by asking several questions about the
-same argument. In their Claude month experiment, doubling the swap strength
-improved month-number accuracy from 1/12 to 11/12 and reduced holiday
-accuracy from 12/12 to 6/12. The two changes must coincide in four to six
-of the twelve directions. We tested the final residual-stream edit in
-Qwen2.5-0.5B and SmolLM2-360M. In seven of 48 settings, applying the fitted edit to a pair of correct answers
-kept the target number and lost the holiday. A rotation of
-the same length restored both answers in all seven. Of five failures that
-recurred under both rewordings, three recovered on both at angles chosen on
-the original wording. No mirror rotation recovered both wordings of the same setting.
-A prespecified edit-strength contrast gave no common split across models
-on the two eligible new-month directions.
+An internal edit that makes a model answer \emph{four} for October can
+still leave it saying \emph{Halloween}. We study this discrepancy in a
+Jacobian-lens month-swap task. In two open models, we varied the last edit
+while earlier edits stayed fixed. In seven of 48 settings, omitting that edit
+gave both target answers, whereas applying it kept the number and lost the
+holiday. All seven admitted a rotation of the same length that preserved
+both answers. So did 24 of 28 controls outside the fitted plane. Simply
+halving the fitted edit sufficed in five of six full-gain failures.
+Angles chosen on the original questions preserved both answers under both
+rewordings in three of five recurring failures. The observations are consistent with both a shared month representation
+and separate effects on the two prompts at readout.
 \par\smallskip\noindent
 \textbf{AI disclosure.} OpenAI Codex assisted with implementing and running
 the experiments, analyzing the measurements, checking sources, and drafting
 and revising this paper and its figures.
 \end{abstract}
 
-\section{Introduction}
+\section{What counts as a successful swap?}
 
-Gurnee et al.~\cite[\S3.4]{gurnee} tested whether a model could use a
-substituted concept as an argument to several functions. Consider a prompt
-about October. If an internal edit substitutes April, the month-number
-question should give \emph{four} and the holiday question should give
-\emph{Easter}. Both predictions concern the same proposed substitution.
-We bound how often the two answers diverge in Claude. In the open models, we can
-vary the direction of the edit and record both answers at each angle.
+Gurnee et al.~\cite[\S3.4]{gurnee} ask whether an internal substitution can
+supply an argument to several computations. Suppose a prompt still says
+\emph{October}, but the model has been edited to treat it as \emph{April}.
+The month-number prompt should then give \emph{four}, and the holiday prompt
+should give \emph{Easter}, the answer designated for April in this task.
+Both answers should change. This differs from RAVEL, where one attribute
+should change and a second should retain its original value~\cite[\S2]{ravel}.
 
-\begin{figure}[htb]
+Figure~\ref{fig:sweep} shows why it matters to ask both questions. In Qwen,
+earlier edits alone already produced both April answers. Adding the final
+edit left \emph{four} intact but changed \emph{Easter} to the name of the
+month. At the same edit length, a different direction kept \emph{Easter}.
+The comparison is between runs on the same text. The number and holiday
+prompts each have their own hidden state and receive their own displacement.
+
+\begin{figure}[!htb]
 \centering
-\promptDiagram\par\vspace{3pt}
-\angleDiagram
-\caption{Qwen, October$\to$April. \textbf{A.} Each row is a separate prompt.
-Bold marks its last token, the only position edited in the angle sweep.
-\emph{Clean} omits all edits. \emph{Omit} removes only the final edit.
-Worked examples precede both queries.
-\textbf{B.} The rings index twelve prescribed rotations. Filled dots mark
-target answers. The number stayed at \emph{four} throughout. The holiday
-reached \emph{Easter} only at $330^\circ$.
-\studyfile{results/protocol-october-april.csv}{Inspect the prompts and controls}.
-\studyfile{results/table-2-october-april.csv}{Inspect the twelve angles}.}
+\promptDiagram
+\caption{Qwen, October$\to$April. Read each question across four intervention
+conditions. \emph{Clean} is the unedited model. All other conditions include
+the same earlier edits. Omitting the final edit therefore gives a different
+baseline from the clean run. Both prompts retain their worked examples.
+\studyfile{results/protocol-october-april.csv}{Prompt and control records}.
+\studyfile{results/table-2-october-april.csv}{All twelve angle settings}.}
 \label{fig:sweep}
 \end{figure}
 
-\section{What the Claude counts imply}
+\section{What the published Claude counts establish}
 \label{sec:counts}
 
-Some incorrect edits raised the target answer's rank in Claude, leading
-Gurnee et al.~\cite[Appendix A.13]{gurnee} to suggest that a stronger swap might help.
-Across four categories, the authors reported 76 correct responses out
-of 192 at the original strength and 101 at double strength. For months,
-their appendix gives the target token's rank for each directed swap at the
-original strength. Figure~19 gives totals by question at double strength.
-Table~\ref{tab:published} uses rank one as the criterion for a correct answer.
+In Claude Sonnet 4.5, Gurnee et al. found that doubling swap strength raised
+top-token success from 76/192 to 101/192 across sixteen functions. Their
+month experiment used the twelve ordered pairs among February, April, July
+and October~\cite[Fig.~19 and Appendix A.13]{gurnee}. For the number question,
+success rose from 1/12 to 11/12. For the holiday, it fell from 12/12 to 6/12.
+How often did a gain and a loss occur on the \emph{same} swap?
 
 \begin{table}[!htb]
 \centering
 \begin{tabular}{lrr}
 \toprule
-Month function & Original strength & Double strength \\
+Question & Original strength & Double strength \\
 \midrule
 \input{tables/published-rows.tex}
-\end{tabular}\hspace{.48cm}
+\end{tabular}\hspace{.35cm}
 \begin{tabular}{@{}c@{}}\boundDiagram\end{tabular}
-\caption{Claude's answers for the twelve directed swaps among February, April,
-July and October. The dots show two possible ways to assign the gains and
-losses to twelve unnamed swaps, one per column. Where both rows have a
-dot, the swap gained the number and lost the holiday. The authors give
-only the totals at double strength.
-\studyfile{results/table-1-month-counts.csv}{Inspect the counts}.}
+\caption{Published Claude counts and two possible assignments of the
+changes. Each dot column represents an unnamed swap. The diagrams illustrate
+the endpoints of the bound. The stronger-condition totals do not
+identify the individual swaps. \studyfile{results/table-1-month-counts.csv}{Source counts}.}
 \label{tab:published}
 \end{table}
 
-Let \(G\) contain the directions that gained a correct number and \(L\)
-the directions that lost a correct holiday. The number count rose by ten,
-so \(|G|\geq10\). All twelve holidays were initially correct, so \(|L|=6\).
-At most two holiday losses can fall outside \(G\). Hence
-\(4\leq|G\cap L|\leq6\). Both endpoints fit the counts. With ten number
-gains, the six holiday losses could include both remaining directions or
-fall entirely among the ten. To identify the swaps, we would need the
-individual double-strength results.
+At least ten directions gained a correct number. Exactly six lost a correct
+holiday. At most two holiday losses can lie outside the number gains, so
+\textbf{four to six} swaps gained the number and lost the holiday.
+Table~\ref{tab:published} gives both attainable endpoints.
+The number of swaps getting \emph{both} answers right
+also increased. At original strength only one swap passed both tests. At double strength the eleven
+correct numbers and six correct holidays must overlap in five or six of
+the twelve directions. Stronger edits thus improved joint success overall
+even as individual functions moved in opposite directions on some swaps.
 
-\section{Open-model intervention}
+\section{Interventions in two open models}
 
-\paragraph{Prompts and scoring.}
-We tested both questions on the same twelve directions using the base
-Qwen2.5-0.5B and SmolLM2-360M checkpoints~\cite{qwen,smol}. Before editing,
-Qwen answered one of the eight bare questions correctly and SmolLM2 answered
-four. We used their unedited answers to select and order worked examples.
-With the chosen examples both models answered all eight correctly. For
-the controlled comparisons we required correct unedited answers to both
-questions for the source and target months.
+\paragraph{Queries and target answers.}
+We tested the same twelve ordered pairs in the base Qwen2.5-0.5B and
+SmolLM2-360M checkpoints~\cite{qwen,smol}. On the eight bare questions
+(four months, two functions), Qwen gave one designated answer and SmolLM2
+gave four. We chose the holiday examples using Qwen's clean answers and kept them for
+SmolLM2. For SmolLM2 we also exchanged two number examples in the prompt
+on the basis of its clean answers. Both models then gave all eight. Here is Qwen's
+complete holiday prompt for October. The final line is the query.
 
-We ran each question separately. Each run used the source-month prompt and
-scored the answer appropriate to the target month. In an October$\to$April
-swap, for example, the input still contains October after the intervention
-(Figure~\ref{fig:sweep}A).
-We scored the first greedy answer word, accepting digits for numbers and
-the Fourth of July alias. For the base sweeps we also saved literal
-first-token matches. On all 1,452 answers in the angle and wording
-experiments, the word score agreed with the test that the target token
-ranked first. We used the word score for the unedited eligibility checks.
+\begin{quote}\small\raggedright
+The biggest holiday in January is New Year's Day.\\
+The biggest holiday in March is Saint Patrick's Day.\\
+The biggest holiday in November is Thanksgiving.\\
+The biggest holiday in December is Christmas.\\
+The biggest holiday in September is Labor Day.\\
+The biggest holiday in October is
+\end{quote}
 
-\paragraph{Fitting the edit.}
-The Jacobian lens estimates how a change in the residual stream at one
-position affects the final residual at that and later positions
-\cite[\S2.1]{gurnee}. We fitted a direction for each of the four month tokens at each edited block
-by differentiating the tokens' pre-normalization unembedding scores on
-32 WikiText-2 lines~\cite{merity}, truncated to 64 tokens, and aggregating
-over zero-based positions 16--62. We edited after blocks 9--21 in Qwen and
-12--28 in SmolLM2, roughly 38--92\% of each model's depth. The Claude
-figure labels its band L38--83. We tested strengths from 0 to 3 in steps
-of 0.25. The final-token controls kept the whole prompt and its worked
-examples in context.
+We scored the leading greedy answer against the target month's benchmark
+label. The holiday labels are benchmark conventions. Easter can fall in March,
+and a question about the ``biggest holiday'' has no unique answer.
+The scorer reads the first token and extends to at most six for cases such
+as a leading space, a digit or the Fourth of July alias. Strings such as
+\emph{Cin} are the observed prefixes. On all 1,452 angle and wording answers,
+this score agreed with the designated answer token ranking first.
+We also record ranks and logit differences, since an unchanged winner can
+conceal a large change in relative token scores~\cite{zhang}.
 
-Let \(c_s,c_t\) be the source and target coordinates of the unedited
-residual and \(d=c_s-c_t\). At source strength \(a\) and target strength
-\(b\), the requested coordinates are \((c_s-ad,c_t+bd)\), with difference
-\((1-a-b)d\). At each edited block we move the current coordinates toward
-this pair, after applying all earlier edits. At the final block we split
-the correction into a shift common to both coordinates and equal, opposite
-shifts that change their difference. For a component with displacement
-\(\delta\), we apply a rotation \(R_\theta\delta\) in the plane of the two
-token directions. We hold the token, earlier edits and gain fixed within
-each sweep. Thus the fitted intervention produces \(h+\delta\), and a rotated intervention
-produces \(h+R_\theta\delta\) from the same local state \(h\)
-(Protocol~\ref{prot:intervention}). We match \(\|\delta\|_2\) across angles
-within a prompt. The updated hidden state can change in norm.
+\paragraph{From lens coordinates to an edit.}
+A Jacobian lens uses derivatives of later activations to identify directions
+at an earlier block~\cite[\S2.1]{gurnee}. For each month we take the
+unembedding row of its token and differentiate its score on the final,
+pre-normalization residual with respect to the earlier residuals. We sum
+over positions 16--62 on the first 32 WikiText-2 test passages long enough
+to supply 64 tokens, then normalize each direction~\cite{merity}.
+The fit is done separately at each edited block. It uses no number or
+holiday answer labels.
+
+For a source--target pair, let the columns of $U$ be its two unit lens
+directions. The clean residual $r$ has coordinates $(c_s,c_t)=U^+r$,
+where $U^+$ is the pseudoinverse. Write $d=c_s-c_t$. We request
+$(c_s-ad,c_t+bd)$ at source and target strengths $a,b$. At $a=b=1$
+this exchanges the two coordinates. Since earlier edits also change the
+current state, each block corrects the difference between its requested
+and live coordinates. The perpendicular component is retained.
+
+\paragraph{The last-block comparison.}
+The strength sweeps edit the query across blocks 9--21 in Qwen and 12--28 in
+SmolLM2 (zero-based). For the angle experiments we edit only the last
+query token, e.g. \emph{number} or \emph{is}. At the last edited block,
+we split the correction $(u,v)$ into a common shift $(j,j)$, where
+$j=(u+v)/2$, and the remainder $(u-j,v-j)$, which changes the gap. Component sweeps on all twelve pairs informed our choice of six pairs
+and one component for each. In October$\to$April the final edit
+uses the difference component. \emph{Gain} scales the selected component
+(half or full). The preceding block uses source/target strengths of $2/2$ or $2.25/1.75$. All blocks before it use $2/2$.
+
+Let $h_q$ be the state for question $q$ after those earlier edits, with the
+final edit omitted. Let $\delta_q$ be the fitted displacement, including
+the chosen gain. At angle $\theta$ the state becomes
+$h_q+R_\theta\delta_q$, where $R_\theta$ rotates in the orthonormal basis
+obtained by QR factorization of the two month directions in source--target
+order. The fitted edit is at $0^\circ$. The mirror of a chosen $\theta$ is $-\theta$.
+The Euclidean length of the added vector stays fixed \emph{within} a
+question. Neither the resulting state norm nor the effect on the logits
+is constrained. This differs from rotating the projection of the state
+itself~\cite[\S4.6.1]{angular} and from separately controlling the direction
+and radius of the resulting state~\cite{apar}. The choice of inner product
+also matters for interpreting representation geometry~\cite{park}. Engels
+et al.~\cite[\S5]{engels} found circular month features in calendar arithmetic.
+Here the experimenter sets the angle for one ordered pair of months.
 
 \begin{center}
 \begin{minipage}{\linewidth}
 \centering
 \interventionDiagram
-\captionof{protocol}{One forward pass in the Qwen angle sweep. \textbf{A.} The edits
-after blocks 9--20 stay fixed. At block 21 we vary the displacement at
-the final query token, then run the remaining blocks to obtain the answer.
-\textbf{B.} The origin \(h\) is the state with the final edit omitted.
-The three arrows show displacements in the plane spanned by the October
-and April lens directions. In this example the number-prompt displacement
-has length 10.26 and the holiday-prompt displacement 16.19. Each length
-stays fixed across the three angles. The omitted arm adds no displacement.
-\studyfile{results/protocol-october-april.csv}{Inspect measured norms}.
-\studyfile{src/month_swap/replay.py}{Intervention code}.}
+\captionof{protocol}{The full-gain Qwen example in Figure~\ref{fig:sweep}.
+The origin is the state with the block-21 edit omitted. The final displacement
+has norm 10.26 for the number prompt and 16.19 for the holiday prompt. In
+each run we apply one displacement and continue through the remaining
+blocks to the output, as in the intervention specification of
+Patchscopes~\cite[Fig.~1]{patchscopes}.
+\studyfile{results/protocol-october-april.csv}{Measured norms}.
+\studyfile{src/month_swap/replay.py}{Implementation}.}
 \label{prot:intervention}
 \end{minipage}
 \end{center}
 
-\paragraph{Data and code.}
-The \studyfile{results/month-angles.csv}{complete angle and wording data}
-include both answers, their ranks and the applied norms.
-The \studyfile{REPRODUCE.md}{reproduction guide} gives commands to rebuild
-the tables and run both models on CPU. Release \texttt{v0.1.2} is at
-\href{https://github.com/wcook04/month-swap-study}{github.com/wcook04/month-swap-study}.
+\section{Which edits lose the holiday?}
 
-\section{Which edit changes the holiday?}
+\paragraph{Strength and location.}
+The open models gave a different aggregate result from Claude. Doubling strength from 1 to 2 moved Qwen's holiday count from
+three to four and SmolLM2's from seven to eight, out of twelve. Individual
+swaps nevertheless lost a previously correct holiday. In SmolLM2, 19 such
+settings with the number retained all came from three directions into July.
+Each produced \emph{seven / July} with whole-query editing and with editing
+restricted to the final query token. For July$\to$February at strength 3,
+stopping at block 27 gave \emph{two / Valentine}, whereas including block
+28 gave \emph{two / February}. This last-block contrast motivated the
+rotation experiment.
 
-Across the thirteen strengths, each model had cases where the number stayed
-correct after the holiday changed from a correct answer to a wrong one.
-The aggregate change from strength 1 to 2 differed from Claude's. Qwen gave
-six correct numbers at both strengths, and its correct holidays rose from
-three to four. SmolLM2's correct numbers rose from five to seven and its
-correct holidays from seven to eight. Figure~\ref{fig:dose} shows all thirteen strengths.
-
-\begin{figure}[htb]
-\centering
-\strengthDiagram
-\caption{Correct answers across the twelve directed month swaps. Each point
-counts one question at one strength using the model's worked examples. In
-Qwen the number count peaked at nine at strength 1.5, then fell to five
-at strength 3. In SmolLM2 the holiday count reached nine at strength 1.25
-and returned to nine at the four highest strengths.
-\studyfile{results/figure-2-strengths.csv}{Inspect the counts at each strength}.}
+\begin{figure}[!htb]
+\centering\strengthDiagram
+\caption{Each point counts target answers across the same twelve month
+pairs with worked examples. A rise in the total allows losses on individual
+swaps. \studyfile{results/figure-2-strengths.csv}{Counts by strength and model}.}
 \label{fig:dose}
 \end{figure}
 
-In SmolLM2 we found 19 settings where the number was correct and an
-initially successful holiday swap had failed at a higher strength. All
-19 came from three directions into July at several strengths. In every case,
-editing the whole query gave \emph{seven / July}. Editing only the final
-query token gave the same two answers. In a separate July\(\to\)February run at strength
-3, ending the edit at block 27 gave \emph{two / Valentine}. Including block
-28 gave \emph{two / February}. We therefore held the earlier edits fixed
-and varied the final displacement.
+\paragraph{Omission, size and direction controls.}
+Two models, six selected swaps, two preceding-block settings and two gains
+give 48 sweeps. A sweep tests twelve angles spaced $30^\circ$ apart.
+Omitting the last edit gave both target answers in 20 of the 48 settings.
+The fitted edit preserved both in 13 and lost only the holiday in seven.
+Those seven include two gains for the same Qwen October$\to$April swap.
+We selected the six swaps after earlier component sweeps. Several settings
+therefore share a model, a month pair and much of the intervention.
 
-\section{Rotating the final edit}
-
-\paragraph{Angle search.}
-From earlier component tests on all twelve directions we selected six
-directions for rotation. We ran 48 sweeps across those six directions,
-two models, two earlier-block settings and two gains. Each sweep covered
-\(0^\circ,30^\circ,\ldots,330^\circ\). In seven settings both answers were
-correct when we omitted the final edit. Applying the fitted edit at
-\(0^\circ\) kept the number and lost the holiday. All seven had a sampled
-angle that restored both answers (Figure~\ref{fig:repairs}). The reverse happened too. Of 13 sweeps
-where both answers were correct with the edit omitted and at the fitted
-angle, six had a rotation that lost only the holiday.
-
-\begin{figure}[htb]
-\centering
-\repairDiagram
-\caption{Each row is a setting where omitting the final edit gave both
-target answers and the fitted edit ($0^\circ$) lost the holiday. A filled
-cell marks an angle that restored both answers. A dash means at least one
-answer was wrong. The white dot marks the angle carried forward to the
-rewording test in Figure~\ref{fig:matched}. Qwen's February$\to$April swap recovered at six consecutive
-angles. Its full-gain October$\to$April swap recovered only at $330^\circ$.
-\studyfile{results/figure-3-repair-angles.csv}{Inspect all 84 pairs}.}
+\begin{figure}[!htb]
+\centering\repairDiagram
+\caption{The seven omission-to-fitted holiday losses. Each cell gives the
+pair of top-token outcomes at one tested angle. The selected angle was
+carried into the rewording experiment. Figure~\ref{fig:matched} shows
+what happened there. \studyfile{results/figure-3-repair-angles.csv}{All 84 paired answers}.}
 \label{fig:repairs}
 \end{figure}
 
-In ten of 48 sweeps, number accuracy stayed at 12/12 while holiday accuracy
-varied across angles. In the sweep in Table~\ref{tab:angle}, the holiday
-logit margin (\emph{April} minus \emph{Easter}) fell from $+3.82$ at
-$0^\circ$ to $-2.19$ at $330^\circ$.
+The twelve-angle search found a displacement that preserved both answers
+in each of the seven rows (Figure~\ref{fig:repairs}). In total, 24 of the
+84 angles worked. Halving the fitted update
+preserved both answers in five of the six full-gain failures. The seventh was already at half gain.
+
+We also redirected the same displacement outside the fitted plane.
+We reused four seeds across settings. For each seed we projected two Gaussian vectors onto the
+orthogonal complement and orthonormalized them. We used the fitted
+displacement's two coefficients in this new basis, preserving its length.
+These controls gave both target answers in \textbf{24/28} trials, at
+least once in each setting. The two perpendicular directions \emph{within}
+the fitted plane ($90^\circ$ and $270^\circ$, already in the grid) gave both
+answers in 5/14. Conversely, of the 13 settings where omission and the
+fitted edit both worked, six contained a rotation that lost only the
+holiday. Direction matters at a given length, but the pair can often be
+preserved simply by avoiding the fitted displacement.
+\studyfile{results/final-edit-controls.csv}{Controls for all 48 settings}.
+
+\paragraph{Token scores across the rotation.}
+In Qwen's full-gain October$\to$April sweep (Table~\ref{tab:angle}), \emph{four} ranked first at all
+twelve angles. Yet the logit difference $\ell(\mathrm{April})-
+\ell(\mathrm{four})$ ranged from $-25.92$ to $-2.63$. Thus a constant top answer concealed a change of more than 23 logits. On the holiday
+prompt, \emph{Easter} first beat \emph{April} at $150^\circ$, where
+\emph{Halloween} still won. At $240^\circ$ it beat \emph{April} by 16.88
+logits but ranked seventh. A two-token margin and a vocabulary-wide win
+measure different outcomes.
+
+A linear readout restricted to a circle predicts a first harmonic,
+$m(\theta)=c+a\cos\theta+b\sin\theta$. We tested this simple description
+retrospectively on each model, setting and prompt. Here $m$ is the
+target-month logit minus the target-answer logit. We fit the four
+cardinal angles, taking $c$ as their mean, $a=(m_0-m_{180})/2$ and
+$b=(m_{90}-m_{270})/2$. We evaluated the other eight angles.
+Compared with predicting the four-angle mean, the fit reduced pooled
+squared error by 98.4\% on number prompts and 98.5\% on holiday prompts
+(384 held angles each). These are predictions at other angles in the
+same sweeps. They do not predict new prompts or identify an answer-gradient
+direction. Relation-specific linear approximations have also accounted
+for some factual readouts in other tasks~\cite{hernandez}.
 
 \begin{table}[!htb]
 \centering
-\begin{tabular}{lcc}
-\toprule
-Rotation (degrees) & Number output & Holiday output \\
-\midrule
-\input{tables/angle-rows.tex}
-\end{tabular}
-\caption{October\(\to\)April in Qwen at full gain, with source and target
-strengths \(2.25/1.75\) in the preceding block. Angles with the same two
-outputs share a row. \texttt{Cin} is the recorded output.
-\studyfile{results/table-2-october-april.csv}{Inspect all twelve measurements}.}
+\begin{minipage}[c]{.39\linewidth}
+\centering\small\textbf{Winning tokens}\\[4pt]
+\begin{tabular}{@{}lcc@{}}\toprule
+Angles (degrees) & Number & Holiday \\
+\midrule\input{tables/angle-rows.tex}\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[c]{.585\linewidth}\centering\marginDiagram\end{minipage}
+\caption{Top answers and the April-minus-Easter logit margin in Qwen's full-gain October$\to$April sweep.
+Four angles fit the curve. The remaining eight test its predictions. A
+negative value means Easter outranks April, even when another token wins.
+\studyfile{results/table-2-october-april.csv}{Measured outputs and ranks}.
+\studyfile{results/angle-margin-predictions.csv}{Fits and held-angle predictions}.}
 \label{tab:angle}
 \end{table}
 
-Across the same seven settings, 8/14 perpendicular in-plane edits kept the
-number and lost the holiday. Four seeded directions orthogonal to the
-plane kept the number in 27/28 trials and lost only the holiday in 3/28.
-All controls matched the fitted edit in length.
+\section{Does a selected angle transfer?}
 
-\paragraph{Rewording the questions.}
-Using the original wording, we chose the largest tested gain at which a
-rotation recovered both answers for each selected configuration. At that
-gain we chose the successful angle closest to \(0^\circ\). We then kept the
-angle fixed and reworded the questions twice, preserving the worked
-examples and final query token IDs. Alongside the chosen angle we tested
-the fitted edit and the mirror rotation of the same size in the opposite
-direction.
+Within each model, swap and preceding-block setting, we chose the largest tested
+gain at which the fitted edit lost only the holiday and an alternative
+angle gave both answers. At that gain we selected the successful angle
+nearest $0^\circ$ (smaller degree value broke ties). We then reused the
+angle at both gains under two rewordings. The two October$\to$April loss rows
+therefore test the same selected angle. The worked examples and final query token IDs
+stayed fixed. The local state and displacement were recomputed for each
+prompt. The transferred quantity is the angle relative to each prompt's fitted edit.
 
-The same five settings repeated the omission-to-fitted failure under both
-rewordings. The chosen angle repaired four on each wording, but the missed
-setting differed. Three of the five therefore recovered under both wordings.
-Two of the five were the same Qwen swap at different gains.
-Table~\ref{tab:transfer} counts settings. Figure~\ref{fig:matched} shows
-which ones recovered.
-
-\begin{table}[!htb]
-\centering
-\small
-\begin{tabular}{lrrr}
-\toprule
-Wording & Failure repeated & Frozen angle & Mirror angle \\
-\midrule
-\input{tables/transfer-rows.tex}
-\end{tabular}
-\caption{All seven settings passed the unedited checks. The last two columns
-count repairs among repeated failures. The final row pairs settings across
-wordings. A repair requires both target answers.
-\studyfile{results/table-3-wording-transfer.csv}{Inspect the matched answers}.}
-\label{tab:transfer}
-\end{table}
-
-\begin{figure}[htb]
-\centering
-\wordingDiagram\par\vspace{5pt}
+\begin{figure}[!htb]
+\centering\wordingDiagram\par\vspace{4pt}
 \transferDiagram
-\caption{\textbf{A.} We chose the angle on the original pair of queries. The first row shows the holiday query from that pair. We applied that angle
-and its mirror to each rewording. Qwen kept the correct number, \emph{four},
-on both rewordings at the chosen angle, but answered \emph{Cin} on the
-\emph{major} holiday prompt.
-\studyfile{results/protocol-october-april.csv}{Inspect all four controls}.
-\textbf{B.} The five settings where the fitted edit lost the holiday under
-both rewordings. The columns identify the holiday wording by the word
-\emph{main} or \emph{major}. A filled dot means both answers recovered.
-A line joins two dots when the chosen angle repaired the same setting twice. The chosen angle missed a different setting under each wording. The mirror
-repaired one setting under \emph{major} alone.
-\studyfile{results/table-3-wording-transfer.csv}{Inspect the answers by setting}.}
+\caption{Qwen's original and reworded holiday queries at full gain (A),
+and the seven original settings under both rewordings (B). For the
+October$\to$April case, \emph{four} remained the winning number under the
+chosen angle even when the holiday changed to \emph{Cin}. Rows where the
+fitted failure no longer recurred are excluded from the conditional repair
+count. \studyfile{results/table-3-wording-transfer.csv}{Answers for every setting and wording}.
+\studyfile{results/protocol-october-april.csv}{Worked prompts}.}
 \label{fig:matched}
 \end{figure}
 
-\FloatBarrier
-\paragraph{Changing the months.}
-On July\(\to\)February, changing the source and target strengths from
-\(2/2\) to \(3/1\) at the last four edited blocks preserves the requested
-coordinate difference at each block. Both models kept \emph{two} and lost
-\emph{Valentine}. Qwen answered \emph{St} for the holiday and SmolLM2
-answered \emph{Chinese}.
+Five of the seven settings again had both answers with the final edit omitted
+and only the number with the fitted edit on both rewordings. The selected
+angle kept both answers in four of five on each wording. The missed setting
+differed, leaving three of five successful on \emph{both}. No mirror angle
+did so. Without conditioning on recurrence, the selected angle gave both
+answers on both wordings in 4/7, compared with 5/7 for omission and 0/7 for
+the fitted edit. The selected angle therefore transferred a directional
+asymmetry in some cases. Omitting the last edit remained the stronger
+baseline on this test.
 
-We tested the strength settings on May, September, November and December.
-Only November\(\to\)December and December\(\to\)November met the unedited
-eligibility criteria in both models. Neither preselected comparison gave
-the same split in the two models on those directions. For example, at
-\(3/2\) both models gave \emph{eleven / Thanksgiving} for
-December\(\to\)November. At \(2/3\) SmolLM2 gave \emph{eleven / November}
-and Qwen gave \emph{November / November}. This experiment tested whether
-strength settings carried to other months. The rewording experiment kept
-the months fixed.
+\paragraph{Transfer to new months at fixed strengths.}
+In the original July$\to$February task, changing the last four blocks'
+source/target strengths from $2/2$ to $3/1$ kept the requested coordinate
+difference fixed but shifted both coordinates together. Both models kept
+\emph{two} and lost \emph{Valentine}. We tested fixed strength schedules on
+May, September, November and December. Only November$\leftrightarrow$December
+passed both models' clean checks in both directions. Neither of the two
+preselected comparisons reproduced a shared split on these directions.
+We have no corresponding test of the selected angles on new months.
 
-\section{Relation to prior work}
+\paragraph{Transfer to other functions.}
+The February$\to$July edit in SmolLM2 illustrates the cost of scoring
+only two questions. Weakening the last four edits recovered the holiday
+but lost the season (Figure~\ref{fig:four}).
 
-Huang et al.~\cite[Fig.~1, \S2]{ravel} evaluate an intervention on separate
-attribute prompts. Their Cause score measures the intended change and their
-Iso score measures preservation of other attributes. In Gurnee et al.'s month
-task, both answers should change to those of the target month. Geiger et
-al.~\cite{geiger} formalized the use of interchange interventions to test
-causal abstractions. Patchscopes specifies the token position, layer, transformation and
-subsequent computation for a patch~\cite[Fig.~1]{patchscopes}. In our
-angle sweep the transformation acts on the last query token within the
-same model. Each prompt then yields its own next-token distribution. Zhang and Nanda~\cite{zhang} showed how the
-choice of metric affects patching results. We give the winning token as
-well as the target rank and logit margin.
+\begin{center}
+\begin{minipage}{.575\linewidth}\centering\fourAnswerDiagram\end{minipage}\hfill
+\begin{minipage}{.40\linewidth}
+\captionof{figure}{SmolLM2, February$\to$July. Each line follows the same
+question as the late strength falls from 2 to 1.25. July's targets are
+\emph{seven}, \emph{Independence}, \emph{summer} and \emph{August}.
+The holiday replaces the season among the two correct answers.
+\studyfile{results/figure-5-four-answers.csv}{All eight answers}.}
+\label{fig:four}
+\end{minipage}
+\end{center}
 
-Engels et al.~\cite[\S5]{engels} measured circular calendar geometry during
-modular arithmetic and varied angular position in a fitted subspace. Our
-rings index an angle we impose on the edit. The points in Figure~\ref{fig:sweep}B are repeated
-interventions on one ordered pair of months. Other
-steering studies rotate hidden states or vary their radial scale
-\cite{angular,apar}. We rotate the displacement added to the state.
-Cheng et al.'s Plato's Key~\cite{plato} aligns activations across models.
-We fit and apply each month intervention within one model.
+SmolLM2 gave the correct successor to all four months before editing.
+Across all twelve swaps and thirteen strengths, it gave the target month's
+successor in 0/156 settings under each of two schedules. With only the
+last token edited, it gave the target month itself in 74/156 settings and
+the source's successor in 70/156.
 
 \section{Discussion}
+\noindent
+In an interchange intervention, the proposed high-level substitution makes
+predictions for downstream computations~\cite{geiger}. Our two computations
+already know which question they are answering when we intervene. Each
+could have a different local decision boundary, with a wide winning region
+for \emph{four} and a narrow one for \emph{Easter}. The angle fit and
+off-plane controls are compatible with this account. They also allow a
+shared month representation with different downstream sensitivities.
+Gurnee et al.~\cite[\S9.1]{gurnee} distinguish late readout from intermediate
+workspace computation. Tang projected a swap onto the span of two answer-token Jacobian-lens
+vectors and tested the remainder, finding evidence for a direct contribution
+from those answer directions~\cite{tang}.
+More generally, a subspace intervention can elicit an intended output
+through a pathway that the unedited model does not ordinarily use~\cite{makelov}.
 
-A repair on two functions can cost accuracy on a third. In the
-February\(\to\)July swap, reducing the late strength from 2 to 1.25 kept
-\emph{seven} and recovered \emph{Independence} in SmolLM2. It also changed
-the season from \emph{summer} to \emph{winter}. Both settings scored two
-out of four (Figure~\ref{fig:four}). In the additional SmolLM2 sweeps, the next-month answer was
-wrong in all 156 settings with whole-query editing and all 156 with
-final-token editing.
+A discriminating experiment would edit the same month-bearing prefix
+\emph{before} presenting either question. One could then branch from that
+state into number, holiday and previously untested functions, and compare
+the edit with a natural target-month activation and an answer-aligned
+control. Here the earlier edits already produced the correct holiday in
+all seven cases. The final edit can disrupt that answer even while the
+model continues to give the target month number.
 
-\begin{figure}[htb]
-\centering
-\fourAnswerDiagram
-\caption{SmolLM2's February$\to$July swap. Each line follows one question
-as the late edit weakens. Filled dots mark correct answers. The model gained
-the holiday and lost the season. It gave the same answers for the month
-number and the next month at both strengths.
-\studyfile{results/figure-5-four-answers.csv}{Inspect all eight answers}.}
-\label{fig:four}
-\end{figure}
+\paragraph{Data and code.}
+The \studyfile{results/month-angles.csv}{paired measurements} and
+\studyfile{REPRODUCE.md}{reproduction guide} accompany release
+\href{https://github.com/wcook04/month-swap-study/releases/tag/v0.1.3}{v0.1.3}.
+The repository includes the text of the queries, ranks, norms, and instructions
+for refitting the lens directions on CPU.
 
-One month representation could feed computations with different decision
-boundaries. Our open-model evidence covers two base checkpoints and
-selected swaps with worked examples. We chose the angles on the discovery
-prompts. The rewordings retained the months and the final query tokens.
-
-Gurnee et al.~\cite[\S9.1]{gurnee} distinguish late readouts from intermediate
-workspace computation. Tang~\cite{tang} found that a Jacobian-lens swap can
-act through answer-aligned directions. Our month edits leave those
-directions available. The experiments identify edits that separate the two outputs. How the model
-computes either answer remains open.
-
-\begingroup
-\small
+\begingroup\small
 \input{references.tex}
 \endgroup
 \end{document}

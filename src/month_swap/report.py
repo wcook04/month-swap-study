@@ -183,8 +183,14 @@ def dose_protocol_checks(studies):
             four = study["four_attributes"]
             checks["next_month"] = {}
             for label, block in (("final_token", four), ("whole_query", four["whole_query_control"])):
-                hits = [row["next_month"]["target_hit"] for case in block["cases"] for row in case["doses"]]
-                checks["next_month"][label] = {"hits": sum(hits), "settings": len(hits)}
+                answers = [(case["target"], row["next_month"]) for case in block["cases"] for row in case["doses"]]
+                checks["next_month"][label] = {
+                    "hits": sum(answer["target_hit"] for _, answer in answers),
+                    "settings": len(answers),
+                    "source_successor": sum(answer["source_hit"] for _, answer in answers),
+                    "target_month_itself": sum(answer["greedy_text"].strip().casefold() == month.casefold()
+                                               for month, answer in answers),
+                }
         result[study["model"]] = checks
     return result
 
@@ -354,7 +360,11 @@ def summarize(data_dir):
     bound = [max(0, number[1] - number[0] + lost - n), min(number[1], n - number[0], lost)]
     return {
         "published": {"overall": published["published_counts"], "month_pairs": n, "hits": functions,
-                      "number_gain_and_holiday_loss": bound},
+                      "number_gain_and_holiday_loss": bound,
+                      "joint_number_holiday": {
+                          "original_strength": number[0],
+                          "double_strength_bounds": [max(0, number[1] + holiday[1] - n), min(number[1], holiday[1])],
+                      }},
         "open_models": angle_results(studies), "held_months": held_month_results(studies),
         "july_to_february_fixed_contrast": same_contrast_example(studies),
         "open_model_protocol_checks": dose_protocol_checks(studies),
@@ -368,6 +378,10 @@ def print_summary(result):
     published, replay, held = (result[key] for key in ("published", "open_models", "held_months"))
     lower, upper = published["number_gain_and_holiday_loss"]
     print(f"Anthropic: {lower}–{upper} of {published['month_pairs']} directions gained the number and lost the holiday.")
+    joint = published["joint_number_holiday"]
+    low, high = joint["double_strength_bounds"]
+    print(f"  Both answers correct: {joint['original_strength']} at original strength, "
+          f"{low}–{high} at double strength.")
     counts = replay["totals"]
     print(f"Open models: {counts['recovered_at_some_angle']}/{counts['fitted_losses']} original failures "
           f"had a recovery in {counts['sweeps']} sampled angle sweeps.")

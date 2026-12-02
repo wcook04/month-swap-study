@@ -2,15 +2,20 @@
 
 from itertools import groupby
 
+from angle_controls import cardinal_fit
+
 from month_swap.report import both, indexed, number_only, worked_condition_name
+from month_swap.replay import HELD_LAYER_ALTERNATE, HELD_LAYER_BASE
 
 
 MODEL_NAMES = {"Qwen/Qwen2.5-0.5B": "Qwen", "HuggingFaceTB/SmolLM2-360M": "SmolLM2"}
 
 
-def setting_label(model, swap):
-    source, target = swap.split("-to-")
-    return fr"{MODEL_NAMES[model]} {source.title()} $\to$ {target.title()}"
+def setting_label(model, swap, abbreviated=False):
+    source, target = [m.title() for m in swap.split("-to-")]
+    if abbreviated:
+        source, target = source[:3], target[:3]
+    return fr"{MODEL_NAMES[model]} {source} $\to$ {target}"
 
 
 def strength_rows(studies):
@@ -106,18 +111,13 @@ def figure_outputs(report, studies, angles):
     def define(name, body):
         return "\\newcommand{\\" + name + "}{%\n" + "\n".join(body) + "%\n}"
 
-    number, = {row["number"] for row in angles}
-    sweep = [macro("sweepPoint", row["angle_deg"], row["holiday"],
-                   mark(row["number_target_rank"] == 1), mark(row["holiday_target_rank"] == 1))
-             for row in angles]
     transfer = []
     for case in report["open_models"]["wording_settings"]:
         wordings = [case["wordings"][name] for name in ("starting_main", "counting_major")]
-        if all(row["repeated_failure"] for row in wordings):
-            label = setting_label(case["model"], case["case_id"])
-            outcomes = [mark(row[field]) for field in ("frozen_repairs_failure", "mirror_repairs_failure")
-                        for row in wordings]
-            transfer.append(macro("transferRow", len(transfer), label, f"{case['gain']:g}", *outcomes))
+        label = setting_label(case["model"], case["case_id"])
+        outcomes = [mark(row[field]) if row["repeated_failure"] else "na"
+                    for field in ("frozen_repairs_failure", "mirror_repairs_failure") for row in wordings]
+        transfer.append(macro("transferRow", len(transfer), label, f"{case['gain']:g}", *outcomes))
 
     # Sort correct answers above misses on each side. Keep unchanged answers
     # at the outside so the two questions that switch correctness cross once.
@@ -149,12 +149,16 @@ def figure_outputs(report, studies, angles):
 
     raster = []
     for key, group in groupby(repairs, key=lambda row: (row["model"], row["swap"], row["background_mask"], row["gain"])):
-        model, swap, _, gain = key
+        model, swap, mask, gain = key
         points = list(group)
-        marks = ",".join(mark(point["both_correct"]) for point in points)
+        states = {(True, True): "both", (True, False): "number",
+                  (False, True): "holiday", (False, False): "neither"}
+        marks = ",".join(states[point["number_correct"], point["holiday_correct"]] for point in points)
+        prior = {0: HELD_LAYER_BASE, 4: HELD_LAYER_ALTERNATE}[mask]
+        prior_label = "/".join(f"{v:g}" for v in prior)
         chosen, = [p["angle_deg"] for p in points if p["angle_carried_to_rewordings"]]
-        raster.append(macro("repairRow", len(raster), setting_label(model, swap), f"{gain:g}",
-                            marks, sum(point["both_correct"] for point in points), chosen))
+        raster.append(macro("repairRow", len(raster), setting_label(model, swap, abbreviated=True), f"{gain:g}",
+                            marks, sum(point["both_correct"] for point in points), chosen, prior_label))
 
     # These are possible allocations of the published marginal totals.
     # Align holiday losses with the first or last anonymous directions.
@@ -171,17 +175,29 @@ def figure_outputs(report, studies, angles):
     for row in protocol:
         if row["wording"] == "original":
             prefix, final = row["query"].rsplit(" ", 1)
-            prompts.append(macro("promptExample", prefix, final, row["clean_source"], row["omitted"],
-                                 row["fitted"], row["chosen"]))
+            prompts.append(macro("promptExample", row["question"], prefix, final, row["target"],
+                                 row["clean_source"], row["omitted"], row["fitted"], row["chosen"]))
         if row["question"] == "holiday":
             first, term, suffix = row["query"].split(" ", 2)
             query = first + r" \textbf{" + term + "} " + suffix
             stage = "Select" if row["wording"] == "original" else "Test"
             transfer_example.append(macro("wordingExample", stage, query, row["chosen"], row["mirror"]))
-    number_hits = sum(row["number_target_rank"] == 1 for row in angles)
+    original = {row["question"]: row for row in protocol if row["wording"] == "original"}
+    geometry = [define("holidayEditNorm", [f"{original['holiday']['fitted_norm']:.2f}"]),
+                define("numberEditNorm", [f"{original['number']['fitted_norm']:.2f}"])]
+    for arm in ("mirror", "fitted", "chosen"):
+        geometry.append(define(arm + "Holiday", [original["holiday"][arm]]))
+    margins = {p["angle_deg"]: p["april_minus_easter_logit"] for p in angles}
+    fit = cardinal_fit(margins)
+    harmonic = [define(name, [f"{value:.9f}"]) for name, value in
+                zip(("marginConstant", "marginCos", "marginSin"), fit, strict=True)]
+    for subset, is_cardinal in (("marginFitPoints", True), ("marginHeldPoints", False)):
+        coords = " ".join(f"({a},{margin:.6f})" for a, margin in margins.items()
+                          if (a % 90 == 0) == is_cardinal)
+        harmonic.append(define(subset, [coords]))
     measurements = "\n".join((
         "% Generated by scripts/paper_tables.py from the verified measurement archive.",
-        define("sweepNumber", [number]), define("sweepNumberHits", [str(number_hits)]), define("sweepPoints", sweep),
+        *geometry, *harmonic,
         define("protocolPrompts", prompts), define("transferExample", transfer_example),
         define("boundCases", allocations), *curves, define("repairGrid", raster), define("transferPoints", transfer),
         define("fourAnswerLines", lines),
