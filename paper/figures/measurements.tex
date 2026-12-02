@@ -126,6 +126,35 @@ Easter%
 \failureMarginRow{3}{SmolLM2, abbr.}{April}{February}{February}{March}{0.556}{2}%
 \failureMarginRow{4}{SmolLM2, full}{April}{October}{October}{November}{0.749}{2}%
 }
+\newcommand{\conflictRows}{%
+\contextConflictRow{0}{Number}{11}{0}{1}%
+\contextConflictRow{1}{Holiday}{9}{12}{3}%
+\contextConflictRow{2}{Successor}{2}{10}{0}%
+}
+\newcommand{\weekdayPreSource}{red}
+\newcommand{\weekdayPreTarget}{blue}
+\newcommand{\weekdayDonorSource}{green}
+\newcommand{\weekdayDonorTarget}{yellow}
+\newcommand{\weekdayExampleRows}{%
+\weekdayExampleRow{0}{Name the chosen day}{Tuesday}%
+\weekdayExampleRow{1}{Read the first chart (A)}{blue}%
+\weekdayExampleRow{2}{Append chart C (Tuesday = white)}{white}%
+\weekdayExampleRow{3}{Append chart D (Tuesday = purple)}{purple}%
+}
+\newcommand{\geometryRadius}{0.780}
+\newcommand{\geometryPanels}{%
+\geometryPanel{0}{Lens}{0.1552857}{0.7642296}{1.139}%
+\geometryPanel{1}{PCA}{0.6081606}{0.4881611}{0.626}%
+}
+\newcommand{\doseGrid}{(0.0000000,-13.7221222) (0.2500000,-8.7189064) (0.5000000,1.6454830) (0.7500000,7.5196171) (1.0000000,6.7604198) (1.2500000,5.9152107) (1.5000000,5.3346691) (2.0000000,4.3296814)}
+\newcommand{\doseRef}{5.6945076}
+\newcommand{\doseTrace}{(0.0000000,-13.7221222) (0.2500000,-8.7189064) (0.5000000,1.6454830) (0.5625000,4.0700016) (0.5937500,5.1495762) (0.6093750,5.6495132) (0.6113281,5.7100048) (0.6132812,5.7700405) (0.6171875,5.8888340) (0.6250000,6.1207867) (0.7500000,7.5196171) (1.0000000,6.7604198) (1.2500000,5.9152107) (1.3125000,5.7582417) (1.3437500,5.6841946) (1.3750000,5.6122093) (1.5000000,5.3346691) (2.0000000,4.3296814)}
+\newcommand{\doseMatches}{(0.6113281,5.7100048) (1.3437500,5.6841946)}
+\newcommand{\doseReadoutRows}{%
+\doseReadoutRow{0}{Imported}{5.69}{October}{-0.07}%
+\doseReadoutRow{1}{Gain 0.611}{5.71}{November}{+1.86}%
+\doseReadoutRow{2}{Gain 1.344}{5.68}{November}{+0.67}%
+}
 \newcommand{\matchedExtentLow}{-1}
 \newcommand{\matchedExtentHigh}{5}
 \newcommand{\matchedTicks}{-1,0,1,2,3,4,5}

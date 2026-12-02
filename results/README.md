@@ -4,13 +4,12 @@
 
 | Main paper | Records to inspect |
 | --- | --- |
-| Figure 1. An abbreviation-derived change applied to a full name | The Qwen full-name July → October row in [four outcomes per prefix](transfer-failures.csv) gives October, eight, Labor and September. The [four-question archive](../data/prefix-transfer.csv) includes the unedited and full-donor controls. |
-| Protocol 1. Matching Qwen’s February → October edit | The full-name February → October row of the [plotting table](matched-successors.csv) gives the within-format dose, both name margins and both successor tokens. |
-| Figure 2. All five missed successors | Select the [imported prefix rows](transfer-failures.csv) with clean-eligible name and successor, a winning target name, and a missed successor. The plot uses each successor's deficit to the winning token. |
-| Figure 3. Successor scores after matching the name | The [48-row plotting table](matched-successors.csv) puts both doses’ name margins, successor tokens, ranks and margins on one row per prefix. Filter to `plotted=True` to obtain the points, or open the [raw dose search](../data/prefix-matching.csv). |
-| Table 1. Equal-length directions | The [matching summary](prefix-matching.csv) gives wins for all three directions at each length. The [analysis script](../scripts/paper_tables.py) computes the median naming margins from the individual scores. |
+| Figure 1. Which natural answer the edit reproduces | The [48 disagreeing readouts](context-conflicts.csv) give the donor target, recipient target and actual edited tokens. The [audit](context-audit.csv) also counts all 192 readouts and the 146 eligible for benchmark scoring. |
+| Figure 2. Colors assigned before or after the edit | The [weekday measurements](../data/context-codes.csv) contain all four branches on both checkpoints, including every clean failure. The [summary](context-codes.csv) separates eligible, ineligible and ambiguous comparisons. |
+| Figure 3. Multiple gains match the same name | Filter the [dose search](../data/prefix-matching.csv) and [re-evaluated matches](../data/alternative-doses.csv) to SmolLM2, full names, February → October. The [per-prefix sensitivity table](alternative-doses.csv) covers every sampled crossing. |
+| Figure 4. Equal edit length, different distance to October | The [original geometry](../data/prefix-transfer.csv) gives the within-format displacement and the two projection lengths for Qwen February → October. Each panel normalizes by the same natural displacement. |\n| Table 1. Equal-length directions | The [matching summary](prefix-matching.csv) gives wins for all three directions at each length. The [context audit](context-audit.csv) compares margins and distances from the natural target. |
 
-The [matching summary](prefix-matching.csv) reports the two models and cue formats separately and pooled. It keeps the number of eligible cases, measured cases and jointly comparable cases for each readout. Use the paired cells for a same-prefix comparison between imported and matched within-format changes. The [supplement](../paper/late-edits.pdf) contains the earlier final-question-token protocol and held-gain plot. [Late-edit rankings](competitor-controls.csv) · [Held-gain predictions](gain-predictions.csv)
+For the first naming match, the [48-row successor table](matched-successors.csv) puts the imported and within-format outputs on the same row. For the original month task, [all four answers per prefix](transfer-failures.csv) include unedited predictions and ranks. The [late-edit supplement](../paper/late-edits.pdf) links its [ranking analysis](competitor-controls.csv) and [held-gain predictions](gain-predictions.csv).
 
 ## Shared prefix
 

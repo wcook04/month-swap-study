@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "month-swap-study"
-version = "0.1.6"
+version = "0.1.7"
 description = "Compare activation edits at matched naming margins and lengths on month questions"
 readme = "README.md"
 requires-python = ">=3.12"

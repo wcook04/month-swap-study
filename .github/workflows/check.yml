@@ -28,3 +28,6 @@ jobs:
       - run: python scripts/prefix_transfer.py --check
       - run: python scripts/transfer_failures.py --check
       - run: python scripts/prefix_matching.py --check
+      - run: python scripts/context_audit.py --check
+      - run: python scripts/alternative_doses.py --check
+      - run: python scripts/context_codes.py --check

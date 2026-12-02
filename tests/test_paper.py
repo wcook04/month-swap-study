@@ -12,6 +12,24 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(which("pdftotext") and which("pdfinfo"), "Poppler is required to measure PDF text")
 class PaperLayoutTest(unittest.TestCase):
+    def test_public_paper_links_the_contexts_lookup_and_all_doses(self):
+        pdf = ROOT / "paper/month-swaps.pdf"
+        urls = subprocess.check_output(["pdfinfo", "-url", pdf], text=True)
+        for filename in ("results/context-conflicts.csv", "data/context-codes.csv", "results/context-codes.csv",
+                         "data/alternative-doses.csv", "results/alternative-doses.csv", "REPRODUCE.md"):
+            self.assertIn(filename, urls)
+        tree = ElementTree.fromstring(subprocess.check_output(["pdftotext", "-bbox-layout", pdf, "-"]))
+        for page in tree.findall(".//{*}page"):
+            lines = page.findall(".//{*}line")
+            label = lambda line: " ".join(w.text or "" for w in line.findall("{*}word"))
+            heading = next((line for line in lines if label(line) == "Lens direction"), None)
+            if heading is not None:
+                edited = [line for line in lines if label(line) == "Edited"]
+                self.assertEqual(len(edited), 2)
+                self.assertGreater(min(float(l.get("yMin")) for l in edited) - float(heading.get("yMax")), 4)
+                return
+        self.fail("Could not locate the equal-length geometry figure")
+
     def test_disclosure_and_protocol_labels_in_reader_pdf(self):
         xml = subprocess.check_output(["pdftotext", "-bbox-layout", ROOT / "paper/month-swaps.pdf", "-"])
         pages = ElementTree.fromstring(xml).findall(".//{*}page")

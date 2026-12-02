@@ -1,5 +1,11 @@
 # Evidence for the paper
 
+## Which context predicted the edited answer?
+
+Across 192 month readouts the two unedited target cues gave different answers on 48. On those cases the imported edit gave 22 donor answers, 22 recipient answers, and four other answers. Restricting to the 17 clean-eligible benchmark errors makes the donor look more predictive (12/17). The reader table shows the natural predictions and clean eligibility beside every conflict. [All conflicts](../results/context-conflicts.csv) · [Grouped audit](../results/context-audit.csv)
+
+The [alternative-dose table](../results/alternative-doses.csv) traces the scalar naming match across the sampled grid. The [weekday experiment](../results/context-codes.csv) breaks the month/abbreviation association by assigning colors to the same written weekday in different contexts.
+
 ## The four-question evidence
 
 Start with the [48-row prefix table](../results/transfer-failures.csv). Each row gives the four predicted tokens, clean winners, target ranks, target–source margins and deficits to the winning token. The imported change wins on 129/146 eligible branches. Every other eligible target ranks second. For successor the five deficits range from 0.065 to 0.749 logits. The [original measurements](../data/prefix-transfer.csv) retain the native donor and the individual projection controls.

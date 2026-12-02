@@ -2,6 +2,10 @@
 
 Shone and Dunlap’s factual-recall traces prompted a question about internal edits. When the expected answer loses, what takes its place? In the month study, the final correction can make the model say the injected month name to a question about that month. We inspect the competing tokens and ask three questions of one edited month prefix. [Anthropic’s factual-recall study](https://alignment.anthropic.com/2026/neuron-basis-theory/) · [Evidence by claim](evidence.md)
 
+## Binding an entity to a supplied attribute
+
+Feng and Steinhardt used causal interventions at entity and attribute positions to study how models bind values in context. RAVEL evaluates changes to an intended attribute alongside the preservation of other attributes. The weekday experiment here fixes the spelling of the cue, changes the preceding chart and appends a second chart to an already edited cache. It scores both the natural recipient answer and the donor-context alternative. [Feng and Steinhardt, ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html) · [Huang et al., ACL 2024](https://aclanthology.org/2024.acl-long.470/) · [Weekday protocol](../scripts/context_codes.py)
+
 ## What is being matched?
 
 Gurnee et al. already compared verbal report after equal-magnitude interventions along components of a concept mean. Their sparse J-space decomposition used sixteen lens vectors, and their report metric was top-five inclusion. Our length control instead compares two rank-two projections of a specific month displacement at a lexical cue. Our naming-margin control also matches a measured output score while leaving the other branch outcomes free to differ. [Gurnee et al., §3.1, Fig. 8](https://transformer-circuits.pub/2026/workspace/) · [Our matching protocol](../scripts/prefix_matching.py)

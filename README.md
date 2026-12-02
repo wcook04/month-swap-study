@@ -1,32 +1,34 @@
-# When Two Activation Edits Name the Same Month
+# Whose Answer Does a Month Swap Transfer?
 
-[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.6/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Earlier late-edit experiments](paper/late-edits.pdf)
+[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.7/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Earlier late-edit experiments](paper/late-edits.pdf)
 
-Both Qwen2.5-0.5B and SmolLM2-360M answer **ten** for the number of *October* and **eight** for *Oct* in the study prompts. If we take the activation change from *Jul* to *Oct* and apply it while Qwen reads *July*, which answers will travel with it?
+Both models in this study answer **ten** for the number of *October* and **eight** for *Oct*. When a change measured between abbreviated month cues is applied to a full-name cue, both models can give the donor’s **eight** in the recipient’s sentence.
 
-| Qwen July → October intervention | Name | Number | Holiday | Next month |
-| --- | --- | --- | --- | --- |
-| Copy the natural full-name October activation | October | ten | Halloween | November |
-| Add the change measured between abbreviated cues | October | eight | Labor | September |
+| Question | Donor answer | Recipient answer | A third answer |
+| --- | ---: | ---: | ---: |
+| Number | 11 | 0 | 1 |
+| Holiday | 9 | 12 | 3 |
+| Next month | 2 | 10 | 0 |
 
-The expected number, holiday and successor each rank second under the imported edit in this case. Across both models, the imported edit names the target on all 48 prefixes. On 38 prefixes where the clean name and successor questions both work, it gets both right on 33. The other five successors each lose by less than 0.75 logits. [All four outputs on every prefix](results/transfer-failures.csv)
+The table includes every readout where the unedited donor and recipient targets gave different answers. Across the 48 disagreements each context accounted for 22 edited answers. The model named the intended month on all 48 prefixes. [Inspect the 48 cases](results/context-conflicts.csv) · [Check the denominators](results/context-audit.csv)
 
-## What changes when the two edits give the name the same lead?
+We also tested whether another activation edit that names the month equally strongly gives the same successor, including the effect of choosing a different dose that matches the name. A separate weekday experiment changes which color a day denotes and lets a new assignment arrive after the edit. [Alternative naming matches](results/alternative-doses.csv) · [Weekday chart results](results/context-codes.csv)
 
-We scaled the within-format edit using only the naming question. It came within 0.03 logits of the imported edit’s winning margin on 36 of 48 prefixes. Of the 32 with clean successor answers, both edits gave the correct successor on 28. Only the within-format edit did on three, all targeting October. Both missed on one. The 48-row table shows the dose, both name margins, both successor tokens and the unmatched cases. [Inspect the cases behind Figure 3](results/matched-successors.csv) · [Full dose searches](data/prefix-matching.csv)
+On Qwen, a Monday → Tuesday edit answered **Tuesday** when asked the day, **blue** from the original chart, **white** under one later chart, and **purple** under another. Across both models the imported and within-context edits succeeded on the same 35/40 eligible later-chart questions. Twelve prefixes passed the clean checks for both later charts, all in Qwen. [Weekday measurements](data/context-codes.csv)
 
-A second control gives the lens, PCA and random directions the same length on each prefix. At the shorter lens-derived length none named the target. At the larger PCA-derived length, PCA named it on 27/48 prefixes and the other two directions on zero. Gurnee et al. introduced the Jacobian lens and the original Claude month-swap task. [Equal-length results](results/prefix-matching.csv) · [Original study](https://transformer-circuits.pub/2026/workspace/)
+Gurnee et al. introduced the Jacobian lens and the original Claude flexible-generalization task. This repository supplies the open-model cue interventions, paired controls and weekday follow-up. [Original study](https://transformer-circuits.pub/2026/workspace/) · [Related work](docs/related-work.md)
 
 ## Verify the released measurements
 
 ```sh
-git clone --branch v0.1.6 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.7 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-python scripts/transfer_failures.py --check
-python scripts/prefix_matching.py --check
+python scripts/context_audit.py --check
+python scripts/alternative_doses.py --check
+python scripts/context_codes.py --check
 ```
 
 The [reproduction guide](REPRODUCE.md) also runs the models and rebuilds the paper and its supplement. The [evidence guide](docs/evidence.md) traces the earlier three-question, four-question and late-edit studies to their original files.
@@ -56,4 +58,4 @@ OpenAI Codex assisted with implementing and running the experiments, analyzing t
 
 ## Citation and data credit
 
-Cite Will Cook’s *When Two Activation Edits Name the Same Month* for the paired analyses and open-model controls. Credit Gurnee et al. for the Jacobian lens, prompts and Claude measurements. The companion notes identify the authors of each experiment and dataset. Original code is Apache-2.0. The Circuit-Diff table is CC BY 4.0. [Citation metadata](CITATION.cff) · [Source credits and terms](NOTICE) · [Code license](LICENSE)
+Cite Will Cook’s *Whose Answer Does a Month Swap Transfer?* for the paired analyses and open-model controls. Credit Gurnee et al. for the Jacobian lens, prompts and Claude measurements. The companion notes identify the authors of each experiment and dataset. Original code is Apache-2.0. The Circuit-Diff table is CC BY 4.0. [Citation metadata](CITATION.cff) · [Source credits and terms](NOTICE) · [Code license](LICENSE)

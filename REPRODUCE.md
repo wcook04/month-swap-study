@@ -2,10 +2,10 @@
 
 ## Start from the published paper
 
-Clone release `v0.1.6` and run the commands from its root. Use Python 3.12 for the full CPU replay.
+Clone release `v0.1.7` and run the commands from its root. Use Python 3.12 for the full CPU replay.
 
 ```sh
-git clone --branch v0.1.6 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.7 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate
@@ -28,6 +28,9 @@ python scripts/prefix_margins.py --check
 python scripts/prefix_transfer.py --check
 python scripts/transfer_failures.py --check
 python scripts/prefix_matching.py --check
+python scripts/context_audit.py --check
+python scripts/alternative_doses.py --check
+python scripts/context_codes.py --check
 ```
 
 The competitor check reconstructs the effect of dropping one token from the archived ranking. It reports six of seven fitted holiday losses with no higher-ranked token after exclusion, then breaks down the successor results by schedule and dose. The gain check predicts the half-gain margin from the omitted state and four full-gain measurements. It reports 576 held-out margins and a pooled error of about 0.43 logits. The shared-prefix report reads the [864 raw records](data/shared-prefix.csv) and counts target-token wins where both the clean source and clean target prompts pass. The check verifies the [saved summary](results/shared-prefix.csv).
@@ -61,6 +64,19 @@ The replay uses Python 3.12, Torch 2.15.0, Transformers 5.24.1 and NumPy 2.5.5. 
 python -m pip install '.[replay]'
 month-swap fetch-models --scratch-dir .cache/models
 ```
+
+### Re-evaluate all sampled naming matches and run the weekday experiment
+
+After the install and model fetch above, run the two experiments sequentially. The first reads the frozen month naming grids and scores each matching gain on all four questions. The second constructs the two pre-edit and two post-edit weekday charts from its released source. Both runners check the pinned checkpoint files.
+
+```sh
+python scripts/alternative_doses.py --run --scratch-dir .cache/models --output build/alternative-doses.csv
+python scripts/alternative_doses.py --compare build/alternative-doses.csv
+python scripts/context_codes.py --run --scratch-dir .cache/models --output build/context-codes.csv
+python scripts/context_codes.py --compare build/context-codes.csv
+```
+
+To audit the original month errors without loading weights, run `python scripts/context_audit.py --check`. The [conflict table](results/context-conflicts.csv) lists each informative question with both natural predictions and the edited output.
 
 ### Match the edit lengths and the naming margins
 

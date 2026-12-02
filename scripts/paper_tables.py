@@ -2,8 +2,9 @@
 
 import argparse
 import csv
+import json
 from io import StringIO
-from math import ceil, floor
+from math import ceil, floor, hypot, sqrt
 from statistics import median
 from pathlib import Path
 
@@ -11,7 +12,8 @@ from month_swap.report import load, summarize
 from figure_data import figure_outputs
 from transfer_failures import transfer_rows
 from shared_prefix import PRIMARY_ARMS, QUESTIONS, RANDOM_ARMS, read_archive, summary_rows
-from month_swap.sources import MODELS
+from month_swap.sources import MODELS, file_digest, require
+from context_codes import archive_rows as weekday_archive
 from prefix_matching import IMPORTED, MATCHED, archive_rows as matching_archive
 from prefix_transfer import clean_eligible, designated_hit
 from prefix_transfer import archive_rows as cue_archive, summary_rows as cue_summary
@@ -150,6 +152,104 @@ def failure_margin_rows(rows):
     return "\n".join([*lines, "}", ""])
 
 
+def conflict_figure(archive):
+    """Count edited tokens only where the two natural target winners differ."""
+    by_prefix = {(r["model"], r["recipient_format"], r["source"], r["target"]): r
+                 for r in transfer_rows(archive)}
+    conflicts = []
+    labels = ("name", "number", "holiday", "successor")
+    for (model, form, source, target), recipient in by_prefix.items():
+        donor = by_prefix[model, recipient["donor_format"], source, target]
+        for branch in labels:
+            clean = f"{branch}_clean_target_winner"
+            d, r = donor[clean + "_id"], recipient[clean + "_id"]
+            if d == r:
+                continue
+            w = recipient[f"{branch}_winner_id"]
+            which = "donor" if w == d else "recipient" if w == r else "neither"
+            conflicts.append({
+                "model": model, "recipient_format": form, "source": source, "target": target,
+                "question": branch, "donor_target_token": donor[clean].strip(),
+                "recipient_target_token": recipient[clean].strip(),
+                "edited_token": recipient[f"{branch}_winner"].strip(), "agrees_with": which,
+                "recipient_clean_eligible": recipient[f"{branch}_clean_eligible"],
+                "benchmark_token": recipient[f"{branch}_designated_target"],
+            })
+    lines = [r"\newcommand{\conflictRows}{%"]
+    for n, branch in enumerate(labels[1:]):
+        rows = [row for row in conflicts if row["question"] == branch]
+        counts = [sum(row["agrees_with"] == side for row in rows) for side in ("donor", "recipient", "neither")]
+        lines.append(r"\contextConflictRow" + "".join(
+            f"{{{arg}}}" for arg in (n, branch.title(), *counts)) + "%")
+    return "\n".join([*lines, "}", ""]), conflicts
+
+
+def geometry_figure(rows):
+    """Draw each edit in its own plane with the recipient donor, normalized to length one."""
+    chosen = {r["arm"]: r for r in rows if
+              (r["model"], r["context"], r["source"], r["target"], r["question"]) ==
+              ("Qwen/Qwen2.5-0.5B", "full_name", "February", "October", "report")}
+    lens, pca = chosen["lens_projection"], chosen["cross_format_pca2_projection"]
+    donor_norm = float(lens["within_donor_norm"])
+    radius = float(pca["applied_norm"]) / donor_norm
+    lines = [rf"\newcommand{{\geometryRadius}}{{{radius:.3f}}}", r"\newcommand{\geometryPanels}{%"]
+    for idx, (name, row) in enumerate((("Lens", lens), ("PCA", pca))):
+        cosine = float(row["applied_norm"]) / donor_norm
+        x, y = radius * cosine, radius * sqrt(1 - cosine**2)
+        residual = hypot(1 - x, y)
+        lines.append(rf"\geometryPanel{{{idx}}}{{{name}}}{{{x:.7f}}}{{{y:.7f}}}{{{residual:.3f}}}%")
+    return "\n".join([*lines, "}", ""])
+
+
+def weekday_figure(rows):
+    case = {r["question"]: r for r in rows if
+            (r["model"], r["context"], r["source"], r["target"], r["arm"]) ==
+            ("Qwen/Qwen2.5-0.5B", "A", "Monday", "Tuesday", "imported_context")}
+    prior = case["pre_code"]
+    lines = []
+    for macro, field in (("weekdayPreSource", "recipient_pre_source_code"), ("weekdayPreTarget", "recipient_pre_target_code"),
+                         ("weekdayDonorSource", "donor_pre_source_code"), ("weekdayDonorTarget", "donor_pre_target_code")):
+        lines.append(rf"\newcommand{{\{macro}}}{{{prior[field]}}}")
+    lines.append(r"\newcommand{\weekdayExampleRows}{%")
+    for i, (q, label) in enumerate((("report", "Name the chosen day"), ("pre_code", "Read the first chart (A)"),
+                                    ("post_c", "Append chart C, then ask for its color"),
+                                    ("post_d", "Append chart D, then ask for its color"))):
+        if q in ("post_c", "post_d"):
+            label = f"Append chart {case[q]['post_context']} (Tuesday = {case[q]['target_answer'].strip()})"
+        lines.append(rf"\weekdayExampleRow{{{i}}}{{{label}}}{{{case[q]['winner'].strip()}}}%")
+    return "\n".join([*lines, "}", ""])
+
+
+def dose_figure(matching, roots):
+    """Reproduce the dose curve and all measured matches for one stated case."""
+    def case(r):
+        return (r["model"], r["context"], r["source"], r["target"]) == (
+            "HuggingFaceTB/SmolLM2-360M", "full_name", "February", "October")
+    panels = {r["arm"]: r for r in matching if case(r) and r["question"] == "successor"}
+    imported = panels[IMPORTED]
+    ref = float(imported["reference_name_gap"])
+    grid = json.loads(panels[MATCHED]["grid_name_gaps"])
+    def coord(x, y):
+        return f"({float(x):.7f},{float(y):.7f})"
+    lines = [rf"\newcommand{{\doseGrid}}{{{' '.join(coord(*p) for p in grid)}}}",
+             rf"\newcommand{{\doseRef}}{{{ref:.7f}}}"]
+    table = [("Imported", ref, imported)]
+    markers = []
+    probes = dict(grid)
+    selected = [r for r in roots if case(r) and r["question"] == "successor" and r["match_status"] == "matched"]
+    for row in sorted(selected, key=lambda r: float(r["candidate_dose"])):
+        gain, margin = float(row["candidate_dose"]), float(row["candidate_name_gap"])
+        probes.update(json.loads(row["bisection_name_gaps"]))
+        markers.append(coord(gain, margin))
+        table.append((f"Gain {gain:.3f}", margin, row))
+    lines.append(rf"\newcommand{{\doseTrace}}{{{' '.join(coord(g, probes[g]) for g in sorted(probes))}}}")
+    lines.extend([rf"\newcommand{{\doseMatches}}{{{' '.join(markers)}}}", r"\newcommand{\doseReadoutRows}{%"])
+    for i, (label, name, r) in enumerate(table):
+        gap = float(r["target_minus_strongest_other_logit"])
+        lines.append(rf"\doseReadoutRow{{{i}}}{{{label}}}{{{name:.2f}}}{{{r['winner'].strip()}}}{{{gap:+.2f}}}%")
+    return "\n".join([*lines, "}", ""])
+
+
 def matched_readouts(raw):
     """Emit matched successor points and a table of the two equal-norm comparisons."""
     prefix_key = ("model", "context", "source", "target")
@@ -275,7 +375,17 @@ def main():
     measurements += rf"\newcommand{{\prefixPlaneFraction}}{{{fraction:.8f}}}" + "\n"
     measurements += paired_outcome_rows(cue_counts)
     measurements += failure_margin_rows(cue_raw)
-    matched_plot, length_rows, csvs["matched-successors.csv"] = matched_readouts(matching_archive())
+    matching = matching_archive()
+    conflicts_tex, csvs["context-conflicts.csv"] = conflict_figure(cue_raw)
+    measurements += conflicts_tex
+    measurements += weekday_figure(weekday_archive())
+    measurements += geometry_figure(cue_raw)
+    alternate_path = root / "data/alternative-doses.csv"
+    hashes = json.loads((root / "data/checksums.json").read_bytes())
+    require(file_digest(alternate_path) == hashes[alternate_path.name], "Alternative dose archive hash mismatch")
+    with alternate_path.open(newline="") as stream:
+        measurements += dose_figure(matching, list(csv.DictReader(stream)))
+    matched_plot, length_rows, csvs["matched-successors.csv"] = matched_readouts(matching)
     measurements += matched_plot
     outputs[root / "paper/tables/matched-lengths.tex"] = length_rows
     outputs[root / "paper/figures/measurements.tex"] = measurements

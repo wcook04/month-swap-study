@@ -17,6 +17,8 @@ name and abbreviation study. See [REPRODUCE.md](REPRODUCE.md) for the CPU comman
 
 Use `scripts/transfer_failures.py --check` for the per-prefix outcomes and
 `scripts/prefix_matching.py --check` for matched-length and matched-name comparisons.
+Run `scripts/context_audit.py --check`, `scripts/alternative_doses.py --check` and
+`scripts/context_codes.py --check` for the context comparisons.
 Build both `paper/month-swaps.tex` and `paper/late-edits.tex` when the source changes.
 
 Before committing, run the report, the unittest suite, the repository layout

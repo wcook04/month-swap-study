@@ -4,11 +4,11 @@
 \DeclareFloatingEnvironment[name=Protocol]{protocol}
 \input{figures/diagrams.tex}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
-\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.6/#1}{#2}}
-\title{When Two Activation Edits Name the Same Month}
+\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.7/#1}{#2}}
+\title{Whose Answer Does a Month Swap Transfer?}
 \author{Will Cook}
 \date{December 2026}
-\hypersetup{pdftitle={When Two Activation Edits Name the Same Month},pdfauthor={Will Cook}}
+\hypersetup{pdftitle={Whose Answer Does a Month Swap Transfer?},pdfauthor={Will Cook}}
 \makeatletter
 \renewcommand{\maketitle}{\begin{center}
   {\LARGE\bfseries \@title\par}\vspace{6pt}
@@ -25,302 +25,303 @@
 \maketitle
 
 \begin{abstract}
-Does making a language model name a month also determine what it says
-comes next? We edit a month-token activation in Qwen2.5-0.5B and
-SmolLM2-360M before asking for the month name, number, holiday or
-successor. A change measured on abbreviated cues and applied to full names,
-or vice versa, gave the target name on all 48 prefixes. On 36 we could
-scale a within-format change to give the same name with a winning margin
-within 0.03 logits. Of the 32 with correct unedited successor answers,
-both edits gave the intended successor on 28, only the within-format edit
-did on three, and both missed on one. All three disagreements targeted
-October. We also compared three directions at equal displacement lengths.
-At the shorter, lens-derived length, none named the target. At the
-PCA-derived length, the activation PCA direction named it on 27/48
-prefixes, and the Jacobian-lens and random directions on zero.
-These comparisons isolate cases where the name margin leaves the next
-answer undetermined and where edit length alone cannot explain transfer.
+A language model can give different answers about \emph{Oct} and \emph{October}.
+When an activation change measured on abbreviations is applied to a full name,
+which answer does it transfer? We tested four months in both directions in
+Qwen2.5-0.5B and SmolLM2-360M. The edit named the intended month on all
+48 prefixes. On 48 of 192 question readouts the two unedited target formats disagreed. There the edit reproduced the donor answer on 22,
+the recipient answer on 22, and a third answer on four. Numbers usually
+followed the donor (11/12), while successors usually followed the recipient
+(10/12). Matching the two edits on the winning name's logit margin still
+permitted different successors in three of 32 eligible comparisons.
+In a separate weekday lookup, both edits gave the correct color on
+the same 35/40 clean-eligible readouts when the color chart arrived
+after the edit. The month edit could reproduce a donor-specific error. In the weekday
+task the same edited prefix could support different answers under two
+later assignments.
 \par\smallskip\noindent
 \textbf{AI disclosure.} OpenAI Codex helped design the experiments, wrote and
 ran the analysis code, checked sources, and drafted the manuscript and figures.
 \end{abstract}
 
-\section{Two ways to change July to October}
+\section{Two natural answers for October}
 
-In Qwen, an unedited prompt ending in \emph{The month of October} gives
-\emph{October}, \emph{ten}, \emph{Halloween} and \emph{November} when asked
-for the name, number, holiday and following month. Now start with
-\emph{The month of July}. At one block, add the difference between the
-activations for \emph{Oct} and \emph{Jul}, measured in a separate template.
-Asked for the name, the model gives \emph{October}. Asked the other three
-questions, it gives \emph{eight}, \emph{Labor} and \emph{September}.
-All three expected answers rank second. Copying the full-name October
-activation at the same block gives all four October answers.
-\studyfile{results/transfer-failures.csv}{All four outputs on each prefix}.
+Ask either of our models for the number of \emph{October} and it gives
+\emph{ten}. Change the cue to \emph{Oct} in an abbreviation template and it
+gives \emph{eight}. Both cues still elicit the full name \emph{October}.
+This gives us two predictions for a single intervention. Start with
+\emph{The month of February} and change its activation by the difference
+between the abbreviated cues \emph{Oct} and \emph{Feb}. If only the
+identity transfers, the edited full-name prompt should behave like the
+natural full-name October prompt. If it also carries the donor format's
+association, we might see \emph{eight}. Both models give \emph{eight}.
+The other four full-name swaps targeting October do too.
+\studyfile{results/context-conflicts.csv}{Read the two natural answers beside each edited answer}.
 
-\begin{figure}[!htb]\centering
-\transferBranchDiagram
-\caption{Qwen2.5-0.5B, July$\to$October. The edit uses the change measured on
-two abbreviated cues. The four continuations then read copies of the same
-edited full-name prefix. The unedited full-name target gives \emph{October},
-\emph{ten}, \emph{Halloween} and \emph{November}.
-\studyfile{data/prefix-transfer.csv}{Cue IDs, clean controls, ranks and margins}.}
-\label{fig:example}\end{figure}
+Gurnee et al.\ tested whether the same concept-substitution rule could
+change several behaviours in Claude, including month naming and calendar
+questions~\cite[\S3.4]{gurnee}. RAVEL tests whether an intervention changes
+one attribute while leaving others intact~\cite{ravel}. Dumas et al.\
+varied the concept and the language of an answer independently in
+translation~\cite{dumas}. Here the donor and recipient refer to the same
+target month but can give different unedited answers about it. That
+disagreement lets us ask which context predicts the edited answer.
+A second experiment assigns weekdays arbitrary colors, including colors
+specified only after the edit.
 
-This example raises two questions. If the imported change simply has a
-weaker effect, would a weaker within-format transplant produce the same
-answers? And if a plane fitted to natural activations transfers more
-answers than a plane fitted to month tokens, how much of the advantage
-comes from the longer edit it produces? We compare interventions at the
-same naming margin to answer the first question, and at the same
-displacement length to answer the second.
+\section{Which context predicts the edited answer?}
 
-The motivation comes from Gurnee et al.'s distinction between reporting a
-concept and using it for different functions~\cite[\S\S3.1, 3.4]{gurnee}.
-Their matched-magnitude verbal-report experiment decomposed concept means
-using a sparse fit with sixteen Jacobian-lens directions and evaluated
-top-five names. We use two month-name directions, patch a token that explicitly
-identifies a month, and score the first token on four continuations. Other
-activation-transfer studies have tested whether concept identity and output
-language can be manipulated separately~\cite{dumas}, and how the format
-used to fit a direction changes its effect in another format~\cite{opielka}.
-Our comparison holds the recipient prefix fixed while matching one observable
-effect of two interventions.
-
-\begin{protocol}[!htb]\centering
-\matchingDesignDiagram
-\caption{A naming match on Qwen's February$\to$October substitution.
-Starting from the unedited February prefix, we adjust the full-name change
-until the two edits put \emph{October} ahead of its nearest naming rival
-by nearly the same number of logits. We then ask for the next month.
-\studyfile{results/matched-successors.csv}{Both margins and successor tokens}.}
-\label{proto:match}\end{protocol}
-
-\section{Prompts, interventions and outcomes}
-
-We use the public base checkpoints Qwen2.5-0.5B and SmolLM2-360M~\cite{qwen,smol}.
-There are twelve ordered substitutions among February, April, July and October.
-Each model receives each substitution in two forms, for 48 model--format--swap
-prefixes. In the first form the source cue is a full name, as in
-\emph{The month of July}. In the second it is an abbreviation, as in
-\emph{The month abbreviated as Jul}. The four test months have distinct
-single-token cues in both formats. Worked examples for January, March,
-November and December precede the test month. Each example month appears
-once per question, in the same format as the test cue.
-\studyfile{scripts/prefix_transfer.py}{Exact prompts and model revisions}.
-
-We edit the residual stream immediately after block 9 in Qwen and block
-12 in SmolLM2 (zero-indexed), at the final cue token. The model completes
-the prefix forward pass. We copy its attention keys and values for each
-continuation. The hook is absent when the question runs. The patched block
-and all earlier blocks retain the source keys and values. Later blocks
-can write new ones. The complete and cached readings of unedited prompts
-agree on their logits to numerical tolerance. Specifying the position,
-site and readout makes it possible to compare intervention effects on the
-same forward computation~\cite{patchscopes,zhang}.
-
-Let $h_s^F$ and $h_t^F$ be the residuals for the source and target months
-in format $F$ and let $\Delta_F=h_t^F-h_s^F$. A within-format transplant
-adds $\Delta_F$ to $h_s^F$. The imported edit adds $\Delta_G$, the
-corresponding change measured in the other format $G$. The resulting
-residual differs from the within-format target by exactly
-$\Delta_G-\Delta_F$ at the patch site. Across the 48 prefixes the cosine between the two changes ranges from 0.74 to 0.86. The import carries differences
-between two lexical cues along with any month information they share.
-
-\paragraph{What counts as a target answer?}
-We record the winning token, the designated target token's vocabulary
-rank, and its score relative to competing tokens. For example, the first
-token of \emph{Independence Day} is scored as \emph{Independence}. Holidays
-follow the original US benchmark conventions, including an April association
-for Easter. A comparison is \emph{eligible} for a question when the clean
-source and clean target both give their own designated token. All 48
-name comparisons qualify, as do 36 number, 24 holiday and 38 successor
-comparisons. Fourteen prefixes qualify on all four. These are repeated
-readouts of four month identities on two models. We give the observed
-counts and retain the clean model's wrong answers in the release.
-
-\section{What the imported change actually transfers}
-
-The imported edit names the target month on 48/48 prefixes. It gives
-the target on 129 of 146 eligible question readouts. On every one of
-the remaining 17, the target ranks second. Across \emph{all} 146 it scores
-above the original source answer. Thus counting only first places hides
-how far the edited output has moved toward the target.
+The two unedited target formats agreed on 144 of the 192 readouts.
+Only the other 48 distinguish the two predictions (Figure~\ref{fig:conflicts}).
+The edited answer agreed with the donor alone on 22, with the recipient
+alone on 22, and with neither on four. The apparent tie pools quite
+different behaviours. On number questions the donor won eleven of twelve
+disagreements. On successor questions the recipient won ten of twelve.
+The holiday results split nine to twelve, with three other answers.
+\studyfile{results/context-audit.csv}{Counts with and without clean eligibility}.
 
 \begin{figure}[!htb]\centering
-\failureMarginsDiagram
-\caption{All five eligible prefixes on which the imported change names
-the target but misses its successor. The distance is the winning token's
-logit minus the expected successor's logit. Full and abbreviated labels
-refer to the recipient cue. \studyfile{results/transfer-failures.csv}{Per-prefix outputs and exact gaps}.}
-\label{fig:gaps}\end{figure}
+\contextConflictDiagram
+\caption{Where the unedited donor and recipient target disagree, each mark
+is one model, edit direction and question. The name never distinguished
+the contexts. All three other questions occur on the same pool of 48
+prefixes. \studyfile{results/context-conflicts.csv}{All marks, with the actual three tokens}.}
+\label{fig:conflicts}\end{figure}
 
-Four of the five successor misses target October (Figure~\ref{fig:gaps}).
-In Qwen, \emph{September} beats \emph{November} twice. In SmolLM2, the
-winner in each of its three misses is the target month's own name.
-The gaps range from 0.065 to 0.749 logits. A wrong first token in these
-cases establishes a difference in the output ranking. The successor's
-second-place score leaves open how the model arrived at it.
+Conditioning on benchmark errors answers a different question. Of 146 readouts where the unedited source and target both gave their designated answer, the imported change got 129 right. The designated
+target ranked second in every other case. Twelve of those 17 wrong winners
+were the donor format's own natural answer (all six numbers, four of six
+holidays and two of five successors). The other five show the limits of
+that explanation. On Qwen's February$\to$October successor question,
+both natural target formats gave \emph{November}, yet the edit produced
+\emph{September}. In the corresponding SmolLM2 case, the imported edit
+produced \emph{October}, which was also that model's unedited donor answer.
+\studyfile{results/transfer-failures.csv}{Winners, target ranks and margins}.
 
-\paragraph{Why eight?}
-Both models already give \emph{eight} when asked for the number of an
-unedited \emph{Oct}. Both give \emph{ten} for unedited \emph{October}. On the abbreviated cue
-\emph{eight} beats \emph{ten} by 1.94 logits in Qwen and 1.22 in SmolLM2.
-When the abbreviation-derived change targets October in a full-name prefix,
-the number is \emph{eight} on all six substitutions (three source months
-in each model). Transplanting the within-format change gives \emph{ten}
-on all six. In the reverse direction, a full-name change applied to an
-abbreviated cue gives \emph{ten} on five of six and \emph{eleven} once.
-Those reverse cases are excluded by the abbreviation's clean number error.
-Here the donor's own number answer helps predict which wrong token the
-import will favor. \studyfile{results/transfer-failures.csv}{Clean donor, clean recipient and imported answers}.
+\section{The cue, the edit and the question}
 
-\section{Matching the strength of the naming response}
+We use the base Qwen2.5-0.5B and SmolLM2-360M checkpoints~\cite{qwen,smol}.
+Each receives all twelve ordered substitutions among February, April, July
+and October in both formats, for 48 edited prefixes. The recipient template
+ends in either \emph{The month of February} or \emph{The month abbreviated as Feb}.
+The donor uses the other template. The four test months have distinct
+single-token cues in each. Worked examples for January, March, November
+and December demonstrate the four questions before the test cue.
 
-For the naming continuation, define the signed margin
+Write $h_s^F$ and $h_t^F$ for the source and target activations in recipient
+format $F$, and $\Delta_F=h_t^F-h_s^F$. At the final cue token, we add
+either the recipient's own change $\Delta_F$ or the other format's
+change $\Delta_G$ to $h_s^F$. The former brings the residual at the edit
+site to $h_t^F$. The latter differs from that state by $\Delta_G-\Delta_F$.
+We edit after block 9 in Qwen and block 12 in SmolLM2 (zero-indexed). The
+keys and values already written by those blocks and their predecessors
+belong to the source. Later blocks can write new ones. We copy the completed
+prefix cache four times and append a different question to each copy.
+No question token is patched. Specifying the site and readout follows
+prior activation-patching practice~\cite{patchscopes,zhang}.
+\studyfile{scripts/prefix_transfer.py}{Templates, model revisions and intervention code}.
+
+We score the first answer token for the name, number, major US holiday and
+following month. The benchmark designates, for example, \emph{Independence}
+for Independence Day and \emph{Easter} for April. A question is
+\emph{clean-eligible} when both unedited endpoints in the recipient format
+give their designated answers. Counts then cover 48 name, 36 number, 24
+holiday and 38 successor readouts. We also report agreement with the
+actual donor and recipient predictions on all 192 readouts, including
+those where an unedited answer misses the benchmark. The same four
+identities recur throughout these counts.
+
+\section{Change the answer assigned to the same word}
+
+A donor's natural mistake is observational evidence about what it may
+have transferred. To manipulate the assignment directly, we used complete
+weekday names in both contexts and supplied a different weekday--color
+chart in each. Work on in-context binding has used causal interventions
+to study how models connect entities to their assigned attributes~\cite{binding}.
+Here the cue stays lexically identical across donor and recipient, and
+a second chart can arrive after its activation has been edited.
+
+The two first charts (A and B) assign different colors to Monday, Tuesday,
+Thursday and Friday. The donor and recipient show the same four names
+in the same order. We subtract two cue states under one chart and add
+that change at the cue under the other, using the month experiment's
+blocks. The model can then name the chosen day or report its color in the
+first chart. On separate copies of the cache we append an entire new chart
+(C or D) and ask for its color instead. The colors in these charts never
+occur in A or B. A preceding worked example demonstrates how to answer
+using three different weekdays and colors. We fixed the charts and prompt
+before inspecting outputs. \studyfile{scripts/context_codes.py}{Exact charts, example and token checks}.
+
+\begin{figure}[!htb]\centering
+\weekdayChartDiagram
+\caption{Qwen, Monday$\to$Tuesday. The first chart in the recipient remains
+A. Each row reads a fresh copy of the same edited prefix. The Monday and
+Tuesday entries shown come from four-day charts. The model names Tuesday,
+uses A's assignment for the first-chart question, and changes its answer
+when a different second chart arrives. \studyfile{data/context-codes.csv}{Four outputs, full controls and token scores}.}
+\label{fig:weekday}\end{figure}
+
+The imported edit named the target on 48/48 prefixes. In 16 first-chart
+comparisons the donor's target color equaled the recipient's source color,
+so giving that color would be ambiguous. Of the remaining 32, 18 had
+correct clean answers at both recipient endpoints. On those 18 the edit
+gave the recipient's target color 17 times and the donor's target color
+zero times. Including the 14 clean failures gives 20 recipient and two
+donor answers across all 32 informative comparisons.
+
+Across the two late charts, 40/96 readouts had correct clean endpoints.
+The imported and within-context changes got the same 35 of those 40 right,
+23/28 on C and 12/12 on D. Of these 40 eligible readouts, 36 came from
+Qwen (33 correct) and four from SmolLM2 (two correct). Only twelve
+prefixes qualified on both late charts, all in Qwen. All twelve gave the
+correct, different colors under both assignments. Figure~\ref{fig:weekday}
+shows one such pair. The two weekday displacements were nearly parallel
+(cosines 0.9990--0.9999), compared with 0.74--0.86 for the month formats.
+These fixed charts give an example of information at the edited cue being
+usable with a later assignment. Coverage is limited where the clean model
+struggles with the lookup. Chart entries keep the same order, so the model
+could also exploit position. \studyfile{results/context-codes.csv}{Results by checkpoint, chart and clean eligibility}.
+
+\section{Match the name, then ask for the successor}
+
+Perhaps the imported change is simply a weaker transplant. We scale the
+within-format change to reproduce how strongly the imported change makes
+the target name win. For name token $t$, let
+\(M_t=\ell(t)-\max_{v\ne t}\ell(v)\), where $\ell$ is the next-token logit.
+We choose $g$ using only the name continuation of $h_s^F+g\Delta_F$.
+A positive margin within 0.03 logits of the imported margin qualifies.
+This matches a scalar. The runner-up naming token differed on 30 of the
+36 matched prefixes. For all three successor disagreements below, the
+imported naming runner-up was \emph{August}, while the within-format
+runner-up was the source month.
+
+We evaluated eight gains from 0 to 2 and refined the first sampled crossing
+by bisection. The search matched 36/48 prefixes, with a median absolute
+naming discrepancy of 0.015 logits. On the remaining twelve the imported
+margin exceeded every sampled value. Eleven of the twelve had abbreviated
+recipient cues. Twenty-six matched prefixes had more than one crossing
+interval on the grid. We also evaluated the other sampled crossings to
+assess the dependence on gain selection.
+\studyfile{scripts/prefix_matching.py}{Dose search} and
+\studyfile{data/prefix-matching.csv}{raw measurements and naming probes}.
+
+\begin{figure}[!htb]\centering
+\doseSelectionDiagram
+\caption{SmolLM2, February$\to$October in a full-name prefix. Circles show
+measured naming margins as the within-format gain changes. The line joins the grid and refinement probes in gain order. The horizontal line is the
+imported edit's naming margin. Filled markers identify the re-evaluated
+gains that meet it within tolerance. \studyfile{data/alternative-doses.csv}{Actual gains and all four outcomes}.}
+\label{fig:doses}\end{figure}
+
+At the first match, both edits gave the correct successor on 28 of 32
+eligible prefixes, the within-format edit alone on three, and neither on
+one. All three disagreements targeted October. For Qwen's February$\to$October
+swap the edits gave \emph{October} naming margins of 3.914 (imported)
+and 3.897 (within-format). On the successor question, \emph{November}
+lost to \emph{September} by 0.205 logits after the import and led by
+1.798 after the scaled within-format edit. On July$\to$October, the same
+matching procedure made both edits say \emph{September}. Equal aggregate
+scores can also hide differences. Each edit got all four answers right on
+five of 13 jointly eligible matches, with only three successes in common.
+\studyfile{results/matched-successors.csv}{All 48 prefixes and the 32 paired comparisons}.
+
+The 36 matched prefixes yielded 64 verified gains (ten prefixes with one,
+25 with two and one with four). Of the 28 additional gains, 15 changed at
+least one functional output token relative to the first gain. Five changed
+whether a clean-eligible answer was correct. The three first-match October
+disagreements persisted at all four sampled matches across those prefixes.
+Only SmolLM2's February$\to$October case had a second sampled match. There the within-format change gave \emph{November} at both gains, although its
+lead fell from 1.86 to 0.67 logits (Figure~\ref{fig:doses}).
+A finite grid can miss additional crossings.
+\studyfile{results/alternative-doses.csv}{Sensitivity by prefix}.
+
+For successor questions the mean paired difference (imported minus
+within-format) was $-0.089$ logits in target-versus-nearest-rival margin,
+but $+1.858$ in target-versus-source margin. The imported change pushed
+the intended successor further ahead of the old source's successor on
+29/32 prefixes. It could still lose to a third token. The same metric
+choice changes the interpretation of name, number and holiday scores.
+\studyfile{results/context-audit.csv}{Paired score differences}.
+
+\section{What matching the length controls}
+
+The Jacobian lens supplies two unit directions $U=[u_s,u_t]$ fitted on
+32 WikiText-2 passages using the output vectors for the source and target
+names~\cite{gurnee,merity}. For its orthogonal projector $P=UU^+$, where
+$U^+$ is the Moore--Penrose pseudoinverse, $P\Delta_F$ writes the target's
+fitted coordinates at the cue. For comparison we project the same recipient
+change into a rank-two PCA plane fitted to the four centered month states
+in the donor format, and into a seeded random plane. The PCA fit includes
+all four identities and uses no recipient answers. Gurnee et al.'s
+equal-magnitude verbal-report test used a sparse fit with sixteen lens
+directions and top-five naming~\cite[\S3.1]{gurnee}. We compare directions
+for a specific source--target difference at two lengths on each prefix.
+
+For each projector $P_j$ write $e_j=P_j\Delta_F/\|P_j\Delta_F\|$.
+We add $r e_j$ to the same $h_s^F$, where $r$ is first the native lens
+projection length and then the native PCA projection length. This fixes
+the distance moved. The distance left to the natural target is
 \[
-  M_{\rm name}=\ell(\text{target name})-
-       \max_{v\ne\text{target name}}\ell(v).
+ \|r e_j-\Delta_F\|^2=r^2+\|\Delta_F\|^2-2r\|P_j\Delta_F\|.
 \]
-Here $\ell(v)$ is the next-token logit of vocabulary token $v$. A positive
-margin means the target name beats its strongest rival.
-
-For each prefix we measure $M_{\rm name}$ after importing $\Delta_G$.
-We then search along $h_s^F+g\Delta_F$ for a within-format edit with
-the same positive naming margin. Only the name continuation is used
-to choose $g$. The number, holiday and successor readouts are evaluated
-at the measured matched dose. We report where a match can be found
-and compare the two edits only on that common set.
-We evaluate the eight doses $0,0.25,0.5,0.75,1,1.25,1.5,2$ and refine the
-first sampled crossing in increasing dose order by bisection. An evaluated
-positive margin within 0.03 logits counts as a match. The search allows
-up to 16 bisections. A grid point within tolerance can also qualify.
-The dose need not be unique. We retain the grid, the actual dose and the
-achieved margin for each prefix and leave out-of-range cases unmatched.
-\studyfile{scripts/prefix_matching.py}{Search algorithm} and \studyfile{data/prefix-matching.csv}{recorded probes}.
+Thus the direction with the longer native projection points more closely
+towards the natural target at either common length. The median cosines
+with $\Delta_F$ are 0.715 for PCA and 0.171 for the lens. PCA ends closer
+on all 48 prefixes. Its four-identity fit therefore tests alignment with
+these particular displacements (Figure~\ref{fig:geometry}).
 
 \begin{figure}[!htb]\centering
-\matchedSuccessorDiagram
-\caption{Successor margins after matching on the separate name continuation.
-Each point is one eligible model--format--swap prefix for which a match
-was attained. A positive margin means the intended successor beats every
-other token. Distances from the diagonal show how far the two edits differ
-on that question. \studyfile{results/matched-successors.csv}{Doses, names, successor tokens and plotted coordinates}.}
-\label{fig:matched}\end{figure}
-
-The search matched 36 of 48 prefixes. The median absolute discrepancy
-between naming margins was 0.015 logits (maximum 0.0295), at doses from
-0.609 to 1.563 times the within-format change. On the other twelve
-prefixes the imported margin exceeded every sampled grid value. Eleven
-of those twelve had abbreviated recipient cues. Forty-seven of the 48
-grids contained a decreasing step, so a larger dose need not give a
-stronger name. The paired results below apply to the matches the search found.
-
-Of the 32 matched prefixes with clean successor answers, both edits gave
-the intended successor on 28. The within-format edit alone gave it on
-three, all with full-name recipients and October as the target. Both
-missed on the July$\to$October example from Figure~\ref{fig:example}.
-At a within-format dose of 0.641, Qwen also gave \emph{September}.
-Changing the source from July to February gave a different result
-(Protocol~\ref{proto:match}).
-The imported and within-format edits gave \emph{October} naming margins
-of 3.914 and 3.897 logits, respectively. On the successor question,
-\emph{November} lost to \emph{September} by 0.205 logits after the import
-and beat its nearest rival by 1.798 after the scaled within-format edit.
-
-The other questions show why it matters to pair the answers. Each edit
-gave 24/30 correct numbers, but each succeeded on two prefixes where the
-other failed. For holidays the imported edit alone succeeded once and the
-within-format edit alone twice among 17 eligible matches. Each edit got
-all four answers right on five of 13 jointly eligible matches. Only three
-of those successes were on the same prefixes.
-\studyfile{results/prefix-matching.csv}{Paired counts for every question}.
-
-\section{Comparing two-dimensional edits at the same length}
-
-Let $U=[u_s,u_t]$ be the two unit Jacobian-lens directions fitted to the
-source and target month names, and $P=UU^+$ their orthogonal projector.
-We fit the directions on 32 WikiText-2 passages with gradients of the final
-pre-normalization residual scored by the month-name output vectors, independently
-of the month questions~\cite{gurnee,merity}. Adding $P\Delta_F$ gives the
-natural target's two fitted coordinates, since
-$U^+(h_s^F+P\Delta_F)=U^+h_t^F$. Adding $(I-P)\Delta_F$ instead preserves
-the source coordinates at this site. The maximum observed coordinate
-error after writing either edit in float32 was $1.51\times10^{-6}$.
-On the four-question prompts, the projection gave no target names (0/48).
-Its complement gave 48/48. The original three-question study also measured
-small score changes below first place. The projection increased the target
-answer's logit relative to the source answer on 69/72 readouts while producing
-zero of the 56 eligible target first tokens.
-\studyfile{results/prefix-margins.csv}{Continuous three-question results}.
-
-For comparison, we fit a rank-two PCA plane to the four centered
-month activations in the other format. With four states the centered
-rank is at most three. Fitting uses the same four month identities and no
-recipient answers. Projecting the recipient's natural displacement into
-this PCA plane gave 27/48 target names at its native length. The median
-fraction of squared donor length retained was 51.2\%, compared with 2.9\%
-in the lens plane and 0.14\% in a seeded random plane. Thus the
-native projections compare edits of substantially different sizes.
-We keep the three projected directions and apply each at two lengths,
-that prefix's native lens-projection length and its native PCA-projection
-length. Each comparison fixes the prefix, site and intended displacement
-norm. \studyfile{results/prefix-transfer.csv}{Original conditions}.
+\targetGeometryDiagram
+\caption{Equal-length edits in Qwen's full-name February$\to$October swap.
+The horizontal displacement to the natural target has length one. Both
+edits have radius \geometryRadius. The dashed segment is the distance
+remaining to that target. Each panel is drawn in the plane of its own
+edit and the natural displacement. \studyfile{data/prefix-transfer.csv}{Measured displacement lengths}.}
+\label{fig:geometry}\end{figure}
 
 \begin{table}[!htb]\centering\small
 \begin{tabular}{llccccr}\toprule
 Length from & Direction & Name & Number & Holiday & Successor & Median name margin\\
 \midrule
 \input{tables/matched-lengths.tex}\end{tabular}
-\caption{Each direction is applied at the two indicated lengths for each
-prefix. Fractions give target-token wins on clean-eligible questions.
-The median signed naming margin uses all 48 prefixes (logits).
-\studyfile{results/prefix-matching.csv}{Per-model counts and paired controls}.}
+\caption{Wins among clean-eligible readouts at equal lengths on each prefix.
+The final column uses all 48 naming margins (logits).
+\studyfile{results/prefix-matching.csv}{Counts by model, format and condition}.}
 \label{tab:length}\end{table}
 
-At the lens-derived length, no projected direction produced a target win
-on any of the 146 eligible readouts (Table~\ref{tab:length}). At the
-PCA-derived length the PCA direction gave the target name on 27/48 prefixes
-and its successor on 21/38. The lens and random directions gave neither
-on any eligible prefix at that length. The enlarged lens edit did give
-six target holidays. The naming advantage of PCA therefore survives a
-per-prefix length match at the larger scale and disappears from the
-first-token counts at the smaller one. This comparison concerns four
-known identities used in the PCA fit.
+At the shorter lens length, none of the directions gave a target win on
+any eligible question. Even there, PCA gave a higher naming margin than
+the lens on 45/48 prefixes (mean difference $+0.746$ logits).
+At the larger PCA length, the PCA direction gave 27/48 target names and
+21/38 successors. The lens and random directions gave zero on either
+question. Length alone cannot account for this difference. The comparison
+does not distinguish target alignment from a special property of PCA.
 
 \section{Discussion}
 
-In these models, the imported and within-format changes usually agreed
-about what month came next once they agreed about its name. Three October
-cases show how that agreement can break. Even there the imported edit
-placed the intended successor second. Matching the winning naming margin
-therefore permits different first-token answers downstream, including
-small reversals between the two leading candidates.
-The prompts explicitly present the entity, and the demonstrations show every
-operation we subsequently request. A full-name question can be solved by
-copying or expanding a cue. The later question may read an attribute already
-available at the cue position, as in accounts of factual retrieval~\cite{geva,meng}.
-This differs from an unspoken intermediate concept and from a task whose
-rule is introduced only after the edit. It also differs from transferring
-the rule itself with a function vector~\cite{todd}. Testing previously unseen
-month descriptions and a mapping supplied in the continuation would address
-those stronger claims.
-
-The naming match constrains one scalar. In 30 of the 36 matches, even
-the runner-up naming token differed between edits. A fuller test would
-match more of the output distribution and track the intervening states. Earlier attention
-caches remain those of the source. The observed comparisons concern the
-specified state changes at one block per model and permit alternative
-pathways for the successful patches~\cite{makelov}. They do not identify
-a distinct circuit for naming or for calculating the successor.
+A donor's wrong natural answer sometimes predicts a swap better than
+the intended calendar fact. That pattern depended on the question. The
+month-number errors followed the donor format closely, while successor
+disagreements usually followed the recipient. In the weekday lookup the
+recipient chart usually supplied the color, and the same edited cache
+could support different answers under later charts. The near-parallel
+weekday changes and the alignment advantage of the month PCA projections
+give concrete geometric differences between these experiments. They leave
+open how a larger model would respond to changes of context that alter the
+activation direction more substantially.
+The calendar prompts name the entity explicitly. Reading an instructed
+lookup and inferring an unspoken entity are different tasks. The month
+examples demonstrate the operations in advance, so a model may prepare
+a factual answer at the cue~\cite{geva,meng}. The weekday follow-up changes
+when the particular mapping becomes available. Neither experiment locates
+a mechanism that binds entities to their attributes. A state intervention
+can affect several later pathways~\cite{makelov}, and its effect can vary
+across contexts~\cite{opielka}.
 
 \paragraph{Evidence and reproduction.}
-The \studyfile{results/README.md}{figure and table index} links individual
-records to each result. The \studyfile{REPRODUCE.md}{reproduction guide}
-runs both checkpoints on CPU. The
-\href{https://github.com/wcook04/month-swap-study/releases/download/v0.1.6/late-edits.pdf}{supplement on late edits}
-reports the question-conditioned October$\to$April and rotation experiments.
-\begingroup\small
-\input{references.tex}
-\endgroup
+The \studyfile{results/README.md}{figure and table index} links the plotted
+cases and full measurements. The \studyfile{REPRODUCE.md}{reproduction guide}
+runs the public checkpoints on CPU. Earlier question-conditioned experiments
+are in the \href{https://github.com/wcook04/month-swap-study/releases/download/v0.1.7/late-edits.pdf}{late-edit supplement}.
+\begingroup\small\input{references.tex}\endgroup
 \end{document}

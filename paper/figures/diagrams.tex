@@ -589,29 +589,115 @@
   }
 }
 
-% Adapt the two-arrow scale comparison and aligned branches to a measured match.
-\newcommand{\matchingDesignDiagram}{%
-  \begin{tikzpicture}[figtext,>=stealth]
-    \node[anchor=west,font=\small\bfseries] at (0,.38) {Scale the full-name change};
-    \draw[black!35,dashed] (.20,-.21) -- (.20,-1.45);
-    \draw[answerink,thick,->] (.20,-.47) -- (3.56,-.47);
-    \draw[rotationink,thick,->] (.20,-1.16) -- ({.20+3.36*\workedDose},-1.16);
-    \node[anchor=west] at (3.62,-.47) {$1.000$};
-    \node[anchor=west,text=rotationink] at ({.28+3.36*\workedDose},-1.16) {$\workedDose$};
-    \draw[black!25] (5.17,.58) -- (5.17,-1.53);
-    \node[anchor=west,font=\small\bfseries] at (5.50,.38) {Edit on February};
-    \node[font=\small\bfseries] at (10.21,.38) {October lead};
-    \node[font=\small\bfseries] at (13.62,.38) {Next month};
-    \node[anchor=west] at (5.50,-.47) {Abbreviation change};
-    \node[anchor=west] at (5.50,-1.16) {Scaled full-name change};
-    \fill[rotationink!8] (9.47,-1.46) rectangle (10.95,-.18);
-    \node at (10.21,-.47) {$\workedImportedName$};
-    \node at (10.21,-1.16) {$\workedWithinName$};
-    \foreach \y in {-.47,-1.16}
-      \draw[answerink,->] (11.15,\y) -- (12.22,\y);
-    \node[font=\small\ttfamily] at (13.62,-.47) {\workedImportedAnswer};
-    \node[font=\small\ttfamily] at (13.62,-1.16) {\workedWithinAnswer};
+% Reuse the aligned outcome marks of \transferDiagram and \pairedOutcomeDiagram.
+\newcommand{\contextConflictDiagram}{%
+  \begin{tikzpicture}[figtext,x=1cm,y=.60cm]
+    \node[anchor=west,font=\small\bfseries] at (0,.94) {Question};
+    \node[anchor=west,font=\small\bfseries] at (2.60,.94) {Edited answers on disagreeing readouts};
+    \node[font=\small\bfseries,text=targetink] at (11.43,.94) {Donor};
+    \node[font=\small\bfseries] at (13.35,.94) {Recipient};
+    \node[font=\small\bfseries,text=rotationink] at (15.40,.94) {Neither};
+    \draw[black!30] (0,.49) -- (16.30,.49);
+    \conflictRows
   \end{tikzpicture}}
+\newcommand{\contextConflictRow}[5]{%
+  \node[anchor=west] at (0,-#1) {#2};
+  \pgfmathtruncatemacro{\conflictEnd}{#3+#4+#5}
+  \pgfmathtruncatemacro{\recipientEnd}{#3+#4}
+  \foreach \j in {1,...,\conflictEnd}{
+    \ifnum\j>#3
+      \ifnum\j>\recipientEnd
+        \node[otheranswer,fill=rotationink,draw=rotationink,minimum size=4.8pt] at (2.56+.317*\j,-#1) {};
+      \else
+        \node[sourceanswer,minimum size=5.6pt] at (2.56+.317*\j,-#1) {};
+      \fi
+    \else
+      \node[hit] at (2.56+.317*\j,-#1) {};
+    \fi}
+  \node at (11.43,-#1) {#3}; \node at (13.35,-#1) {#4}; \node at (15.40,-#1) {#5};
+}
+
+% Adapt the measured gain curves and the equal-scale grid from the matched scatter.
+\newcommand{\doseSelectionDiagram}{%
+  \begin{tikzpicture}[figtext]
+    \begin{scope}[x=3.15cm,y=.118cm]
+      \foreach \y in {-15,-10,-5,0,5,10}{
+        \draw[black!14] (0,\y) -- (2,\y);
+        \node[anchor=east] at (0,\y) {\footnotesize$\y$};}
+      \foreach \x in {0,0.5,1,1.5,2}{
+        \draw[black!43] (\x,-15) -- ++(0,-2pt);
+        \node[anchor=north] at (\x,-15.4) {\footnotesize$\x$};}
+      \draw[black!50] (0,-15) rectangle (2,10);
+      \draw[rotationink,thick,dashed] (0,\doseRef) -- (2,\doseRef);
+      \draw[answerink,thick] plot coordinates {\doseTrace};
+      \draw[answerink,only marks,mark=*,mark size=1.8pt,mark options={fill=white}] plot coordinates {\doseGrid};
+      \draw[targetink,only marks,mark=diamond*,mark size=3.3pt] plot coordinates {\doseMatches};
+      \node[anchor=west,font=\small\bfseries] at (0,13.3) {October naming margin (logits)};
+      \node[anchor=north] at (1,-19.2) {Within-format gain};
+    \end{scope}
+    \begin{scope}[shift={(7.02,0)}]
+      \node[anchor=west,font=\small\bfseries] at (0,1.58) {What each edit produces};
+      \node[anchor=west] at (0,.97) {Edit}; \node at (2.73,.97) {Name lead};
+      \node at (5.31,.97) {Successor}; \node at (7.55,.97) {Nov. lead};
+      \draw[black!28] (0,.64) -- (8.36,.64);
+      \doseReadoutRows
+      \draw[rotationink,thick,dashed] (.06,-1.58) -- (.51,-1.58);
+      \node[anchor=west] at (.62,-1.58) {Imported naming margin};
+      \node[diamond,fill=targetink,inner sep=1.6pt] at (.28,-2.04) {};
+      \node[anchor=west] at (.62,-2.04) {Matched within-format gain};
+    \end{scope}
+  \end{tikzpicture}}
+\newcommand{\doseReadoutRow}[5]{%
+  \node[anchor=west] at (0,.32-.54*#1) {#2};\node at (2.73,.32-.54*#1) {$#3$};
+  \node[font=\small\ttfamily] at (5.31,.32-.54*#1) {#4};\node at (7.55,.32-.54*#1) {$#5$};}
+
+% Reuse the fixed edited cache and four-branch layout of \transferBranchDiagram.
+\newcommand{\weekdayChartDiagram}{%
+  \begin{tikzpicture}[figtext,>=stealth]
+    \node[anchor=west,font=\small\bfseries] at (0,1.69) {Before the cue};
+    \node[anchor=west] at (0,1.07) {First chart};
+    \node[font=\small\bfseries] at (2.95,1.07) {Monday};
+    \node[font=\small\bfseries] at (4.80,1.07) {Tuesday};
+    \draw[black!28] (0,.75) -- (5.71,.75);
+    \node[anchor=west] at (0,.44) {B (donor)};
+    \node at (2.95,.44) {\weekdayDonorSource};\node at (4.80,.44) {\weekdayDonorTarget};
+    \node[anchor=west] at (0,-.14) {A (recipient)};
+    \node at (2.95,-.14) {\weekdayPreSource};\node at (4.80,-.14) {\weekdayPreTarget};
+    \fill[black!6] (0,-1.47) rectangle (5.75,-.52);
+    \node[align=center] at (2.87,-.99) {Apply B's Monday$\to$Tuesday change\\at A's Monday cue};
+    \draw[answerink,thick,->] (5.75,-1.00) -- (6.45,-1.00);
+    \draw[answerink] (6.46,-1.27) -- (6.46,.44);
+    \node[anchor=west,font=\small\bfseries] at (6.80,1.69) {After the cue};
+    \node[anchor=west,font=\small\bfseries] at (6.80,1.09) {Continuation};
+    \node[anchor=west,font=\small\bfseries] at (13.70,1.09) {Output};
+    \draw[black!28] (6.80,.77) -- (15.90,.77);
+    \weekdayExampleRows
+  \end{tikzpicture}}
+\newcommand{\weekdayExampleRow}[3]{%
+  \draw[answerink,->] (6.46,.44-.57*#1) -- (6.76,.44-.57*#1);
+  \node[anchor=west] at (6.80,.44-.57*#1) {#2};
+  \node[anchor=west,font=\small\ttfamily] at (13.70,.44-.57*#1) {#3};}
+
+% Each panel reuses the residual-origin arrows of \interventionDiagram, now in
+% the two-dimensional span of the natural displacement and one measured edit.
+\newcommand{\targetGeometryDiagram}{%
+  \begin{tikzpicture}[figtext,>=stealth]
+    \geometryPanels
+  \end{tikzpicture}}
+\newcommand{\geometryPanel}[5]{%
+  \begin{scope}[shift={(7.50*#1,0)}]
+    \node[anchor=west,font=\small\bfseries] at (0,3.30) {#2 direction};
+    \begin{scope}[x=3.30cm,y=3.30cm,shift={(.13,0)}]
+      \draw[black!20] (\geometryRadius,0) arc[start angle=0,end angle=90,radius=\geometryRadius];
+      \draw[answerink,thick,->] (0,0) -- (1,0);
+      \draw[targetink,line width=1.0pt,->] (0,0) -- (#3,#4);
+      \draw[rotationink,dashed,thick] (#3,#4) -- (1,0);
+      \fill[answerink] (0,0) circle[radius=1.6pt]; \fill[answerink] (1,0) circle[radius=1.6pt];
+      \node[anchor=south west] at (#3,#4) {Edited};
+      \node[anchor=north] at (0,-.03) {Source}; \node[anchor=north] at (1,-.03) {Target};
+      \node[anchor=west,text=rotationink] at (1.04,.30) {Distance $#5$};
+    \end{scope}
+  \end{scope}}
 
 % Use the pipeline and transformed-state distinction in Patchscopes, figure 1.
 % Here the state and lens directions belong to a single model on each pass.
