@@ -179,7 +179,8 @@ def margin_table(readouts):
         values = eligible[question]
         mean_all = fmean(values.values())
         mean_matched = fmean(values[k] for k in matched)
-        lines.append(f"{label} & {len(values)} & {mean_all:+.3f} & {mean_matched:+.3f}" + r" \\")
+        lines.append(rf"{label} & {len(values)} & {mean_all:+.3f} & {mean_matched:+.3f}"
+                     rf" & \matchedMarginPoint{{{mean_matched:.6f}}} \\")
     return [*lines, "}"]
 
 

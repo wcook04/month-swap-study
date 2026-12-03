@@ -753,10 +753,18 @@
   \node[anchor=west,font=\small\ttfamily] at (10.08,{.27-.52*(#1-1)}) {#3};
   \node[anchor=west] at (12.05,{.27-.52*(#1-1)}) {#4};}
 
+% Reuse the ruled axis and observed points of the cache margin plot in Table 2.
+\newcommand{\matchedMarginPoint}[1]{%
+  \tikz[baseline=-.45ex,x=2.35cm]{%
+    \draw[black!30] (0,0) -- (.8,0);
+    \draw[black!45] (0,-.055) -- (0,.055) (.8,-.055) -- (.8,.055);
+    \fill[targetink] (#1,0) circle[radius=1.65pt];}}
+
 % Reuse the measured deficit rows and axis of \failureMarginsDiagram. Both
 % endpoints of a segment are readouts of one prefix with identical later K/Vs.
 \newcommand{\cacheEffectDiagram}{%
  \begin{tikzpicture}[figtext,x=1cm,y=.54cm]
+   \begin{scope}[yshift=.72cm]
    \node[anchor=west,font=\small\bfseries] at (0,8.15) {A\quad Process the cue at the end of the prefix};
    \node at (2.02,6.95) {Blocks $0$ through $b$};
    \draw[answerink,->] (3.76,6.95) -- (4.67,6.95);
@@ -767,15 +775,24 @@
    \draw[answerink,->] (2.02,6.51) -- (2.02,5.96);
    \draw[answerink,->] (13.22,6.51) -- (13.22,5.96);
    \fill[black!6] (0,4.48) rectangle (4.06,5.89);
-   \node[align=center] at (2.03,5.19) {Store early keys and values\\from the source cue};
+   \node[align=center] at (2.03,5.19) {Store keys and values\\from the source cue};
    \fill[targetink!10] (10.78,4.48) rectangle (15.66,5.89);
    \node[align=center] at (13.22,5.19) {Store later keys and values\\from the edited residual};
    \draw[black!26] (0,4.14) -- (15.66,4.14);
-   \node[anchor=west,font=\small\bfseries] at (0,3.49) {B\quad After the prefix is complete};
-   \node[anchor=west] at (0,2.43) {Replace early keys and values with the target's};
-   \node[anchor=west] at (9.15,2.43) {Reuse the stored later keys and values};
-   \node[anchor=west,font=\small\bfseries] at (0,1.1) {Model, chart};
-   \node[anchor=west,font=\small\bfseries] at (2.75,1.1) {Weekday edit};
+   \end{scope}
+   \node[anchor=west,font=\small\bfseries] at (0,4.90) {B\quad Two completed caches for the same question};
+   \node[anchor=west] at (0,3.67) {Before replacement};
+   \node[anchor=west] at (0,2.56) {After replacement};
+   \fill[black!6] (3.82,3.22) rectangle (9.31,4.11);
+   \draw[targetink] (3.82,2.11) rectangle (9.31,3.00);
+   \node at (6.56,3.67) {Source cue, early entries};
+   \node at (6.56,2.56) {Recipient target, early entries};
+   \draw[answerink] (9.43,3.67) -- (9.82,3.67) -- (9.82,2.56) -- (9.43,2.56);
+   \draw[answerink] (9.82,3.11) -- (10.22,3.11);
+   \fill[targetink!10] (10.22,2.20) rectangle (15.66,4.02);
+   \node[align=center] at (12.94,3.11) {Same later keys and values\\from the imported edit};
+   \node[anchor=west,font=\small\bfseries] at (0,1.1) {Model, first chart};
+   \node[anchor=west,font=\small\bfseries] at (3.50,1.1) {Weekday edit};
    \node[anchor=west,font=\small\bfseries] at (7.25,1.1) {Target color minus strongest rival (logits)};
    \foreach \t in \cacheTicks {
      \pgfmathsetmacro{\cacheX}{7.34+7.60*(\t-(\cacheLow))/((\cacheHigh)-(\cacheLow))}
@@ -791,7 +808,7 @@
  \end{tikzpicture}}
 \newcommand{\cacheGapRow}[5]{%
    \node[anchor=west] at (0,-#1) {#2};
-   \node[anchor=west] at (2.75,-#1) {#3};
+   \node[anchor=west] at (3.50,-#1) {#3};
    \pgfmathsetmacro{\beforeX}{7.34+7.60*((#4)-(\cacheLow))/((\cacheHigh)-(\cacheLow))}
    \pgfmathsetmacro{\afterX}{7.34+7.60*((#5)-(\cacheLow))/((\cacheHigh)-(\cacheLow))}
    \draw[answerink,line width=.8pt] (\beforeX,-#1) -- (\afterX,-#1);

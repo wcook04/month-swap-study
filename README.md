@@ -1,10 +1,10 @@
 # Naming Monday, Looking Up Thursday
 
-[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.11/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Month-swap supplement](paper/late-edits.pdf)
+[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.12/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Month-swap supplement](paper/late-edits.pdf)
 
 Qwen can name the day **Monday** and still give **Thursday’s color** from a chart it sees afterward. In one edited prompt, the chart assigns black to Monday and pink to Thursday. The model gives pink, with black in second place. Across the two checkpoints, every one of the five eligible fixed-order lookup failures returned the source day’s color. [See all five cases](results/weekday-source-errors.csv)
 
-The edit changes the residual at one block. By then, earlier blocks have already stored attention keys and values for the original weekday. We replaced those early entries at the cue with entries from an unedited target prompt and kept the edited cue’s later entries fixed. All five errors changed to the target color. Its margin over the strongest competing token increased on all 40 lookups that both unedited weekdays could answer. [Paired measurements](results/weekday-cache-readouts.csv) · [Cache construction](scripts/cue_cache.py)
+The edit changes the residual at one block. By then, earlier blocks have already stored attention keys and values for the original weekday. We replaced those early entries at the cue with entries from the unedited target under the same first chart and kept the edited cue’s later entries fixed. All five errors changed to the target color. Its margin over the strongest competing token increased on all 40 lookups that both unedited weekdays could answer. [Paired measurements](results/weekday-cache-readouts.csv) · [Cache construction](scripts/cue_cache.py)
 
 | On the fixed charts | Original edit | After replacing the early entries |
 | --- | ---: | ---: |
@@ -12,7 +12,7 @@ The edit changes the residual at one block. By then, earlier blocks have already
 | Correct color, all lookups | 53/96 | 60/96 |
 | Same winning token as the unedited target, all lookups | 87/96 | 96/96 |
 
-The last row includes all 36 cases in which the natural target gave a wrong answer. Each row compares the same lookup before and after replacement. [All cache conditions](results/cue-cache.csv)
+The last row includes all 36 cases in which the natural target gave a wrong answer. Nine winning tokens changed across all 96 lookups. Seven became correct and two switched to another wrong answer that matched the unedited target. [All cache conditions](results/cue-cache.csv)
 
 A separate experiment changed the row order while keeping the edited prefix and weekday–color assignments fixed. For 17 of 52 prefix–chart pairs with at least two eligible orders, reordering changed whether the model answered correctly. The eight eligible trials with four distinct predictions could not resolve which retrieval rule it used. [Reordered lookups](results/row-order.csv) · [Four candidate predictions](results/weekday-row-predictions.csv)
 
@@ -23,7 +23,7 @@ Our month experiments contribute the open-model comparisons between actual donor
 ## Verify the released measurements
 
 ```sh
-git clone --branch v0.1.11 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.12 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate
