@@ -1,10 +1,10 @@
 # Naming Monday, Looking Up Thursday
 
-[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.13/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Month-swap supplement](paper/late-edits.pdf)
+[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.14/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Month-swap supplement](paper/late-edits.pdf)
 
-Qwen can name the day **Monday** and still give **Thursday’s color** from a chart it sees afterward. In one edited prompt, the chart assigns black to Monday and pink to Thursday. The model gives pink, with black in second place. Across the two checkpoints, every one of the five eligible fixed-order lookup failures returned the source day’s color. [See all five cases](results/weekday-source-errors.csv)
+What changes when a language model is made to report a different weekday? We give two models a text prompt ending in *Chosen weekday: Thursday* or another weekday, then edit the activation at that token. We compare the edited prompt with a prompt that actually names the intended day. In one Qwen example, both runs complete *The chosen weekday is* with **Monday**. On a separate continuation we supply a chart assigning black to Monday and pink to Thursday. The prompt that says Monday gives **black**. The edited prompt still gives **pink**. [Example and per-query predictions](data/context-codes.csv)
 
-The edit changes the residual at one block. By then, earlier blocks have already stored attention keys and values for the original weekday. We replaced those early entries at the cue with entries from the unedited target under the same first chart and kept the edited cue’s later entries fixed. All 48 target names stayed correct. The replacement corrected all five eligible lookup errors and preserved the other 35 correct colors. Its margin over the strongest competing token increased on all 40 lookups that both unedited weekdays could answer. [Paired measurements](results/weekday-cache-readouts.csv) · [Cache construction](scripts/cue_cache.py)
+The residual edit takes effect after earlier layers have stored attention keys and values for the original weekday. We replace those entries with the corresponding entries from the unedited target prompt, keeping the later entries fixed. All 48 weekday predictions stay correct. Of 96 new-chart lookups, there are 40 on which both unedited prompts correctly retrieve their own day’s color. Before replacement, five of these 40 give the original weekday’s color. Replacement corrects all five and raises the target color’s margin over its strongest rival on all 40. [Five errors](results/weekday-source-errors.csv) · [Paired measurements](results/weekday-cache-readouts.csv) · [Cache construction](scripts/cue_cache.py)
 
 | On the fixed charts | Original edit | After replacing the early entries |
 | --- | ---: | ---: |
@@ -23,7 +23,7 @@ Our month experiments contribute the open-model comparisons between actual donor
 ## Verify the released measurements
 
 ```sh
-git clone --branch v0.1.13 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.14 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate

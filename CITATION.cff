@@ -6,7 +6,7 @@ repository-code: "https://github.com/wcook04/month-swap-study"
 authors:
   - family-names: Cook
     given-names: Will
-version: 0.1.13
+version: 0.1.14
 license: Apache-2.0
 references:
   - type: article

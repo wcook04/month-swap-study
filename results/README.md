@@ -11,6 +11,8 @@
 | Table 2. Naming and color margins before and after cache replacement | The [paired readouts](weekday-cache-readouts.csv) give the natural target, imported edit and repaired edit for each of 48 prefixes and four questions. For the matched column, select edit conditions eligible on all four questions. Use the natural-match flags for agreement with the target prompt, including its mistakes. |
 | Table 3. Crossing early and later cue entries | The [96 paired lookup records](cue-cache.csv) identify the 40 clean-eligible continuations and record the output of every cache condition. |
 
+To check the reversal comparison on page 4, filter the Table 3 records to `eligible_late = 1`. Pair each substitution with its reverse under the same model, first chart and question. Compare the columns `source_early_target_late_late_token` and `target_early_source_late_late_token` with `target_answer` and `source_answer`. In 15 of the 20 pairs each hybrid returns the color associated with its later entries. In five pairs both hybrids return the same color.
+
 The [reordered-chart summary](row-order.csv) reports coverage, competing predictions and comparisons across different row orders on the same edited cache. The [eight month-format disagreements](month-conflict-groups.csv) group the [48 repeated readouts](context-conflicts.csv) by model, target month and question.
 
 ## Month-swap supplement

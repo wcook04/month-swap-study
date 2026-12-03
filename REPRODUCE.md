@@ -2,10 +2,10 @@
 
 ## Start from the published paper
 
-Clone release `v0.1.13` and run the commands from its root. Use Python 3.12 for the full CPU replay.
+Clone release `v0.1.14` and run the commands from its root. Use Python 3.12 for the full CPU replay.
 
 ```sh
-git clone --branch v0.1.13 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.14 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate
