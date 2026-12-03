@@ -4,15 +4,15 @@
 \DeclareFloatingEnvironment[name=Protocol]{protocol}
 \input{figures/diagrams.tex}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
-\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.15/#1}{#2}}
+\newcommand{\studyfile}[2]{\href{https://github.com/wcook04/month-swap-study/blob/v0.1.16/#1}{#2}}
 \title{Naming Monday, Looking Up Thursday}
 \author{Will Cook}
 \date{December 2026}
-\hypersetup{pdftitle={Naming Monday, Looking Up Thursday},pdfauthor={Will Cook},pdfsubject={How lower-layer keys and values affect predictions after a residual-stream edit}}
+\hypersetup{pdftitle={Naming Monday, Looking Up Thursday},pdfauthor={Will Cook},pdfsubject={Effects of retained KV-cache entries on predictions after a residual-stream edit}}
 \makeatletter
 \renewcommand{\maketitle}{\begin{center}
   {\LARGE\bfseries \@title\par}\vspace{6pt}
-  {\normalsize How lower-layer keys and values affect predictions after a residual-stream edit\par}\vspace{5pt}
+  {\normalsize Effects of retained KV-cache entries on predictions after a residual-stream edit\par}\vspace{5pt}
   {\large \@author}\quad$\cdot$\quad\@date
 \end{center}}
 \makeatother
@@ -26,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-A residual-stream edit at a transformer block output leaves the keys and values already computed for the edited token intact. We test their contribution in Qwen2.5-0.5B and SmolLM2-360M. A prompt assigns colors to weekdays and selects one weekday. We edit the activation at the selected weekday token toward a target weekday. Independent continuations ask for the weekday or for its color on one of two newly supplied charts. All 48 identification predictions match the target across 12 directed substitutions, two first tables and two models. On 40 of 96 second-chart lookups, the model predicts the assigned color for both the original and target weekdays in unedited runs. After the edit, five of these 40 predictions match the original weekday's color. With higher-layer entries fixed, replacing the lower-layer entries at the weekday position with those from the unedited target corrects all five errors and increases the target-color logit margin on all 40. Across all 96 lookups, agreement with the unedited target's top token rises from 87 to 96, including its 36 errors.
+A residual-stream edit leaves intact the attention keys and values already stored at the edited position. We ask whether these entries affect lookup even when the model predicts the intended name. In Qwen2.5-0.5B and SmolLM2-360M, we edit a weekday activation using the source-to-target difference measured under another chart. Separate suffixes ask for the selected weekday or its color on a newly supplied chart. The models predict the target name for all 12 ordered substitutions under two first charts in two models (48 configurations). On 40 of 96 lookups the model predicts the assigned color for both the source and target weekdays in unedited runs. After the edit, five of those 40 predictions still match the source color. With higher-layer entries fixed, replacing the retained entries with those from the unedited target corrects the five errors and raises the target-color margin on all 40. All 48 name predictions remain correct. Across all lookups, top-token agreement with the unedited target rises from 87/96 to 96/96, including its 36 wrong predictions.
 
 \par\smallskip\noindent
 \textbf{AI disclosure.} OpenAI Codex helped design the experiments, wrote and ran the analysis code, checked the cited sources, and drafted and revised the manuscript and figures.
@@ -34,88 +34,76 @@ A residual-stream edit at a transformer block output leaves the keys and values 
 
 \section{Testing a weekday substitution}
 
-An activation edit intended to substitute one entity for another can be tested by asking for the target's name. A more demanding test asks for an attribute whose value is supplied only \emph{after} the edit. Gurnee et al.\ at Anthropic evaluated an edited month representation on several tasks. In Claude Sonnet 4.5 a stronger swap improved month-number accuracy and reduced holiday accuracy~\cite[\S3.4, Figs.~18--19]{gurnee}. Our task varies the assigned color while holding the weekday edit fixed.
+Our reference for an entity substitution is the prediction a model makes when the target entity appears in the text. We compare it with the prediction from a run in which the source entity remains in the text and we edit its activation. Gurnee et al.\ at Anthropic tested whether a single intervention could transfer a concept across several questions about it~\cite[\S3.4]{gurnee}. Here we give the model a weekday and later supply one of two charts assigning different colors to that weekday. This holds the edit fixed while varying the correct color.
 
-Consider a prefix containing a weekday--color table (chart A) followed by \emph{Chosen weekday: Thursday} (Figure~\ref{fig:opening}). One continuation asks for the weekday, ending with \emph{The chosen weekday is}. Another ends with \emph{According to the first chart, the color code for the chosen weekday is}. A third appends chart C and ends with the same lookup suffix, with \emph{second chart} in place of \emph{first chart}. We record the highest-logit next token for each continuation independently.
+Figure~\ref{fig:opening} shows a substitution from Thursday (source) to Monday (target). The prefix gives chart A and ends with \emph{Chosen weekday: Thursday}. We append one of three suffixes. The first ends with \emph{The chosen weekday is}. The second ends with \emph{According to the first chart, the color code for the chosen weekday is}. The third appends chart C and ends with \emph{According to the second chart, the color code for the chosen weekday is}. Each suffix produces a separate next-token prediction. We never feed a predicted name into a lookup.
 
-We take the Monday-minus-Thursday activation difference measured under first chart B and add it at the Thursday position under A. With Monday written in the text, Qwen predicts \emph{Monday}, \emph{red} and \emph{black}. With Thursday written in the text and its activation edited, Qwen also predicts Monday and red. On C, however, it predicts \emph{pink}, Thursday's assigned color and the unedited Thursday prediction. Each continuation omits the model's other answers.
+To test transfer across charts, we measure the Monday-minus-Thursday activation difference under chart B and add it to the Thursday activation under A. On the name and first-chart suffixes, Qwen now predicts \emph{Monday} and \emph{red}, as it does when the text says Monday. On C, the unedited Monday and Thursday predictions are \emph{black} and \emph{pink}, respectively. The edited prediction is pink.
 
 \begin{figure}[!htb]\centering
 \sourceColorDiagram
-\caption{All three Qwen runs use chart A. We measure the edit under B. C and D are alternative second charts. Bold pairs mark agreement with the unedited target (Monday) or source (Thursday). \studyfile{data/context-codes.csv}{Recorded tokens}.}
+\caption{Weekday--color mappings and Qwen's top next tokens. All predictions shown use first chart A. We measure the activation difference under B. C and D are alternative second charts. Bold pairs identify the unedited prediction matched by the edited run. \studyfile{data/context-codes.csv}{Recorded tokens}.}
+
 \label{fig:opening}\end{figure}
 
-The edit leaves Thursday's keys and values in the lower layers of the prefix cache. We test their contribution to the color prediction by replacing them while holding the higher-layer entries fixed.
+Lower layers stored keys and values for Thursday before the edit. We can replace those entries alone and test their effect on the lookup.
 
-{\smallskip\noindent\small \studyfile{results/README.md}{Figure and table data}\quad$\cdot$\quad\studyfile{REPRODUCE.md}{CPU reproduction guide}\quad$\cdot$\quad Release v0.1.15\par}
+{\smallskip\noindent\small \studyfile{results/README.md}{Figure and table data}\quad$\cdot$\quad\studyfile{REPRODUCE.md}{CPU reproduction guide}\quad$\cdot$\quad Release v0.1.16\par}
 
 \clearpage
 \section{Interventions and measurements}
 
-\paragraph{Task and reference prompts.}
-We use the Qwen2.5-0.5B and SmolLM2-360M base checkpoints~\cite{qwen,smol}. A worked example illustrates the task with Saturday, assigned brown on the first chart and orange on the second. The test prefix then supplies one of two first charts, A or B, and ends with a single weekday token. We call the weekday printed there the \emph{source} and its intended replacement the \emph{target}. The two unedited reference prefixes differ only in that final token. For each of the 12 ordered source--target pairs among Monday, Tuesday, Thursday and Friday, we edit the source under each first chart in each model ($12\times2\times2=48$ conditions). We evaluate each condition with four suffixes, one for identification, one for first-chart lookup and one for each of the second charts, C and D. The latter two give 96 second-chart lookups. \studyfile{scripts/context_codes.py}{Literal prompts and checkpoint revisions}.
+\paragraph{Task and references.}
+We use the base checkpoints of Qwen2.5-0.5B and SmolLM2-360M~\cite{qwen,smol}. A worked example assigns brown to Saturday on its first chart and orange on its second. The test prefix then gives first chart A or B and ends with one of four weekdays (Monday, Tuesday, Thursday or Friday). For each model and first chart we evaluate all 12 ordered pairs of distinct weekdays, giving $2\times2\times12=48$ configurations. Within a pair, the unedited source and target prefixes differ only in the final weekday token. We evaluate the same four suffixes in each run. Two ask for the weekday name and first-chart color, respectively. The other two supply chart C or D, then ask for the selected weekday's color. This gives two second-chart lookups per configuration. \studyfile{scripts/context_codes.py}{Exact prompts and checkpoints}.
 
 \paragraph{Residual-stream intervention.}
-We ask whether a displacement measured under one first chart transfers to another, following the cross-context intervention approach of Patchscopes~\cite{patchscopes}. The \emph{recipient} chart $R$ appears in the prefix we edit. The \emph{donor} chart $G$ is the other first chart. At the output of a single block, let $h_d^X$ denote the residual activation at the final token of a prefix with chart $X$ and weekday $d$. For source $s$ and target $t$, the measured displacement is $\Delta_X=h_t^X-h_s^X$. The two interventions yield
+We edit the residual activation at the final weekday position, at the output of block $b=\lceil0.38L\rceil-1$ in a model with $L$ blocks, numbered from zero (block 9 of 24 in Qwen and 12 of 32 in SmolLM2). This is the first block in the month experiments' intervention range. Let $h_d^X$ be the residual activation there when the first chart is $X$ and the weekday is $d$. For source $s$ and target $t$, their difference under chart $X$ is $\Delta_X=h_t^X-h_s^X$. Following work on cross-context activation patching~\cite{patchscopes}, we test whether that displacement transfers to another chart. The \emph{recipient} chart $R$ is the one in the prefix being edited. The \emph{donor} chart $G$ is the other first chart. Both edits start from the same source activation
 \[
- \underbrace{h_s^R+\Delta_G}_{\text{cross-chart edit}}
- \qquad\qquad
- \underbrace{h_s^R+\Delta_R}_{\text{within-chart control}} .
+ \underbrace{h_s^R \longmapsto h_s^R+\Delta_G}_{\text{cross-chart edit}}
+ \qquad\text{or}\qquad
+ \underbrace{h_s^R \longmapsto h_s^R+\Delta_R=h_t^R}_{\text{within-chart control}} .
 \]
-In Figure~\ref{fig:opening}, $R$ is A and the donor is B. The within-chart sum recovers the target activation $h_t^R$ up to rounding. Since all positions preceding the weekday are identical, subsequent blocks process that activation in the same context as the unedited target. Across the 48 conditions the median $\|\Delta_G-\Delta_R\|_2/\|\Delta_R\|_2$ is 2.64\%. The transfer test therefore uses contexts with similar displacements, without the reconstruction guarantee of the within-chart control. Both edits use block $b=\lceil0.38L\rceil-1$, with zero-based indexing and $L$ total blocks (9 of 24 in Qwen and 12 of 32 in SmolLM2).
+For Figure~\ref{fig:opening}, $R$ is A and $G$ is B. The within-chart equality holds up to rounding. Causal masking prevents the final weekday from affecting earlier token positions. Higher layers therefore process the recovered target activation with the same preceding context as in the unedited target run. For the cross-chart edit, the discrepancy from the target activation is $\Delta_G-\Delta_R$. Across the 48 configurations, the median relative difference between the two displacement vectors, $\|\Delta_G-\Delta_R\|_2/\|\Delta_R\|_2$, is 2.64\%.
 
 \paragraph{KV-cache intervention.}
-During prefix processing, each attention layer stores keys and values for each token position in the key--value (KV) cache. Attention at a later position compares its query vector with the stored keys to weight the corresponding values~\cite{attention,elhage}. We split the entries at the weekday position by layer. Blocks 0 through $b$ computed theirs before we edited the block output. Blocks $b+1$ through $L-1$ computed theirs downstream of the edit (Figure~\ref{fig:cache}A).
+Each attention layer caches keys and values at each prefix position. At a later position the attention operation compares a query vector with the stored keys to weight the corresponding values~\cite{attention,elhage}. At the weekday position, blocks 0 through $b$ have computed their entries before we edit block $b$'s output. We call these the \emph{lower-layer} entries. Blocks $b+1$ through $L-1$ compute the \emph{higher-layer} entries downstream of the edit (Figure~\ref{fig:cache}A).
 
-After processing the prefix, we copy both keys and values at the weekday position in blocks 0 through $b$ from the unedited target prompt under the recipient chart (Monday under A). All higher-layer prefix entries and all other token positions stay fixed. We evaluate each suffix afresh from a copy of each cache (Figure~\ref{fig:cache}B). Applied to the within-chart control, the same procedure should reproduce the target cache up to rounding. \studyfile{scripts/cue_cache.py}{Cache construction}.
+Cache patching has been used to intervene on a prompt field~\cite{li} and to exchange entries across models~\cite{loos}. We copy the completed cache from the edited source run and overwrite its lower-layer keys and values at the weekday position with those from the unedited target under the recipient chart. We retain every other prefix entry, including the edited run's higher-layer entries at that same position. For each comparison we run only the suffix, starting from separate copies of the original and patched caches (Figure~\ref{fig:cache}B). With the within-chart edit this patch completes the reconstruction of the target cache up to rounding. \studyfile{scripts/cue_cache.py}{Cache construction}.
 
 \paragraph{Scoring.}
-Every designated answer is one token. We count a prediction as correct when the highest-logit vocabulary token equals that answer. We separately record whether it equals the unedited target's top token, even if the latter is wrong. A lookup or identification trial is \emph{eligible} if the model predicts the designated answer in both unedited reference runs for that suffix. To detect effects that preserve the top token, we use the target-answer margin $\ell_a-\max_{v\ne a}\ell_v$, the logit of the designated answer $a$ minus that of its strongest competitor over the full vocabulary~\cite{zhang}.
+We score the edited run against the \emph{target} weekday or its assigned color. The name predicted on another suffix plays no part in that designation. Each designated answer occupies one token in our templates. \emph{Task accuracy} compares the highest-logit token over the vocabulary with that answer. \emph{Target agreement} compares it with the unedited target's top token, which may be wrong. To study failures where the model can answer for either weekday, we call a configuration and suffix \emph{eligible} if both unedited runs predict their own designated answers. The target-answer margin is $\ell_a-\max_{v\ne a}\ell_v$, the logit of the designated target token $a$ minus the largest competing logit~\cite{zhang}.
 
 \clearpage
 \section{Effects on second-chart lookup}
 
-The cross-chart edit produces the target weekday on all 48 identification trials. On the 40 eligible second-chart lookups, the models predict the target color 35 times (33/36 in Qwen and 2/4 in SmolLM2). In each of the five errors the source color ranks first and the target color second. All five occur among the 28 eligible lookups on C. None of the five conditions is eligible on D. Its 12 eligible lookups therefore provide no matched C--D comparison for these failures. \studyfile{results/context-codes.csv}{Eligibility by model and chart}.
+After the cross-chart edit the models predict the target name in all 48 configurations, and the target color on 35 of the 40 eligible second-chart lookups (33/36 in Qwen, 2/4 in SmolLM2). In all five errors the source color ranks first and the target color second. These five observations span three model--substitution pairs, two of which recur under both first charts. All occur on C (28 eligible lookups). None of the five configurations is among the 12 eligible on D. \studyfile{results/context-codes.csv}{Eligibility by chart}. Incorporating the unedited target's lower-layer entries corrects all five errors (Figure~\ref{fig:cache}).
 
 \begin{figure}[!htb]\centering
 \cacheEffectDiagram
-\caption{A. The edit follows the computation of the keys and values through block $b$. B. Only these lower-layer entries at the weekday position differ between the two caches. Each segment connects the target-color margins for one of the five initially incorrect eligible lookups. In the Thursday-to-Monday example, the margin for black moves from $-0.355$ to $+0.698$ logits. With Monday written in the prompt it is $+0.727$. \studyfile{results/weekday-source-errors.csv}{Five paired observations}.}
+\caption{A. The residual edit follows the calculation of the weekday's keys and values through block $b$. B. The patch replaces those entries with the unedited target's under the recipient chart. Each segment connects the target-color margins before and after patching for one initially incorrect eligible lookup. For Thursday to Monday under A, black moves from $-0.355$ to $+0.698$ logits relative to its strongest competitor. The unedited Monday margin is $+0.727$. \studyfile{results/weekday-source-errors.csv}{Five observations}.}
 
 \label{fig:cache}\end{figure}
 
-Replacing the lower-layer entries corrects all five errors and preserves the other 35 eligible answers. The target-color margin increases on all 40 lookups across 28 edit conditions (mean $+0.746$ logits, range $+0.154$ to $+1.698$). All 48 weekday predictions remain correct.
+The patch preserves the other 35 correct colors and all 48 correct names. It raises the target-color margin on all 40 eligible lookups across 28 configurations (mean $+0.746$ logits, range $+0.154$ to $+1.698$). Its effect on color prediction thus extends to every eligible case where the top token stays the same.
 
-Across all 96 lookups, seven answers change to the assigned target color. Two more change to a different wrong token, the one predicted by the unedited target. Of the 96 predictions after replacement, 60 are correct and all 96 match the target reference (Table~\ref{tab:outcomes}). We also compare the target-color margins after replacement with the corresponding unedited margins. The root-mean-square difference across all 96 is 0.021 logits for the cross-chart edit and 0.000017 for the within-chart control. Exact agreement on the winning token is compatible with these differences in scores.
+Across all 96 lookups, seven predictions change to the assigned target color. Two change to a different wrong token that matches the unedited target. Accuracy therefore rises from 53/96 to 60/96, while target agreement rises from 87/96 to 96/96 (Table~\ref{tab:outcomes}). Agreement on the top token includes all 36 target errors. After patching, the root-mean-square difference from the unedited target's color margin is 0.021 logits for the cross-chart edit and $1.7\times10^{-5}$ for the within-chart reconstruction control.
 
 \begin{table}[!htb]\centering\small
 \begin{tabular}{@{}lrr@{}}\toprule
-Second-chart measure & Before replacement & After replacement\\\midrule
+Second-chart measure & Before KV patch & After KV patch\\\midrule
 \weekdayOutcomeRows\bottomrule
 \end{tabular}
-\caption{Second-chart predictions after the cross-chart edit, before and after KV-cache replacement. Accuracy is scored against the assigned target color. Agreement is scored against the unedited target prediction, including its 36 mistakes. \studyfile{results/weekday-cache-readouts.csv}{Predictions} and \studyfile{results/cue-cache.csv}{margins for both edits}.}
+\caption{Predictions after the cross-chart residual edit. The columns differ only in the source of the lower-layer cache entries at the weekday. \studyfile{results/weekday-cache-readouts.csv}{Top tokens and paired margins} and \studyfile{results/cue-cache.csv}{all cache conditions}.}
 
 \label{tab:outcomes}\end{table}
 
 \clearpage
-\section{Comparison across continuations}
+\section{Controls on the cache comparison}
 
-Twelve conditions, all in Qwen, are eligible on every suffix. On those same twelve prefixes, KV-cache replacement increases the target margin by a mean of 0.006 logits for identification, 0.035 for first-chart lookup, 0.698 for C and 0.708 for D (Table~\ref{tab:margins}). Identification margins shift in both directions. Although both lookup tasks ask for a color, the mean effect on the first-chart suffix is much closer to that on identification. The second-chart suffixes also differ in wording, length and palette, so we cannot attribute the difference in means to chart timing alone.
+\paragraph{Higher-layer entries from the unedited target.}
+The cross-chart edit only approximates the target activation. To test whether the five errors depend on a discrepancy in its higher-layer entries, we construct caches from two \emph{unedited} runs under the same recipient chart. At the weekday position one hybrid contains the lower-layer entries from the source and the higher-layer entries from the target. The other contains the lower-layer entries from the target and the higher-layer entries from the source.
 
-\begin{table}[!htb]\centering\small
-\begin{tabular}{@{}lrrr@{\hspace{6pt}}l@{}}\toprule
-& & \multicolumn{3}{c}{Mean change in target margin (logits)}\\
-\cmidrule(l){3-5}
-Question & Eligible $n$ & All eligible & \multicolumn{2}{c}{Same \matchedReadoutCount{} Qwen conditions}\\\midrule
-\weekdayMarginRows & & & & \matchedMarginAxis\\\bottomrule
-\end{tabular}
-\caption{Mean paired change in target-answer margin after KV-cache replacement. The first mean uses all eligible conditions for each suffix. The final column and dots use the same twelve prefixes in every row. \studyfile{results/weekday-cache-readouts.csv}{Paired margins}.}
-
-\label{tab:margins}\end{table}
-
-\paragraph{Combining cache entries from unedited prompts.}
-An imperfect cross-chart displacement could produce higher-layer entries that account for the five errors. To test that explanation, we take \emph{both} groups of entries from unedited runs under the recipient chart. At the weekday position, we combine the source's lower-layer entries with the target's higher-layer entries and then exchange their origins.
-
-With higher-layer entries from the target, the models predict the target \emph{name} in all 48 conditions. With higher-layer entries from the source, they predict the source name in all 48 (\studyfile{data/cue-cache.csv}{token records}). For the color on C in Figure~\ref{fig:opening}, however, both combinations predict pink. With Monday's higher-layer entries and Thursday's lower-layer entries, Qwen still predicts Thursday's color. For all five original errors, only the all-target cache yields the target color among the four combinations made from unedited runs (Table~\ref{tab:cache}). An inaccurate cross-chart displacement is therefore unnecessary for this pattern.
+On the name suffix, the model predicts the weekday from the higher-layer reference in every configuration. It predicts the target in all 48 with higher-layer entries from the target, and the source in all 48 with higher-layer entries from the source (\studyfile{data/cue-cache.csv}{token records}). For color lookup, supplying the target's actual higher-layer entries alongside the source's lower-layer entries yields the same five source-color errors as the cross-chart edit. Of the four combinations in Table~\ref{tab:cache}, only the complete target cache produces the target color in those five cases.
 
 \begin{table}[!htb]\centering\small
 \begin{tabular}{@{}lcc@{}}\toprule
@@ -124,36 +112,48 @@ With higher-layer entries from the target, the models predict the target \emph{n
 Lower-layer entries & From source & From target\\\midrule
 \cacheCounts\bottomrule
 \end{tabular}
-\caption{Target-color predictions on the 40 eligible second-chart lookups. Both axes specify the unedited prompt from which the entries were taken. Eligibility and distinct weekday colors fix the all-source and all-target counts. \studyfile{results/cue-cache.csv}{Results for every combination}.}
-
+\caption{Correct target colors on the 40 eligible second-chart lookups. Rows specify the origin of the lower-layer entries and columns the origin of the higher-layer entries. The all-source and all-target counts follow from eligibility and the distinct colors of the two weekdays. \studyfile{results/cue-cache.csv}{Results for every combination}.}
 \label{tab:cache}\end{table}
 
-Each eligible substitution is paired with its reverse, giving 20 pairs. In 15 pairs each hybrid predicts the color assigned to the weekday that supplied its higher-layer entries. This accounts for the 30 lookups on which only the hybrid with higher-layer target entries gives the target color. In the other five pairs both hybrids give the same color. Pink is wrong for the Thursday-to-Monday substitution and correct for its reverse. Reversal changes the designated answer while scoring the same two predictions. These top-token outcomes leave the size of any nonlinear interaction between layer groups undetermined.
+Reversing the substitution exchanges the labels \emph{source} and \emph{target}. Each hybrid gives the same prediction it gave in the forward direction, now scored against the other weekday's color. The 40 eligible lookups thus comprise 20 matched pairs. In 15 pairs each hybrid predicts the color of the weekday from which we took its higher-layer entries. In the other five pairs the two hybrids predict the same color. For Thursday and Monday under A on chart C, both predict pink. Both are wrong for Monday and correct for Thursday. Whether the two layer groups interact nonlinearly on the logit scale remains open.
+
+\paragraph{Margins across suffixes.}
+Only twelve configurations are eligible for all four suffixes, all in Qwen. They let us compare the effect of the same cache patch on different predictions (Table~\ref{tab:margins}). The mean target-answer margin increases by 0.006 logits for the weekday name, 0.035 for the first-chart color, 0.698 for C and 0.708 for D. Name margins move in both directions. The first-chart suffix also asks for a color, yet its mean change is closer to that of naming. The second-chart suffixes differ in wording, length and palette as well as chart timing, so the comparison cannot isolate timing.
+
+\begin{table}[!htb]\centering\small
+\begin{tabular}{@{}lrrr@{\hspace{6pt}}l@{}}\toprule
+& & \multicolumn{3}{c}{Mean change in target margin (logits)}\\
+\cmidrule(l){3-5}
+Suffix & Eligible $n$ & All eligible & \multicolumn{2}{c}{Same \matchedReadoutCount{} Qwen conditions}\\\midrule
+\weekdayMarginRows & & & & \matchedMarginAxis\\\bottomrule
+\end{tabular}
+\caption{Mean change in target-answer margin (patched minus unpatched cross-chart edit). The first mean uses the eligible configurations for each suffix. The final column and dots use the same twelve configurations throughout. \studyfile{results/weekday-cache-readouts.csv}{Paired margins}.}
+\label{tab:margins}\end{table}
 
 \clearpage
 \section{Sensitivity to the order of the lookup table}
 
-On fixed charts, the target weekday and its original row index point to the same color. We reorder the charts to distinguish four predictions~\cite{binding,mixing,wu}. Two use the current row of the target or source weekday. Two use the target's former row in the recipient or donor first chart as an index into the second chart (Figure~\ref{fig:orders}).
+In the fixed-order experiment Monday occupies row one on every chart. Reading Monday's current row and reusing its previous row number would therefore give the same color. Motivated by work on entity binding and positional retrieval~\cite{binding,mixing,wu}, we vary row order to distinguish four predictions. Two are the source and target weekdays' colors on the second chart. The other two are the colors at the row indices the target occupied in the recipient and donor first charts.
 
-Two schedules exchange the row orders of the first charts, giving 96 edit conditions. For each edited prefix cache we present four orders of C and four of D, holding each weekday--color mapping fixed. This comparison uses the residual edit alone. After the cross-chart edit, the models predict the target weekday in all 96 conditions and the assigned color on 243 of 768 lookups. On the 146 eligible lookups they predict the assigned color 74 times with the cross-chart edit and 87 with the within-chart control. \studyfile{scripts/row_order.py}{Order schedules}.
+We assign different orders to first charts A and B, then exchange their orders, giving 96 configurations. For each edited prefix we use four orders of C and four of D ($96\times2\times4=768$ lookups). Within each chart comparison the prefix cache and the weekday--color assignments stay fixed. We use the residual edit alone. With the cross-chart edit the models predict all 96 target names and 243 correct colors in 768 lookups. On the 146 eligible lookups they predict the correct color 74 times with the cross-chart edit and 87 times with the within-chart control. \studyfile{scripts/row_order.py}{Order schedules}.
 
-For 52 prefix--chart combinations at least two orders are eligible. Across those orders, the model is always correct in 18 combinations and always wrong in 17. In the remaining 17, changing row order changes correctness. None has four eligible orders. \studyfile{results/row-order.csv}{Matched outcomes}.
+For 52 prefix--chart combinations at least two orders are eligible. Across those orders the model is always correct in 18 combinations and always wrong in 17. In the remaining 17, changing only row order changes correctness. No combination has four eligible orders. \studyfile{results/row-order.csv}{Matched outcomes}.
 
 \begin{figure}[!htb]\centering
 \rowPredictionsDiagram
-\caption{Qwen's Friday-to-Monday edit, the first eligible Qwen case in protocol order with four distinct predictions. Pink matches the recipient-row rule and is also the first-listed color. \studyfile{results/weekday-row-predictions.csv}{All 128 cases before eligibility filtering}.}
+\caption{Friday to Monday, the first eligible Qwen case in protocol order with four distinct predictions. Pink occupies the same row on C that Monday occupied in the recipient chart. It is also the first-listed color. \studyfile{results/weekday-row-predictions.csv}{All 128 cases before eligibility filtering}.}
 
 \label{fig:orders}\end{figure}
 
-Only eight of the 128 lookups with four distinct predictions are eligible. All use Qwen, Monday and Friday, and the same order of C. Two predictions match the target color. Six are pink, the first-listed color, matching the former recipient row four times and the former donor row twice. These observations leave both positional accounts confounded with a preference for pink or the first item.
+Only eight of the 128 lookups with four distinct candidate colors are eligible. All use Qwen, Monday and Friday, and one order of C. Two predictions match the target color. Six are pink, the first-listed color. Pink matches the recipient-row prediction four times and the donor-row prediction twice. The order effect is measurable, but these eight cases cannot distinguish either row rule from a preference for pink or the first item.
 
 \section{Discussion}
 
-On these fixed-order prompts, the models name the target weekday in all 48 conditions after a residual edit. Yet five eligible color predictions still match the source, even when we take the higher-layer entries directly from the target. Holding the edited higher-layer entries fixed and replacing the lower-layer entries increases the target-color margin on every eligible second-chart lookup. On matched Qwen conditions the mean effect is much smaller for both naming and first-chart lookup.
+A correct weekday-name prediction was compatible with a source-color prediction on five eligible lookups. Those five errors persisted with higher-layer entries taken directly from the unedited target. In the separate comparison holding the edited higher-layer entries fixed, patching the lower-layer entries reproduced all 96 target lookup predictions, even the 36 mistakes. Thus the approximation involved in transferring the residual edit across charts cannot by itself explain the five errors.
 
-Interventions at entity mentions have traced their influence on later answers~\cite{biology,remedi}, and RAVEL tests which attributes change together after an edit~\cite{ravel}. Our second chart assigns the attribute after the intervention. Li patched the cache at a prompt field~\cite{li}, and Loos and Eberle exchanged entries across models~\cite{loos}. We replace only the lower-layer entries at one position in a single model. The intervention jointly removes source keys and values and supplies target ones, leaving their individual contributions unresolved~\cite{kamath,gao}. Attention to the weekday could influence the answer directly or via intervening suffix tokens. Several internal routes are compatible with this causal effect of patching~\cite{makelov}. In this task, an identification test alone would have missed the effect of the retained entries on lookup.
+Entity interventions have been evaluated through their effects on answers about the entity~\cite{biology,remedi} and on attributes that should change or remain fixed~\cite{ravel}. In our task, the second chart assigns the correct target color only after the edit. Fixing the higher-layer entries then allows us to measure what patching the retained entries adds. This comparison combines removing the source entries with introducing the target entries. Within each layer it also changes keys and values together~\cite{kamath,gao}. Direct attention to the weekday and effects carried by intervening suffix tokens are both compatible with the result~\cite{makelov}. On these four weekdays in two models, the name prediction alone would have missed the effect of the retained entries on lookup.
 
 \FloatBarrier\clearpage
 \begingroup\small\raggedright\input{references.tex}\endgroup
-{\smallskip\noindent\small The \href{https://github.com/wcook04/month-swap-study/releases/download/v0.1.15/late-edits.pdf}{month-swap supplement} reports the motivating experiments and compares full and abbreviated month cues with \studyfile{results/month-conflict-groups.csv}{different unedited predictions}.\par}
+{\smallskip\noindent\small The \href{https://github.com/wcook04/month-swap-study/releases/download/v0.1.16/late-edits.pdf}{month-swap supplement} reports the motivating experiments and compares full and abbreviated month cues with \studyfile{results/month-conflict-groups.csv}{different unedited predictions}.\par}
 \end{document}
