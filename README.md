@@ -1,6 +1,6 @@
 # Naming Monday, Looking Up Thursday
 
-[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.14/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Month-swap supplement](paper/late-edits.pdf)
+[Read the paper (PDF)](https://github.com/wcook04/month-swap-study/releases/download/v0.1.15/month-swaps.pdf) · [Inspect the results](results/README.md) · [Reproduce on CPU](REPRODUCE.md) · [Month-swap supplement](paper/late-edits.pdf)
 
 What changes when a language model is made to report a different weekday? We give two models a text prompt ending in *Chosen weekday: Thursday* or another weekday, then edit the activation at that token. We compare the edited prompt with a prompt that actually names the intended day. In one Qwen example, both runs complete *The chosen weekday is* with **Monday**. On a separate continuation we supply a chart assigning black to Monday and pink to Thursday. The prompt that says Monday gives **black**. The edited prompt still gives **pink**. [Example and per-query predictions](data/context-codes.csv)
 
@@ -23,7 +23,7 @@ Our month experiments contribute the open-model comparisons between actual donor
 ## Verify the released measurements
 
 ```sh
-git clone --branch v0.1.14 https://github.com/wcook04/month-swap-study.git
+git clone --branch v0.1.15 https://github.com/wcook04/month-swap-study.git
 cd month-swap-study
 python3.12 -m venv .venv
 . .venv/bin/activate

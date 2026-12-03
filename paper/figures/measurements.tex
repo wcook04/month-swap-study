@@ -148,9 +148,9 @@ Thursday & green & red & pink & black \\
 Friday & yellow & blue & purple & white \\
 }
 \newcommand{\openingReadouts}{%
-Weekday name & Thursday & \textbf{Monday} & \textbf{Monday} \\
-First chart (A) & green & \textbf{red} & \textbf{red} \\
-New chart (C) & \textbf{pink} & black & \textbf{pink} \\
+Weekday & Thursday & \textbf{Monday} & \textbf{Monday} (target) \\
+Color on A & green & \textbf{red} & \textbf{red} (target) \\
+Color on C & \textbf{pink} & black & \textbf{pink} (source) \\
 }
 \newcommand{\orderDaySource}{Friday}
 \newcommand{\orderDayTarget}{Monday}
@@ -160,14 +160,14 @@ New chart (C) & \textbf{pink} & black & \textbf{pink} \\
 \newcommand{\orderObserved}{pink}
 \newcommand{\orderObservedName}{Monday}
 \newcommand{\orderExampleRows}{%
-\orderExampleRow{1}{Thursday}{pink}{Recipient's old row}%
+\orderExampleRow{1}{Thursday}{pink}{Recipient row index}%
 \orderExampleRow{2}{Friday}{purple}{Source weekday}%
 \orderExampleRow{3}{Monday}{black}{Target weekday}%
-\orderExampleRow{4}{Tuesday}{white}{Donor's old row}%
+\orderExampleRow{4}{Tuesday}{white}{Donor row index}%
 }
 \newcommand{\cacheCounts}{%
-Early source & 0/40 & 35/40 & 35/40 \\
-Early target & 5/40 & 40/40 & 40/40 \\
+From source & 0/40 & 35/40 \\
+From target & 5/40 & 40/40 \\
 }
 \newcommand{\cacheLow}{-1}
 \newcommand{\cacheHigh}{2}
@@ -180,16 +180,16 @@ Early target & 5/40 & 40/40 & 40/40 \\
 \cacheGapRow{4}{SmolLM2, B}{Monday$\to$Thursday}{-0.41698}{0.13132}%
 }
 \newcommand{\weekdayOutcomeRows}{%
-Assigned color, eligible lookups & 35/40 & 40/40 \\
-Assigned color, all lookups & 53/96 & 60/96 \\
-Unedited target's top token, all lookups & 87/96 & 96/96 \\
+Task accuracy, eligible lookups & 35/40 & 40/40 \\
+Task accuracy, all lookups & 53/96 & 60/96 \\
+Top-token agreement with unedited target, all lookups & 87/96 & 96/96 \\
 }
 \newcommand{\matchedReadoutCount}{12}
 \newcommand{\weekdayMarginRows}{%
 Weekday name & 48 & +0.002 & +0.006 & \matchedMarginPoint{0.006063} \\
 First-chart color & 26 & +0.024 & +0.035 & \matchedMarginPoint{0.034606} \\
-New color, chart C & 28 & +0.763 & +0.698 & \matchedMarginPoint{0.697527} \\
-New color, chart D & 12 & +0.708 & +0.708 & \matchedMarginPoint{0.708187} \\
+Second-chart color (C) & 28 & +0.763 & +0.698 & \matchedMarginPoint{0.697527} \\
+Second-chart color (D) & 12 & +0.708 & +0.708 & \matchedMarginPoint{0.708187} \\
 }
 \newcommand{\geometryRadius}{0.780}
 \newcommand{\geometryPanels}{%

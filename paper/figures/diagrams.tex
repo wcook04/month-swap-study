@@ -702,7 +702,7 @@
 % Adapt the paired chart panels of \weekdayChartDiagram. Both panels read
 % the chart definitions and the selected three-way comparison from the archive.
 \newcommand{\sourceColorDiagram}{%
- \begin{minipage}[t]{.40\linewidth}\small\raggedright
+ \begin{minipage}[t]{.38\linewidth}\small\raggedright
    \textbf{Weekday--color assignments}\par\smallskip
    \setlength{\tabcolsep}{2.8pt}
    \begin{tabular}{@{}lcccc@{}}
@@ -712,13 +712,13 @@
    \weekdayChartRows
    \end{tabular}
  \end{minipage}\hfill
- \begin{minipage}[t]{.55\linewidth}\small\raggedright
-   \textbf{Qwen's winning token on three continuations}\par\smallskip
+ \begin{minipage}[t]{.59\linewidth}\small\raggedright
+   \textbf{Qwen's top next token under chart A}\par\smallskip
    \setlength{\tabcolsep}{3.6pt}
    \begin{tabular}{@{}lccc@{}}
-   & \multicolumn{2}{c}{Unedited cue} & Edited cue\\
+   & \multicolumn{2}{c}{Unedited reference} & Residual edit\\
    \cmidrule(lr){2-3}\cmidrule(l){4-4}
-   Question & Thursday & Monday & Thu$\to$Mon\\\midrule
+   Continuation & Thursday & Monday & Thu$\to$Mon\\\midrule
    \openingReadouts
    \end{tabular}
  \end{minipage}}
@@ -727,21 +727,21 @@
 % labels a different row in one actual later chart.
 \newcommand{\rowPredictionsDiagram}{%
  \begin{tikzpicture}[figtext]
-   \node[anchor=west,font=\small\bfseries] at (0,1.40) {First charts and edited cue};
-   \node[anchor=west] at (0,.81) {Cue: \orderDaySource$\to$\orderDayTarget};
-   \node[anchor=west] at (0,.22) {Old target row in recipient: \orderRecRow};
-   \node[anchor=west] at (0,-.35) {Old target row in donor: \orderDonRow};
+   \node[anchor=west,font=\small\bfseries] at (0,1.40) {First-chart context};
+   \node[anchor=west] at (0,.81) {Substitution: \orderDaySource$\to$\orderDayTarget};
+   \node[anchor=west] at (0,.22) {Target row in recipient: \orderRecRow};
+   \node[anchor=west] at (0,-.35) {Target row in donor: \orderDonRow};
    \fill[black!6] (0,-1.57) rectangle (5.86,-.80);
-   \node[anchor=west] at (.12,-1.18) {Edited name: \texttt{\orderObservedName}};
+   \node[anchor=west] at (.12,-1.18) {Predicted weekday: \texttt{\orderObservedName}};
    \draw[black!28] (6.13,1.60) -- (6.13,-1.92);
    \node[anchor=west,font=\small\bfseries] at (6.50,1.40) {New chart \orderPostChart};
    \node[anchor=west] at (6.50,.86) {Row};
    \node[anchor=west] at (7.70,.86) {Day};
    \node[anchor=west] at (10.08,.86) {Color};
-   \node[anchor=west] at (12.05,.86) {Candidate prediction};
+   \node[anchor=west] at (12.05,.86) {Candidate rule};
    \draw[black!28] (6.50,.55) -- (16.0,.55);
    \orderExampleRows
-   \node[anchor=west,font=\small\bfseries] at (6.50,-2.20) {Observed lookup: \texttt{\orderObserved}};
+   \node[anchor=west,font=\small\bfseries] at (6.50,-2.20) {Predicted color: \texttt{\orderObserved}};
  \end{tikzpicture}}
 \newcommand{\orderExampleRow}[4]{%
   \edef\shownColor{#3}\edef\observedColor{\orderObserved}%
@@ -771,11 +771,11 @@
 \newcommand{\cacheEffectDiagram}{%
  \begin{tikzpicture}[figtext,x=1cm,y=.54cm]
    \begin{scope}[yshift=.72cm]
-   \node[anchor=west,font=\small\bfseries] at (0,8.15) {A\quad Process the cue at the end of the prefix};
+   \node[anchor=west,font=\small\bfseries] at (0,8.15) {A\quad Residual-stream edit at the final weekday position};
    \node at (2.02,6.95) {Blocks $0$ through $b$};
    \draw[answerink,->] (3.76,6.95) -- (4.67,6.95);
    \draw[answerink] (4.74,6.46) rectangle (10.02,7.45);
-   \node at (7.38,6.95) {Add $\Delta$ to the residual};
+   \node at (7.38,6.95) {Add $\Delta$ to block $b$ output};
    \draw[answerink,->] (10.10,6.95) -- (11.00,6.95);
    \node at (13.22,6.95) {Blocks $b+1$ through $L-1$};
    \draw[answerink,->] (2.02,6.51) -- (2.02,5.96);
@@ -786,20 +786,20 @@
    \node[align=center] at (13.22,5.19) {Store later keys and values\\from the edited residual};
    \draw[black!26] (0,4.14) -- (15.66,4.14);
    \end{scope}
-   \node[anchor=west,font=\small\bfseries] at (0,4.90) {B\quad Two completed caches for the same question};
+   \node[anchor=west,font=\small\bfseries] at (0,4.90) {B\quad Prefix caches used with the same continuation};
    \node[anchor=west] at (0,3.67) {Before replacement};
    \node[anchor=west] at (0,2.56) {After replacement};
    \fill[black!6] (3.82,3.22) rectangle (9.31,4.11);
    \draw[targetink] (3.82,2.11) rectangle (9.31,3.00);
-   \node at (6.56,3.67) {Source cue, early entries};
-   \node at (6.56,2.56) {Recipient target, early entries};
+   \node at (6.56,3.67) {Lower-layer KV from source};
+   \node at (6.56,2.56) {Lower-layer KV from target};
    \draw[answerink] (9.43,3.67) -- (9.82,3.67) -- (9.82,2.56) -- (9.43,2.56);
    \draw[answerink] (9.82,3.11) -- (10.22,3.11);
    \fill[targetink!10] (10.22,2.20) rectangle (15.66,4.02);
-   \node[align=center] at (12.94,3.11) {Same later keys and values\\from the imported edit};
+   \node[align=center] at (12.94,3.11) {Identical higher-layer entries\\from the cross-chart edit};
    \node[anchor=west,font=\small\bfseries] at (0,1.1) {Model, first chart};
    \node[anchor=west,font=\small\bfseries] at (3.50,1.1) {Weekday edit};
-   \node[anchor=west,font=\small\bfseries] at (7.25,1.1) {Target color minus strongest rival (logits)};
+   \node[anchor=west,font=\small\bfseries] at (7.25,1.1) {Target-color logit minus highest competing logit};
    \foreach \t in \cacheTicks {
      \pgfmathsetmacro{\cacheX}{7.34+7.60*(\t-(\cacheLow))/((\cacheHigh)-(\cacheLow))}
      \draw[black!15] (\cacheX,.68) -- (\cacheX,-4.54);
@@ -808,9 +808,9 @@
    \draw[answerink,thin] (\zeroX,.68) -- (\zeroX,-4.54);
    \cacheGapRows
    \node[miss] at (2.85,-6.02) {};
-   \node[anchor=west] at (3.05,-6.02) {Source early entries};
+   \node[anchor=west] at (3.05,-6.02) {Lower-layer KV from source};
    \node[diamond,fill=targetink,inner sep=1.7pt] at (8.17,-6.02) {};
-   \node[anchor=west] at (8.44,-6.02) {Target early entries, same later entries};
+   \node[anchor=west] at (8.44,-6.02) {Lower-layer KV from target};
  \end{tikzpicture}}
 \newcommand{\cacheGapRow}[5]{%
    \node[anchor=west] at (0,-#1) {#2};

@@ -39,9 +39,11 @@ def first_example(fixed):
         colors = [chart[day] for chart in (PRE["A"], PRE["B"], POST["C"], POST["D"])]
         lines.append(" & ".join([day, *colors]) + r" \\")
     lines.extend(["}", r"\newcommand{\openingReadouts}{%"])
-    for question, label in (("report", "Weekday name"), ("pre_code", "First chart (A)"), ("post_c", "New chart (C)")):
+    for question, label in (("report", "Weekday"), ("pre_code", "Color on A"), ("post_c", "Color on C")):
         words = [case[arm, question]["winner"].strip() for arm in ("no_edit", "clean_target", "imported_context")]
         cells = [r"\textbf{" + word + "}" if word == words[-1] else word for word in words]
+        matches = [name for name, word in zip(("source", "target"), words[:2], strict=True) if word == words[-1]]
+        cells[-1] += " (" + (" and ".join(matches) or "neither") + ")"
         lines.append(" & ".join([label, *cells]) + r" \\")
     return [*lines, "}"]
 
@@ -50,7 +52,7 @@ def reordered_figure(orders):
     """Select a worked trial by clean eligibility and distinct predictions, before checking its winner."""
     readable = []
     role_labels = {"target": "Target weekday", "source": "Source weekday",
-                   "donor_row": "Donor's old row", "recipient_row": "Recipient's old row"}
+                   "donor_row": "Donor row index", "recipient_row": "Recipient row index"}
     for r in orders:
         if r["arm"] != "imported_context" or r["pre_setting"] == "fixed" or r["four_distinct"] != "True":
             continue
@@ -95,8 +97,8 @@ def cache_figure(cache):
                 record[arm + "_target_gap"] = arms[arm]["target_minus_strongest_other_logit"]
             source_errors.append(record)
     lines = [r"\newcommand{\cacheCounts}{%"]
-    pairs = (("Early source", ("no_edit", "source_early_target_late", "imported_context")),
-             ("Early target", ("target_early_source_late", "clean_target", "target_early_imported_late")))
+    pairs = (("From source", ("no_edit", "source_early_target_late")),
+             ("From target", ("target_early_source_late", "clean_target")))
     for label, names in pairs:
         cells = [f"{sum(designated_hit(arms[n]) for arms in index.values())}/{len(index)}" for n in names]
         lines.append(label + " & " + " & ".join(cells) + r" \\")
@@ -155,9 +157,9 @@ def outcome_table(cache):
     late = [row for row in cache if row["question"] in ("post_c", "post_d") and row["arm"] in arms]
     eligible = [row for row in late if clean_eligible(row)]
     lines = [r"\newcommand{\weekdayOutcomeRows}{%"]
-    for label, rows, score in (("Assigned color, eligible lookups", eligible, designated_hit),
-                               ("Assigned color, all lookups", late, designated_hit),
-                               ("Unedited target's top token, all lookups", late, natural_agreement)):
+    for label, rows, score in (("Task accuracy, eligible lookups", eligible, designated_hit),
+                               ("Task accuracy, all lookups", late, designated_hit),
+                               ("Top-token agreement with unedited target, all lookups", late, natural_agreement)):
         cells = [label]
         for arm in arms:
             selected = [row for row in rows if row["arm"] == arm]
@@ -175,7 +177,7 @@ def margin_table(readouts):
     matched = set.intersection(*(set(values) for values in eligible.values()))
     lines = [macro("matchedReadoutCount", len(matched)), r"\newcommand{\weekdayMarginRows}{%"]
     for question, label in (("report", "Weekday name"), ("pre_code", "First-chart color"),
-                            ("post_c", "New color, chart C"), ("post_d", "New color, chart D")):
+                            ("post_c", "Second-chart color (C)"), ("post_d", "Second-chart color (D)")):
         values = eligible[question]
         mean_all = fmean(values.values())
         mean_matched = fmean(values[k] for k in matched)
