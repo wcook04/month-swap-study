@@ -756,9 +756,15 @@
 % Reuse the ruled axis and observed points of the cache margin plot in Table 2.
 \newcommand{\matchedMarginPoint}[1]{%
   \tikz[baseline=-.45ex,x=2.35cm]{%
-    \draw[black!30] (0,0) -- (.8,0);
-    \draw[black!45] (0,-.055) -- (0,.055) (.8,-.055) -- (.8,.055);
-    \fill[targetink] (#1,0) circle[radius=1.65pt];}}
+    \path[use as bounding box] (-.10,-.07) rectangle (.90,.07);
+    \fill[targetink] (#1,0) circle[radius=2pt];}}
+\newcommand{\matchedMarginAxis}{%
+  \tikz[baseline=0pt,x=2.35cm]{%
+    \path[use as bounding box] (-.10,-.34) rectangle (.90,.04);
+    \draw[black!45] (0,0) -- (.8,0);
+    \foreach \x/\label in {0/0,.4/0.4,.8/0.8}{
+      \draw[black!45] (\x,0) -- (\x,-.055);
+      \node[anchor=north,font=\scriptsize,inner sep=1pt] at (\x,-.055) {\label};}}}
 
 % Reuse the measured deficit rows and axis of \failureMarginsDiagram. Both
 % endpoints of a segment are readouts of one prefix with identical later K/Vs.
